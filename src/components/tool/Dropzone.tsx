@@ -58,7 +58,7 @@ export function Dropzone({ accepts, multiple, onFiles, compact }: Props) {
           setOver(false);
           take(e.dataTransfer.files);
         }}
-        className={`grid cursor-pointer place-items-center rounded-[14px] border-2 border-dashed border-ink text-center transition-colors ${over ? "bg-orange/10" : "bg-paper hover:bg-hover"} ${compact ? "min-h-28 p-4" : "min-h-56 p-6"}`}
+        className={`grid cursor-pointer place-items-center rounded-[14px] border-2 border-dashed border-ink text-center transition-colors ${over ? "wash-strong" : "bg-paper hover:wash"} ${compact ? "min-h-28 p-4" : "min-h-56 p-6"}`}
       >
         <div>
           {!compact && <span className="inline-block text-ink"><LogoMark size={44} /></span>}

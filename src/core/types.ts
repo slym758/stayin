@@ -7,6 +7,8 @@ export type CategoryId =
 
 export interface CategoryMeta {
   id: CategoryId;
+  /** Pastel accent of the category; dark ink text must stay readable on it. */
+  color: string;
   icon: IconName;
   slug: Localized;
   name: Localized;

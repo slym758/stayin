@@ -11,6 +11,7 @@ import { useShell } from "./ShellContext";
 import { categoryPath, homePath, pagePath, toolPath, type PageId } from "@/core/routes";
 import { Icon } from "@/components/ui/Icon";
 import { LogoMark } from "@/components/ui/Logo";
+import { CatTile, catStyle } from "@/components/ui/CatTile";
 import type { IconName } from "@/core/icons";
 
 const TOOLS_PER_CATEGORY = 5;
@@ -87,18 +88,18 @@ export function Sidebar({ collapsed, drawerOpen, onToggleCollapsed, onCloseDrawe
           const catTools = tools.filter((x) => x.category === cat.id);
           const catHref = categoryPath(locale, cat);
           return (
-            <li key={cat.id}>
+            <li key={cat.id} style={catStyle(cat.color)}>
               <div className="flex items-center gap-0.5">
                 <Link
                   href={catHref}
                   title={mini ? cat.name : undefined}
                   aria-current={pathname === catHref ? "page" : undefined}
                   onClick={() => !mini && setOpen((s) => new Set(s).add(cat.id))}
-                  className={`${row} ${mini ? "justify-center" : ""} ${pathname === catHref ? "bg-ink text-paper hover:bg-ink" : activeCat?.id === cat.id ? "font-semibold" : ""}`}
+                  className={`${row} ${mini ? "justify-center" : ""} ${pathname === catHref ? "wash-strong font-semibold" : activeCat?.id === cat.id ? "wash font-semibold" : ""}`}
                 >
-                  <Icon name={cat.icon} />
+                  <CatTile icon={cat.icon} size={15} className="size-7 rounded-[8px]" />
                   <span className={label}>{cat.name}</span>
-                  {!mini && <span className={`font-mono text-xs ${pathname === catHref ? "text-paper/70" : "text-graphite"}`}>{cat.count}</span>}
+                  {!mini && <span className="text-graphite font-mono text-xs">{cat.count}</span>}
                 </Link>
                 {!mini && (
                   <button

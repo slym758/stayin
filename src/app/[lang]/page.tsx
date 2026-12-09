@@ -8,7 +8,7 @@ import { alternates } from "@/core/site";
 import { categoryPath, homePath } from "@/core/routes";
 import { ToolCard } from "@/components/tool/ToolCard";
 import { HomeDrop } from "@/components/tool/HomeDrop";
-import { Icon } from "@/components/ui/Icon";
+import { CatTile, catStyle } from "@/components/ui/CatTile";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -52,12 +52,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             const n = toolMetas.filter((x) => x.category === c.id).length;
             return (
               <li key={c.id}>
-                <Link href={categoryPath(lang, c)} className="border-line bg-paper hover:bg-hover flex h-full gap-3 rounded-[12px] border-[1.5px] p-4">
-                  <Icon name={c.icon} size={20} />
+                <Link href={categoryPath(lang, c)} style={catStyle(c.color)} className="wash lift flex h-full gap-3 rounded-[12px] border-[1.5px] border-ink p-4">
+                  <CatTile icon={c.icon} />
                   <span>
                     <span className="block font-semibold">{c.name[lang]}</span>
                     <span className="text-graphite block text-sm">{c.description[lang]}</span>
-                    <span className="text-graphite mt-1 block font-mono text-xs">{format(t.home.toolCount, { n })}</span>
+                    <span className="text-graphite mt-1 block font-mono text-xs">{n === 1 ? t.category.countOne : format(t.home.toolCount, { n })}</span>
                   </span>
                 </Link>
               </li>

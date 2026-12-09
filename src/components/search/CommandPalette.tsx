@@ -6,7 +6,7 @@ import { useI18n } from "@/i18n/client";
 import { useCatalog } from "@/components/CatalogProvider";
 import { createToolSearch } from "@/core/search";
 import { toolPath } from "@/core/routes";
-import { Icon } from "@/components/ui/Icon";
+import { CatTile } from "@/components/ui/CatTile";
 
 /** Ctrl+K tool search. Works on accent-free input and keyword synonyms. */
 export function CommandPalette({ onClose }: { onClose: () => void }) {
@@ -72,7 +72,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
               onClick={() => go(i)}
               className={`flex w-full items-center gap-3 rounded-[9px] px-3 py-2.5 text-left ${i === active ? "bg-hover" : ""}`}
             >
-              <span className="text-orange"><Icon name={tool.icon} /></span>
+              <CatTile icon={tool.icon} color={catalog.categories.find((c) => c.id === tool.category)?.color} size={16} className="size-8 rounded-[9px]" />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{tool.name}</span>
                 <span className="text-graphite block truncate text-sm">{tool.summary}</span>

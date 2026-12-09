@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/client";
 import { useCatalog } from "@/components/CatalogProvider";
 import { clearRecent, useStore } from "@/core/storage";
 import { toolPath } from "@/core/routes";
-import { Icon } from "@/components/ui/Icon";
+import { CatTile } from "@/components/ui/CatTile";
 import { Button } from "@/components/ui/Button";
 
 /** Favorites or recent tools, read from this browser's storage. */
@@ -33,7 +33,7 @@ export function SavedToolList({ kind }: { kind: "favorites" | "recent" }) {
             return (
               <li key={tool.id}>
                 <Link href={toolPath(locale, cat, tool)} className="bg-chalk hover:bg-hover flex gap-3 rounded-[12px] border-[1.5px] border-ink p-4">
-                  <span className="text-orange"><Icon name={tool.icon} size={20} /></span>
+                  <CatTile icon={tool.icon} color={cat.color} />
                   <span>
                     <span className="block font-semibold">{tool.name}</span>
                     <span className="text-graphite block text-sm">{tool.summary}</span>

@@ -8,7 +8,7 @@ import { acceptsFile } from "@/core/mime";
 import { handOff } from "@/core/handoff";
 import { toolPath } from "@/core/routes";
 import { Dropzone } from "./Dropzone";
-import { Icon } from "@/components/ui/Icon";
+import { CatTile } from "@/components/ui/CatTile";
 
 const copy = {
   tr: { pick: "Bu dosyayla ne yapalım?", none: "Bu dosya türü için henüz araç yok.", other: "Başka dosya" },
@@ -35,7 +35,7 @@ export function HomeDrop() {
           return (
             <li key={tool.id}>
               <Link href={toolPath(locale, cat, tool)} onClick={() => handOff(tool.id, files)} className="bg-chalk hover:bg-hover flex items-center gap-2 rounded-[10px] border-[1.5px] border-ink px-3 py-2.5 font-medium">
-                <span className="text-orange"><Icon name={tool.icon} /></span>
+                <CatTile icon={tool.icon} color={cat.color} size={15} className="size-7 rounded-[8px]" />
                 {tool.name}
               </Link>
             </li>

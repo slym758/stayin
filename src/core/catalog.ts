@@ -33,6 +33,7 @@ export interface CatalogTool {
 
 export interface CatalogCategory {
   id: CategoryId;
+  color: string;
   icon: IconName;
   slug: Localized;
   name: string;
@@ -65,6 +66,7 @@ export function buildCatalog(locale: Locale): Catalog {
     })),
     categories: categories.map((c) => ({
       id: c.id,
+      color: c.color,
       icon: c.icon,
       slug: c.slug,
       name: c.name[locale],

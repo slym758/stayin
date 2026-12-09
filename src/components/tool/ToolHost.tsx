@@ -5,9 +5,11 @@ import { Star } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { toolUis } from "@/tools/ui-loaders.generated";
 import { markRecent, toggleFavorite, useStore } from "@/core/storage";
+import type { IconName } from "@/core/icons";
+import { CatTile } from "@/components/ui/CatTile";
 
 /** Header + lazily loaded tool UI: a tool's code is only downloaded on its own page. */
-export function ToolHost({ toolId, name, summary }: { toolId: string; name: string; summary: string }) {
+export function ToolHost({ toolId, icon, name, summary }: { toolId: string; icon: IconName; name: string; summary: string }) {
   const { t } = useI18n();
   const favorites = useStore("favorites");
   const isFav = favorites.includes(toolId);
@@ -20,6 +22,7 @@ export function ToolHost({ toolId, name, summary }: { toolId: string; name: stri
   return (
     <>
       <header className="mb-6 flex items-start gap-4">
+        <CatTile icon={icon} size={26} className="mt-1 hidden size-14 -rotate-3 rounded-[14px] shadow-[3px_3px_0_var(--ink)] sm:grid" />
         <div className="min-w-0 flex-1">
           <h1 className="text-[clamp(30px,4vw,44px)] leading-tight font-extrabold">{name}</h1>
           <p className="text-graphite mt-1 text-lg">{summary}</p>
