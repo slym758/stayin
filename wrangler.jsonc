@@ -5,6 +5,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "stayin",
   "compatibility_date": "2026-11-01",
+  // stayin.<account>.workers.dev stays on until the custom domain is connected.
+  "workers_dev": true,
+  // Every pull request gets its own preview URL to check before merging.
+  "preview_urls": true,
   "assets": {
     "directory": "./out",
     // /tr/resim/ → out/tr/resim/index.html, matching trailingSlash: true
