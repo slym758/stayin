@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ChevronRight, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { useI18n } from "@/i18n/client";
+import { format } from "@/i18n";
 import { useCatalog } from "@/components/CatalogProvider";
 import { useShell } from "./ShellContext";
 import { categoryPath, homePath, pagePath, toolPath, type PageId } from "@/core/routes";
@@ -19,10 +20,9 @@ interface Props {
   drawerOpen: boolean;
   onToggleCollapsed: () => void;
   onCloseDrawer: () => void;
-  onExpand: () => void;
 }
 
-export function Sidebar({ collapsed, drawerOpen, onToggleCollapsed, onCloseDrawer, onExpand }: Props) {
+export function Sidebar({ collapsed, drawerOpen, onToggleCollapsed, onCloseDrawer }: Props) {
   const { t, locale } = useI18n();
   const { categories, tools } = useCatalog();
   const { openSearch } = useShell();
@@ -85,28 +85,40 @@ export function Sidebar({ collapsed, drawerOpen, onToggleCollapsed, onCloseDrawe
         {categories.map((cat) => {
           const isOpen = open.has(cat.id) && !mini;
           const catTools = tools.filter((x) => x.category === cat.id);
+          const catHref = categoryPath(locale, cat);
           return (
             <li key={cat.id}>
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                title={mini ? cat.name : undefined}
-                className={`${row} ${mini ? "justify-center" : ""} ${activeCat?.id === cat.id ? "text-ink font-semibold" : ""}`}
-                onClick={() => {
-                  if (mini) onExpand();
-                  setOpen((s) => {
-                    const next = new Set(s);
-                    if (next.has(cat.id) && !mini) next.delete(cat.id);
-                    else next.add(cat.id);
-                    return next;
-                  });
-                }}
-              >
-                <Icon name={cat.icon} />
-                <span className={label}>{cat.name}</span>
-                {!mini && <span className="text-graphite font-mono text-xs">{cat.count}</span>}
-                {!mini && <ChevronRight size={16} className={`text-graphite transition-transform ${isOpen ? "rotate-90" : ""}`} aria-hidden="true" />}
-              </button>
+              <div className="flex items-center gap-0.5">
+                <Link
+                  href={catHref}
+                  title={mini ? cat.name : undefined}
+                  aria-current={pathname === catHref ? "page" : undefined}
+                  onClick={() => !mini && setOpen((s) => new Set(s).add(cat.id))}
+                  className={`${row} ${mini ? "justify-center" : ""} ${pathname === catHref ? "bg-ink text-paper hover:bg-ink" : activeCat?.id === cat.id ? "font-semibold" : ""}`}
+                >
+                  <Icon name={cat.icon} />
+                  <span className={label}>{cat.name}</span>
+                  {!mini && <span className={`font-mono text-xs ${pathname === catHref ? "text-paper/70" : "text-graphite"}`}>{cat.count}</span>}
+                </Link>
+                {!mini && (
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-label={format(isOpen ? t.nav.hideTools : t.nav.showTools, { name: cat.name })}
+                    onClick={() =>
+                      setOpen((s) => {
+                        const next = new Set(s);
+                        if (next.has(cat.id)) next.delete(cat.id);
+                        else next.add(cat.id);
+                        return next;
+                      })
+                    }
+                    className="hover:bg-hover text-graphite grid size-10 shrink-0 place-items-center rounded-[9px]"
+                  >
+                    <ChevronRight size={16} className={`transition-transform ${isOpen ? "rotate-90" : ""}`} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
               {isOpen && (
                 <ul className="pb-1.5 pl-9">
                   {catTools.slice(0, TOOLS_PER_CATEGORY).map((tool) => {
@@ -120,7 +132,7 @@ export function Sidebar({ collapsed, drawerOpen, onToggleCollapsed, onCloseDrawe
                     );
                   })}
                   <li>
-                    <Link href={categoryPath(locale, cat)} className="text-graphite hover:bg-hover block rounded-[7px] px-2 py-1.5 text-sm">
+                    <Link href={catHref} className="text-graphite hover:bg-hover block rounded-[7px] px-2 py-1.5 text-sm">
                       {t.nav.allTools} {cat.count} →
                     </Link>
                   </li>

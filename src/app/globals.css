@@ -97,3 +97,20 @@
   .print-area { position: absolute; inset: 0 auto auto 0; width: 100%; margin: 0; border: 0 !important; box-shadow: none !important; background: #fff !important; color: #000 !important; }
   .no-print { display: none !important; }
 }
+
+/* Cutting-mat grid: the workshop surface behind category art and featured tools. */
+@utility mat {
+  background-color: var(--chalk);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

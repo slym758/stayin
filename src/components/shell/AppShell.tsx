@@ -46,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <ShellContext.Provider value={{ openSearch: () => setSearch(true), openDrawer: () => setDrawer(true) }}>
       <div className={`min-h-dvh md:grid ${collapsed ? "md:grid-cols-[68px_minmax(0,1fr)]" : "md:grid-cols-[264px_minmax(0,1fr)]"}`}>
-        <Sidebar collapsed={collapsed} drawerOpen={drawer} onToggleCollapsed={toggleCollapsed} onCloseDrawer={() => setDrawer(false)} onExpand={() => collapsed && toggleCollapsed()} />
+        <Sidebar collapsed={collapsed} drawerOpen={drawer} onToggleCollapsed={toggleCollapsed} onCloseDrawer={() => setDrawer(false)} />
         {drawer && <div className="fixed inset-0 z-30 bg-[#1a191566] md:hidden" onClick={() => setDrawer(false)} aria-hidden="true" />}
         <div className="flex min-w-0 flex-col">
           <TopBar />
