@@ -17,6 +17,7 @@ const EXT: Record<string, string> = {
   "application/json": "json", "text/plain": "txt", "application/pdf": "pdf",
   "application/zip": "zip", "audio/wav": "wav", "video/webm": "webm", "video/mp4": "mp4",
   "text/csv": "csv", "image/svg+xml": "svg", "image/gif": "gif", "image/bmp": "bmp",
+  "image/x-icon": "ico", "text/css": "css", "text/html": "html", "application/manifest+json": "webmanifest",
 };
 
 export function extensionFor(type: string): string {
@@ -46,7 +47,7 @@ export function downloadFile(file: Blob, name: string): void {
 }
 
 const TYPE_BY_EXT: Record<string, string> = {
-  jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", avif: "image/avif", svg: "image/svg+xml", bmp: "image/bmp",
+  jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", avif: "image/avif", svg: "image/svg+xml", bmp: "image/bmp", ico: "image/x-icon", css: "text/css",
   pdf: "application/pdf", json: "application/json", txt: "text/plain", md: "text/markdown", csv: "text/csv", html: "text/html", xml: "application/xml",
   zip: "application/zip", mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", m4a: "audio/mp4", mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime",
 };

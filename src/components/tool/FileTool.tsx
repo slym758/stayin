@@ -19,6 +19,8 @@ interface Props<O> {
   compareSizes?: boolean;
   /** Show the input list with move up/down, remove and add (order matters, e.g. merging). */
   reorder?: boolean;
+  /** Interactive area above the results (e.g. a crop box), given the chosen files. */
+  stage?: (files: File[]) => ReactNode;
 }
 
 /**
@@ -26,7 +28,7 @@ interface Props<O> {
  * see results update live, download or send them on to the next tool.
  * Most image, PDF and file tools only need to provide their controls.
  */
-export function FileTool<O extends Record<string, unknown>>({ toolId, options, controls, compareSizes, reorder }: Props<O>) {
+export function FileTool<O extends Record<string, unknown>>({ toolId, options, controls, compareSizes, reorder, stage }: Props<O>) {
   const { t } = useI18n();
   const meta = useTool(toolId);
   const [files, setFiles] = useState<File[]>(() => takeHandoff(toolId) ?? []);
@@ -45,7 +47,8 @@ export function FileTool<O extends Record<string, unknown>>({ toolId, options, c
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="order-2 lg:order-1">
+      <div className="order-2 space-y-6 lg:order-1">
+        {stage?.(files)}
         {state.status === "working" && (
           <div className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-4" aria-live="polite">
             <p className="text-sm font-medium">{t.result.working}</p>
