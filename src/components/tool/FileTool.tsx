@@ -1,0 +1,75 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { useI18n } from "@/i18n/client";
+import { format } from "@/i18n";
+import { takeHandoff } from "@/core/handoff";
+import { useTool } from "@/components/CatalogProvider";
+import { Dropzone } from "./Dropzone";
+import { ResultFiles } from "./ResultFiles";
+import { useToolRunner } from "./useToolRunner";
+import { Button } from "@/components/ui/Button";
+
+interface Props<O> {
+  toolId: string;
+  options: O;
+  /** Option controls shown once files are chosen. */
+  controls: ReactNode;
+  compareSizes?: boolean;
+}
+
+/**
+ * The standard "files in → files out" tool: drop files, adjust options,
+ * see results update live, download or send them on to the next tool.
+ * Most image, PDF and file tools only need to provide their controls.
+ */
+export function FileTool<O extends Record<string, unknown>>({ toolId, options, controls, compareSizes }: Props<O>) {
+  const { t } = useI18n();
+  const meta = useTool(toolId);
+  const [files, setFiles] = useState<File[]>(() => takeHandoff(toolId) ?? []);
+  const { state, run, reset } = useToolRunner(toolId);
+  const optionsKey = JSON.stringify(options);
+
+  useEffect(() => {
+    if (!files.length) return;
+    const timer = setTimeout(() => void run(files, JSON.parse(optionsKey)), 250);
+    return () => clearTimeout(timer);
+  }, [files, optionsKey, run]);
+
+  if (!files.length) {
+    return <Dropzone accepts={meta.accepts} multiple={meta.accepts.length > 0} onFiles={setFiles} />;
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="order-2 lg:order-1">
+        {state.status === "working" && (
+          <div className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-4" aria-live="polite">
+            <p className="text-sm font-medium">{t.result.working}</p>
+            <div className="bg-line mt-3 h-2 overflow-hidden rounded-full">
+              <div className="bg-orange h-full transition-[width]" style={{ width: `${Math.round(state.progress * 100)}%` }} />
+            </div>
+          </div>
+        )}
+        {state.status === "error" && (
+          <p role="alert" className="text-danger rounded-[12px] border-[1.5px] border-current p-4">
+            {format(t.result.failed, { reason: state.message })}
+          </p>
+        )}
+        {state.status === "done" && <ResultFiles toolId={toolId} inputs={files} outputs={state.outputs} compareSizes={compareSizes} />}
+      </div>
+      <aside className="order-1 space-y-5 rounded-[12px] border-[1.5px] border-ink bg-chalk p-4 lg:order-2">
+        {controls}
+        <Button
+          className="w-full"
+          onClick={() => {
+            reset();
+            setFiles([]);
+          }}
+        >
+          {t.result.reset}
+        </Button>
+      </aside>
+    </div>
+  );
+}

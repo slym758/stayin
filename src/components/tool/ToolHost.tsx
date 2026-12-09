@@ -1,0 +1,47 @@
+"use client";
+
+import { Suspense, useEffect } from "react";
+import { Star } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import { toolUis } from "@/tools/ui-loaders.generated";
+import { markRecent, toggleFavorite, useStore } from "@/core/storage";
+
+/** Header + lazily loaded tool UI: a tool's code is only downloaded on its own page. */
+export function ToolHost({ toolId, name, summary }: { toolId: string; name: string; summary: string }) {
+  const { t } = useI18n();
+  const favorites = useStore("favorites");
+  const isFav = favorites.includes(toolId);
+  const Ui = toolUis[toolId];
+
+  useEffect(() => {
+    void markRecent(toolId);
+  }, [toolId]);
+
+  return (
+    <>
+      <header className="mb-6 flex items-start gap-4">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[clamp(30px,4vw,44px)] leading-tight font-extrabold">{name}</h1>
+          <p className="text-graphite mt-1 text-lg">{summary}</p>
+          <p className="text-ok mt-2 flex items-center gap-2 text-sm font-medium">
+            <span className="bg-ok size-2 rounded-full" aria-hidden="true" />
+            {t.tool.runsLocally}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void toggleFavorite(toolId)}
+          aria-pressed={isFav}
+          aria-label={isFav ? t.tool.unfavorite : t.tool.favorite}
+          title={isFav ? t.tool.unfavorite : t.tool.favorite}
+          className="hover:bg-hover grid size-11 shrink-0 place-items-center rounded-[10px] border-[1.5px] border-ink"
+        >
+          <Star size={20} className={isFav ? "fill-orange text-orange" : ""} />
+        </button>
+      </header>
+      <Suspense fallback={<p className="text-graphite py-16 text-center">{t.tool.loading}</p>}>
+        <Ui toolId={toolId} />
+      </Suspense>
+    </>
+  );
+}

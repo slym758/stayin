@@ -1,0 +1,83 @@
+import type { Dictionary } from "../index";
+
+export const en: Dictionary = {
+  meta: {
+    siteName: "Stayin",
+    tagline: "Your files stay in",
+    description:
+      "Free tools for images, PDFs, data, code and media. Everything runs in your browser; your files are never uploaded to a server.",
+  },
+  nav: {
+    home: "Home",
+    recent: "Recent",
+    favorites: "Favorites",
+    chains: "My chains",
+    tools: "Tools",
+    settings: "Settings",
+    privacy: "Privacy",
+    allTools: "All",
+    collapse: "Collapse menu",
+    expand: "Expand menu",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    new: "new",
+  },
+  search: {
+    placeholder: "Search tools",
+    hint: "Merge PDF, compress image…",
+    empty: "No tool matches that search.",
+    label: "Search tools",
+  },
+  theme: { light: "Switch to light theme", dark: "Switch to dark theme" },
+  language: { label: "Language" },
+  home: {
+    title: "Your files stay in.",
+    lead: "Tools for images, PDFs, data, code and media. All of them run in this browser tab: no upload, no account.",
+    noUpload: "No upload",
+    onDeviceAi: "On-device AI",
+    offline: "Works offline",
+    browse: "Categories",
+    toolCount: "{n} tools",
+  },
+  tool: {
+    favorite: "Add to favorites",
+    unfavorite: "Remove from favorites",
+    runsLocally: "Runs in this browser · nothing is uploaded",
+    loading: "Getting the tool ready…",
+    howItWorks: "How it works",
+    related: "Related tools",
+    chainsWith: "The result can go on to",
+  },
+  drop: {
+    title: "Drop a file here",
+    or: "or",
+    choose: "Choose file",
+    paste: "paste",
+    stays: "Your files stay on this device",
+    wrongType: "This tool can't open that kind of file.",
+  },
+  result: {
+    download: "Download",
+    downloadAll: "Download all",
+    saved: "{before} → {after} ({pct} smaller)",
+    larger: "{before} → {after} (not smaller, keep the original)",
+    sendTo: "Send to",
+    reset: "Start over",
+    working: "Working…",
+    failed: "Couldn't process this file: {reason}",
+  },
+  favorites: {
+    title: "Favorites",
+    empty: "Tap the star on any tool to keep it here. Favorites are stored in this browser only.",
+  },
+  recent: {
+    title: "Recent",
+    empty: "Tools you open show up here. The list is stored in this browser only.",
+    clear: "Clear list",
+  },
+  chains: {
+    title: "My chains",
+    soon: "Tool chains are coming. You'll send one tool's output to the next with one click.",
+  },
+  notFound: { title: "This page doesn't exist", back: "Back to home" },
+};

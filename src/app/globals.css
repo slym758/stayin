@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+/*
+ * Stayin design tokens ("Atölye"): paper ground, ink lines, one sharp orange.
+ * Components use only these tokens, so light/dark comes for free.
+ * data-theme="light" | "dark" on <html> overrides the system setting.
+ */
+:root {
+  --paper: #f3eee4;
+  --chalk: #fbf8f2;
+  --drawer: #ede6d8;
+  --ink: #1a1915;
+  --graphite: #6b675e;
+  --line: #1a191522;
+  --hover: #1a19150f;
+  --orange: #ff5b1f;
+  --ok: #2e7d4f;
+  --danger: #b3261e;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #15140f;
+    --chalk: #1e1c17;
+    --drawer: #191813;
+    --ink: #f1ece1;
+    --graphite: #a49e92;
+    --line: #f1ece122;
+    --hover: #f1ece112;
+    --ok: #6fcf97;
+    --danger: #ff8a80;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #15140f;
+  --chalk: #1e1c17;
+  --drawer: #191813;
+  --ink: #f1ece1;
+  --graphite: #a49e92;
+  --line: #f1ece122;
+  --hover: #f1ece112;
+  --ok: #6fcf97;
+  --danger: #ff8a80;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-chalk: var(--chalk);
+  --color-drawer: var(--drawer);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-line: var(--line);
+  --color-hover: var(--hover);
+  --color-orange: var(--orange);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-schibsted), var(--font-inter), sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}

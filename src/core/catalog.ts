@@ -1,0 +1,94 @@
+import type { Locale, Localized } from "@/i18n/config";
+import { locales } from "@/i18n/config";
+import { categories, getCategory } from "./categories";
+import type { CategoryId, CategoryMeta, ToolMeta } from "./types";
+import type { IconName } from "./icons";
+import { toolMetas } from "@/tools/metas.generated";
+
+export { toolMetas };
+
+/**
+ * The slim, one-language view of the tools that the client shell needs
+ * (menu, search, language switch). Built on the server once per layout so
+ * the browser never downloads every tool's long texts.
+ */
+export interface CatalogTool {
+  id: string;
+  category: CategoryId;
+  icon: IconName;
+  slug: Localized;
+  name: string;
+  summary: string;
+  keywords: string[];
+  accepts: string[];
+  produces: string[];
+  chainable: boolean;
+  worker: boolean;
+  featured: boolean;
+  ai: boolean;
+}
+
+export interface CatalogCategory {
+  id: CategoryId;
+  icon: IconName;
+  slug: Localized;
+  name: string;
+  count: number;
+}
+
+export interface Catalog {
+  tools: CatalogTool[];
+  categories: CatalogCategory[];
+}
+
+export function buildCatalog(locale: Locale): Catalog {
+  return {
+    tools: toolMetas.map((t) => ({
+      id: t.id,
+      category: t.category,
+      icon: t.icon,
+      slug: t.slug,
+      name: t.name[locale],
+      summary: t.summary[locale],
+      keywords: t.keywords[locale],
+      accepts: t.io.accepts,
+      produces: t.io.produces,
+      chainable: t.chainable,
+      worker: !!t.worker,
+      featured: !!t.featured,
+      ai: !!t.ai,
+    })),
+    categories: categories.map((c) => ({
+      id: c.id,
+      icon: c.icon,
+      slug: c.slug,
+      name: c.name[locale],
+      count: toolMetas.filter((t) => t.category === c.id).length,
+    })),
+  };
+}
+
+export function getTool(id: string): ToolMeta | undefined {
+  return toolMetas.find((t) => t.id === id);
+}
+
+export function findCategoryBySlug(locale: Locale, slug: string): CategoryMeta | undefined {
+  return categories.find((c) => c.slug[locale] === slug);
+}
+
+export function findToolBySlug(locale: Locale, categorySlug: string, toolSlug: string): ToolMeta | undefined {
+  const cat = findCategoryBySlug(locale, categorySlug);
+  if (!cat) return undefined;
+  return toolMetas.find((t) => t.category === cat.id && t.slug[locale] === toolSlug);
+}
+
+export function toolsInCategory(id: CategoryId): ToolMeta[] {
+  return toolMetas.filter((t) => t.category === id);
+}
+
+/** Every [lang]/[category]/[tool] combination, for generateStaticParams. */
+export function allToolParams() {
+  return locales.flatMap((lang) =>
+    toolMetas.map((t) => ({ lang, category: getCategory(t.category)!.slug[lang], tool: t.slug[lang] })),
+  );
+}
