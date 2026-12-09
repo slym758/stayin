@@ -67,20 +67,23 @@ Kayıt dosyaları (`src/tools/*.generated.ts`) otomatik üretilir, elle düzenle
 
 - **CI** (`.github/workflows/ci.yml`): her push ve pull request'te tip kontrolü,
   lint, test ve statik build çalışır.
-- **Yayın**: Cloudflare Pages, GitHub deposuna bağlanır ve `main`'e her push'ta
-  siteyi kendisi derleyip yayınlar. Pull request'ler için önizleme adresi verir.
+- **Yayın**: Cloudflare Workers (statik varlıklar). Cloudflare, GitHub deposuna bağlıdır ve
+  `main`'e her push'ta siteyi derleyip yayınlar. Ayarlar `wrangler.jsonc` dosyasında:
+  Worker yalnızca `out/` klasörünü sunar, sunucu kodu çalışmaz.
 
-### Cloudflare Pages kurulumu (bir kez)
+### Cloudflare kurulumu (bir kez)
 
-Cloudflare panelinde: Workers & Pages → Create → Pages → Connect to Git → `stayin` deposu.
+Workers & Pages → projenin Settings → Build bölümünde:
 
 | Ayar | Değer |
 |---|---|
-| Production branch | `main` |
-| Framework preset | None |
+| Git deposu | `slym758/stayin`, dal `main` |
 | Build command | `npm run build` |
-| Build output directory | `out` |
+| Deploy command | `npx wrangler deploy` |
 | Ortam değişkeni `NODE_VERSION` | `24` |
 | Ortam değişkeni `NEXT_PUBLIC_SITE_URL` | `https://stayin.tools` (alan adı alınınca) |
 
-`public/_headers` güvenlik ve önbellek başlıklarını, `out/404.html` bulunamayan sayfaları Pages'e otomatik tanıtır.
+Cloudflare'deki Worker adı `wrangler.jsonc` içindeki `name` ile aynı olmalı (`stayin`).
+Elle yayın için: `npx wrangler login` ve sonra `npm run deploy`.
+
+`public/_headers` güvenlik ve önbellek başlıklarını, `out/404.html` bulunamayan sayfaları sağlar.

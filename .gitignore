@@ -42,3 +42,6 @@ next-env.d.ts
 
 # generated tool registry (npm run gen)
 /src/tools/*.generated.ts
+
+# wrangler
+.wrangler/

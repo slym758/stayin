@@ -1,0 +1,15 @@
+// Cloudflare Workers config: Stayin is a fully static site, so the Worker only
+// serves the files `npm run build` writes to ./out. No server code runs.
+// Its presence also stops Cloudflare from auto-configuring a Next.js server build.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stayin",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./out",
+    // /tr/resim/ → out/tr/resim/index.html, matching trailingSlash: true
+    "html_handling": "auto-trailing-slash",
+    // unknown paths get out/404.html with a 404 status
+    "not_found_handling": "404-page"
+  }
+}
