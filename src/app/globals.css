@@ -89,3 +89,11 @@
     }
   }
 }
+
+/* Printing: when a tool marks an area with .print-area, only that area is printed. */
+@media print {
+  body:has(.print-area) * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0 auto auto 0; width: 100%; margin: 0; border: 0 !important; box-shadow: none !important; background: #fff !important; color: #000 !important; }
+  .no-print { display: none !important; }
+}

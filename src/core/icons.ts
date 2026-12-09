@@ -1,7 +1,7 @@
 import {
   Image, FileText, Sparkles, Table, Code, Type, Palette, Film, Folder, Calculator,
   Briefcase, Share2, ShieldCheck, Home, Clock, Star, Link2, Settings, Lock,
-  Minimize2, Scaling, Braces, LetterText, RefreshCw, RotateCw, EyeOff, Files, Scissors, FileImage, KeyRound, Hash, Binary, Globe, Fingerprint, Timer, KeySquare, CaseSensitive, ArrowDownAZ, ListX, QrCode, Sheet, Pipette, type LucideIcon,
+  Minimize2, Scaling, Braces, LetterText, RefreshCw, RotateCw, EyeOff, Files, Scissors, FileImage, KeyRound, Hash, Binary, Globe, Fingerprint, Timer, KeySquare, CaseSensitive, ArrowDownAZ, ListX, QrCode, Sheet, Pipette, FileArchive, FolderOpen, FileSearch, AudioLines, Camera, ScreenShare, ReceiptText, Percent, AtSign, Crop, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -14,6 +14,7 @@ export const icons = {
   briefcase: Briefcase, share: Share2, shield: ShieldCheck, home: Home, clock: Clock,
   star: Star, link: Link2, settings: Settings, lock: Lock, minimize: Minimize2,
   scaling: Scaling, braces: Braces, letters: LetterText,
+  archive: FileArchive, unzip: FolderOpen, filesearch: FileSearch, audio: AudioLines, camera: Camera, screen: ScreenShare, receipt: ReceiptText, percent: Percent, at: AtSign, crop: Crop,
   convert: RefreshCw, rotate: RotateCw, eyeoff: EyeOff, files: Files, scissors: Scissors, fileimage: FileImage, key: KeyRound, hash: Hash, binary: Binary, globe: Globe, fingerprint: Fingerprint, timer: Timer, ticket: KeySquare, casesens: CaseSensitive, sort: ArrowDownAZ, listx: ListX, qr: QrCode, sheet: Sheet, pipette: Pipette,
 } satisfies Record<string, LucideIcon>;
 

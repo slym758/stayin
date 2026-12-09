@@ -52,7 +52,7 @@ export default function HashGenerator() {
           <button type="button" className="underline underline-offset-4" onClick={() => setFile(null)}>{c.other}</button>
         </p>
       ) : (
-        <Dropzone accepts={[]} onFiles={(f) => { setHashes(null); setFile(f[0]); }} />
+        <Dropzone accepts={["*/*"]} onFiles={(f) => { setHashes(null); setFile(f[0]); }} />
       )}
       {ready && (
         <>
