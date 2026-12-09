@@ -21,7 +21,7 @@ export default function ColorConverter() {
   const f = color ? formats(color) : null;
   const grade = (r: number) => (r >= 7 ? "AAA" : r >= 4.5 ? "AA" : r >= 3 ? "AA Large" : "—");
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="space-y-4">
         <div className="flex items-end gap-3">
           <div className="flex-1"><TextField label={c.input} hint={c.hint} mono value={text} onChange={setText} /></div>

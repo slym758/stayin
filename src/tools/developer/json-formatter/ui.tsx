@@ -56,7 +56,7 @@ export default function JsonFormatter({ toolId }: ToolUiProps) {
           {c.sort}
         </label>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div>
           <label htmlFor="json-in" className="mb-1 block text-sm font-medium">{c.input}</label>
           <textarea

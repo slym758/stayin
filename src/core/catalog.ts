@@ -20,6 +20,8 @@ export interface CatalogTool {
   name: string;
   summary: string;
   keywords: string[];
+  /** Name and keywords in the other languages, so "merge pdf" also works on /tr/. */
+  altKeywords: string[];
   accepts: string[];
   produces: string[];
   chainable: boolean;
@@ -52,6 +54,7 @@ export function buildCatalog(locale: Locale): Catalog {
       name: t.name[locale],
       summary: t.summary[locale],
       keywords: t.keywords[locale],
+      altKeywords: locales.filter((l) => l !== locale).flatMap((l) => [t.name[l], ...t.keywords[l]]),
       accepts: t.io.accepts,
       produces: t.io.produces,
       chainable: t.chainable,

@@ -18,14 +18,14 @@ export function fold(text: string): string {
 
 export function createToolSearch(tools: CatalogTool[]) {
   const index = new MiniSearch<CatalogTool>({
-    fields: ["name", "keywords", "summary"],
+    fields: ["name", "keywords", "summary", "altKeywords"],
     storeFields: ["id"],
     extractField: (doc, field) => {
       const value = doc[field as keyof CatalogTool];
       return Array.isArray(value) ? value.join(" ") : String(value ?? "");
     },
     processTerm: (term) => fold(term),
-    searchOptions: { boost: { name: 3, keywords: 2 }, prefix: true, fuzzy: 0.2, combineWith: "AND" },
+    searchOptions: { boost: { name: 3, keywords: 2, altKeywords: 1 }, prefix: true, fuzzy: 0.2, combineWith: "AND" },
   });
   index.addAll(tools);
   const byId = new Map(tools.map((t) => [t.id, t]));

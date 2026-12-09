@@ -24,7 +24,7 @@ export default function VatCalculator() {
   const r = ok ? vat(value, pct, mode) : null;
   const money = (n: number) => n.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <div className="space-y-4">
         <TextField label={c.amount} value={amount} onChange={setAmount} mono />
         <Choice label={c.mode} value={mode} onChange={setMode} options={[{ value: "add", label: c.add }, { value: "remove", label: c.remove }]} />

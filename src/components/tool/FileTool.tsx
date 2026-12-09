@@ -44,7 +44,7 @@ export function FileTool<O extends Record<string, unknown>>({ toolId, options, c
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="order-2 lg:order-1">
         {state.status === "working" && (
           <div className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-4" aria-live="polite">

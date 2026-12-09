@@ -56,7 +56,8 @@ export const tr = {
   },
   result: {
     download: "İndir",
-    downloadAll: "Hepsini indir",
+    downloadAll: "Hepsini ZIP olarak indir",
+    preview: "Önizlemeyi yeni sekmede aç",
     saved: "{before} → {after} ({pct} daha küçük)",
     larger: "{before} → {after} (küçülmedi, orijinali kullan)",
     sendTo: "Şuna gönder",

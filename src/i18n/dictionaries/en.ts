@@ -58,7 +58,8 @@ export const en: Dictionary = {
   },
   result: {
     download: "Download",
-    downloadAll: "Download all",
+    downloadAll: "Download all as ZIP",
+    preview: "Open preview in a new tab",
     saved: "{before} → {after} ({pct} smaller)",
     larger: "{before} → {after} (not smaller, keep the original)",
     sendTo: "Send to",

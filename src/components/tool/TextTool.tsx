@@ -47,7 +47,7 @@ export function TextTool({ toolId, transform, controls, sample = "", inputLabel,
   return (
     <div className="space-y-4">
       {controls && <div className="flex flex-wrap items-end gap-x-6 gap-y-3">{controls}</div>}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div>
           <div className="mb-1 flex items-center justify-between">
             <label htmlFor={inId} className="text-sm font-medium">{inputLabel ?? t.common.input}</label>

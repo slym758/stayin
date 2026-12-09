@@ -18,7 +18,7 @@ export default function PostCounter() {
   const tags = hashtags(text);
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="space-y-2">
         <label htmlFor={id} className="block text-sm font-medium">{c.text}</label>
         <textarea id={id} value={text} onChange={(e) => setText(e.currentTarget.value)} className="bg-paper border-ink h-72 w-full resize-y rounded-[12px] border-[1.5px] p-3 text-sm leading-relaxed" />

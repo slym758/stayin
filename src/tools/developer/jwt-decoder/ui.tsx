@@ -62,7 +62,7 @@ export default function JwtDecoder() {
               <li className="text-graphite px-1 py-1">{c.unsigned}</li>
             </ul>
           )}
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {block(c.header, decoded.header)}
             {block(c.payload, decoded.payload)}
           </div>
