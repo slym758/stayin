@@ -1,0 +1,44 @@
+name: CI
+
+# Every push and pull request must pass type checks, lint, tests and a full
+# static build before it can reach main. Cloudflare Pages deploys main itself.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type check, lint and test
+        run: npm run check
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Check the build output
+        run: |
+          test -f out/index.html
+          test -f out/tr/index.html
+          test -f out/en/index.html
+          test -f out/sitemap.xml
+          test -f out/_headers
+          echo "Pages built: $(find out -name index.html | wc -l)"

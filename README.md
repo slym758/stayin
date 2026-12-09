@@ -62,3 +62,25 @@ Kayıt dosyaları (`src/tools/*.generated.ts`) otomatik üretilir, elle düzenle
 - Yerel yapay zekâ (Ollama / LM Studio algılama → Chrome yerleşik AI → tarayıcıya
   model indirme) en sona bırakıldı; `core/` içinde tek bir "AI sağlayıcı" katmanı olarak eklenecek.
 - ffmpeg.wasm gibi çok iş parçacıklı araçlar için `public/_headers`'a COOP/COEP eklenecek.
+
+## CI ve yayın
+
+- **CI** (`.github/workflows/ci.yml`): her push ve pull request'te tip kontrolü,
+  lint, test ve statik build çalışır.
+- **Yayın**: Cloudflare Pages, GitHub deposuna bağlanır ve `main`'e her push'ta
+  siteyi kendisi derleyip yayınlar. Pull request'ler için önizleme adresi verir.
+
+### Cloudflare Pages kurulumu (bir kez)
+
+Cloudflare panelinde: Workers & Pages → Create → Pages → Connect to Git → `stayin` deposu.
+
+| Ayar | Değer |
+|---|---|
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `npm run build` |
+| Build output directory | `out` |
+| Ortam değişkeni `NODE_VERSION` | `24` |
+| Ortam değişkeni `NEXT_PUBLIC_SITE_URL` | `https://stayin.tools` (alan adı alınınca) |
+
+`public/_headers` güvenlik ve önbellek başlıklarını, `out/404.html` bulunamayan sayfaları Pages'e otomatik tanıtır.
