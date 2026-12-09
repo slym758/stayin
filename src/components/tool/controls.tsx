@@ -115,3 +115,24 @@ export function Toggle(props: { label: string; checked: boolean; onChange: (v: b
     </label>
   );
 }
+
+/** Colour swatch with its hex value. */
+export function ColorField(props: { label: string; value: string; onChange: (v: string) => void }) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-sm font-medium">{props.label}</label>
+      <div className="flex items-center gap-2">
+        <input id={id} type="color" value={props.value} onChange={(e) => props.onChange(e.currentTarget.value)} className="h-10 w-14 cursor-pointer rounded-[9px] border-[1.5px] border-ink bg-paper p-1" />
+        <input
+          type="text"
+          aria-label={props.label}
+          spellCheck={false}
+          value={props.value}
+          onChange={(e) => /^#[0-9a-f]{6}$/i.test(e.currentTarget.value) && props.onChange(e.currentTarget.value)}
+          className="bg-paper h-10 w-full rounded-[10px] border-[1.5px] border-ink px-3 font-mono text-sm uppercase"
+        />
+      </div>
+    </div>
+  );
+}

@@ -92,6 +92,10 @@ export const en: Dictionary = {
     wrongType: "This tool can't open that kind of file.",
   },
   result: {
+    more: "+{n} more tools",
+    before: "Before",
+    after: "After",
+    compare: "Compare before and after",
     download: "Download",
     downloadAll: "Download all as ZIP",
     preview: "Open preview in a new tab",

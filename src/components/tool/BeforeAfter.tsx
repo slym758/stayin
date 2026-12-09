@@ -1,0 +1,43 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useI18n } from "@/i18n/client";
+
+function useUrl(file: Blob) {
+  const url = useMemo(() => URL.createObjectURL(file), [file]);
+  useEffect(() => () => URL.revokeObjectURL(url), [url]);
+  return url;
+}
+
+/** Drag-to-compare preview: the result on the left of the handle, the original on the right. */
+export function BeforeAfter({ before, after }: { before: Blob; after: Blob }) {
+  const { t } = useI18n();
+  const a = useUrl(before);
+  const b = useUrl(after);
+  const [pos, setPos] = useState(50);
+  const img = "absolute inset-0 size-full object-contain";
+  return (
+    <figure className="bg-chalk overflow-hidden rounded-[12px] border-[1.5px] border-ink">
+      <div className="relative h-[min(60vh,520px)] bg-[repeating-conic-gradient(var(--line)_0_25%,transparent_0_50%)] bg-[length:16px_16px]">
+        {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
+        <img src={a} alt={t.result.before} className={img} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
+        <img src={b} alt={t.result.after} className={img} style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }} />
+        <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-ink" style={{ left: `${pos}%` }} aria-hidden="true">
+          <span className="bg-cat absolute top-1/2 left-1/2 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[1.5px] border-ink font-mono text-xs text-[#1A1915]">⇆</span>
+        </div>
+        <span className="bg-paper absolute top-2 left-2 rounded-md border-[1.5px] border-ink px-2 py-0.5 text-xs font-semibold">{t.result.after}</span>
+        <span className="bg-paper absolute top-2 right-2 rounded-md border-[1.5px] border-ink px-2 py-0.5 text-xs font-semibold">{t.result.before}</span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={pos}
+          onChange={(e) => setPos(Number(e.currentTarget.value))}
+          aria-label={t.result.compare}
+          className="absolute inset-0 size-full cursor-ew-resize opacity-0"
+        />
+      </div>
+    </figure>
+  );
+}

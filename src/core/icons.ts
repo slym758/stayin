@@ -1,7 +1,7 @@
 import {
   Image, FileText, Sparkles, Table, Code, Type, Palette, Film, Folder, Calculator,
   Briefcase, Share2, ShieldCheck, Home, Clock, Star, Link2, Settings, Lock,
-  Minimize2, Scaling, Braces, LetterText, RefreshCw, RotateCw, EyeOff, Files, Scissors, FileImage, KeyRound, Hash, Binary, Globe, Fingerprint, Timer, KeySquare, CaseSensitive, ArrowDownAZ, ListX, QrCode, Sheet, Pipette, FileArchive, FolderOpen, FileSearch, AudioLines, Camera, ScreenShare, ReceiptText, Percent, AtSign, Crop, LayoutGrid, Images, ListOrdered, Stamp, FileDown, type LucideIcon,
+  Minimize2, Scaling, Braces, LetterText, RefreshCw, RotateCw, EyeOff, Files, Scissors, FileImage, KeyRound, Hash, Binary, Globe, Fingerprint, Timer, KeySquare, CaseSensitive, ArrowDownAZ, ListX, QrCode, Sheet, Pipette, FileArchive, FolderOpen, FileSearch, AudioLines, Camera, ScreenShare, ReceiptText, Percent, AtSign, Crop, LayoutGrid, Images, ListOrdered, Stamp, FileDown, Aperture, WandSparkles, Contrast, Coffee, SunMoon, SwatchBook, Layers, Highlighter, Mountain, ScanLine, PencilLine, CircleDot, Grid3x3, Paintbrush, Focus, Sparkle, Droplets, Zap, SunMedium, Rainbow, Sun, Glasses, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -17,6 +17,7 @@ export const icons = {
   grid: LayoutGrid, pdfimages: Images, pagenum: ListOrdered, stamp: Stamp, pdfdown: FileDown,
   archive: FileArchive, unzip: FolderOpen, filesearch: FileSearch, audio: AudioLines, camera: Camera, screen: ScreenShare, receipt: ReceiptText, percent: Percent, at: AtSign, crop: Crop,
   convert: RefreshCw, rotate: RotateCw, eyeoff: EyeOff, files: Files, scissors: Scissors, fileimage: FileImage, key: KeyRound, hash: Hash, binary: Binary, globe: Globe, fingerprint: Fingerprint, timer: Timer, ticket: KeySquare, casesens: CaseSensitive, sort: ArrowDownAZ, listx: ListX, qr: QrCode, sheet: Sheet, pipette: Pipette,
+  aperture: Aperture, wand: WandSparkles, contrast: Contrast, coffee: Coffee, sunmoon: SunMoon, swatch: SwatchBook, layers: Layers, highlighter: Highlighter, mountain: Mountain, scanline: ScanLine, pencil: PencilLine, dots: CircleDot, grid3: Grid3x3, brush: Paintbrush, focus: Focus, sparkle: Sparkle, droplets: Droplets, zap: Zap, sunmed: SunMedium, rainbow: Rainbow, sun: Sun, glasses: Glasses,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

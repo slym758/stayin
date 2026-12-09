@@ -90,6 +90,10 @@ export const tr = {
     wrongType: "Bu dosya türü bu araçla açılmıyor.",
   },
   result: {
+    more: "+{n} araç daha",
+    before: "Önce",
+    after: "Sonra",
+    compare: "Önce ve sonrayı karşılaştır",
     download: "İndir",
     downloadAll: "Hepsini ZIP olarak indir",
     preview: "Önizlemeyi yeni sekmede aç",

@@ -11,6 +11,9 @@ import { toolPath } from "@/core/routes";
 import { handOff } from "@/core/handoff";
 import { useCatalog, useTool } from "@/components/CatalogProvider";
 import { Button } from "@/components/ui/Button";
+import { BeforeAfter } from "./BeforeAfter";
+
+const NEXT_LIMIT = 6;
 
 interface Props {
   toolId: string;
@@ -45,10 +48,20 @@ export function ResultFiles({ toolId, inputs, outputs, compareSizes }: Props) {
       setZipping(false);
     }
   };
-  const next = catalog.tools.filter((x) => x.id !== toolId && x.chainable && canConnect(meta.produces, x.accepts));
+  // Featured tools and tools from other categories first: those are the likely next steps.
+  const next = catalog.tools
+    .filter((x) => x.id !== toolId && x.chainable && canConnect(meta.produces, x.accepts))
+    .map((x, i) => ({ x, rank: (x.featured ? 0 : 2) + (x.category === meta.category ? 1 : 0), i }))
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .map(({ x }) => x);
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? next : next.slice(0, NEXT_LIMIT);
+
+  const single = inputs.length === 1 && outputs.length === 1 && inputs[0].type.startsWith("image/") && outputs[0].type.startsWith("image/") && !outputs[0].type.includes("svg");
 
   return (
     <div className="space-y-4">
+      {single && <BeforeAfter before={inputs[0]} after={outputs[0]} />}
       <ul className="divide-line divide-y rounded-[12px] border-[1.5px] border-ink bg-chalk">
         {outputs.map((file, i) => {
           const before = compareSizes ? inputs[i]?.size : undefined;
@@ -81,7 +94,7 @@ export function ResultFiles({ toolId, inputs, outputs, compareSizes }: Props) {
           </Button>
         )}
         {next.length > 0 && <span className="text-graphite ml-1 text-sm">{t.result.sendTo}:</span>}
-        {next.map((tool) => {
+        {shown.map((tool) => {
           const cat = catalog.categories.find((c) => c.id === tool.category)!;
           return (
             <Link
@@ -94,6 +107,11 @@ export function ResultFiles({ toolId, inputs, outputs, compareSizes }: Props) {
             </Link>
           );
         })}
+        {next.length > shown.length && (
+          <button type="button" onClick={() => setShowAll(true)} className="text-graphite hover:text-ink min-h-9 px-2 text-sm font-medium underline underline-offset-4">
+            {format(t.result.more, { n: next.length - shown.length })}
+          </button>
+        )}
       </div>
     </div>
   );
