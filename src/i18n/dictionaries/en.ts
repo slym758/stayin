@@ -90,5 +90,10 @@ export const en: Dictionary = {
     generate: "Generate again",
     sample: "Sample",
   },
+  errors: {
+    PDF_ENCRYPTED: "This PDF is password-protected. Remove the password first and try again.",
+    PDF_INVALID: "This file is not a valid PDF or it is damaged.",
+    FONT_LOAD: "Could not load the font. Reload the page and try again.",
+  } as Record<string, string>,
   notFound: { title: "This page doesn't exist", back: "Back to home" },
 };

@@ -88,5 +88,10 @@ export const tr = {
     generate: "Yeniden üret",
     sample: "Örnek",
   },
+  errors: {
+    PDF_ENCRYPTED: "Bu PDF parolayla korunuyor. Önce parolasını kaldırıp tekrar dene.",
+    PDF_INVALID: "Bu dosya geçerli bir PDF değil ya da bozuk.",
+    FONT_LOAD: "Yazı tipi yüklenemedi. Sayfayı yenileyip tekrar dene.",
+  } as Record<string, string>,
   notFound: { title: "Bu sayfa yok", back: "Ana sayfaya dön" },
 };

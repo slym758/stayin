@@ -56,7 +56,7 @@ export function FileTool<O extends Record<string, unknown>>({ toolId, options, c
         )}
         {state.status === "error" && (
           <p role="alert" className="text-danger rounded-[12px] border-[1.5px] border-current p-4">
-            {format(t.result.failed, { reason: state.message })}
+            {t.errors[state.message] ?? format(t.result.failed, { reason: state.message })}
           </p>
         )}
         {state.status === "done" && <ResultFiles toolId={toolId} inputs={files} outputs={state.outputs} compareSizes={compareSizes} />}
