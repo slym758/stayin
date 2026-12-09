@@ -79,5 +79,15 @@ export const en: Dictionary = {
     title: "My chains",
     soon: "Tool chains are coming. You'll send one tool's output to the next with one click.",
   },
+  common: {
+    copy: "Copy",
+    copied: "Copied",
+    download: "Download",
+    clear: "Clear",
+    input: "Input",
+    output: "Result",
+    generate: "Generate again",
+    sample: "Sample",
+  },
   notFound: { title: "This page doesn't exist", back: "Back to home" },
 };

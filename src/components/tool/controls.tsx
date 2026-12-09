@@ -85,3 +85,33 @@ export function NumberField(props: { label: string; value: number; min?: number;
     </div>
   );
 }
+
+/** Single-line text input with a label and optional hint. */
+export function TextField(props: { label: string; value: string; placeholder?: string; hint?: string; mono?: boolean; onChange: (v: string) => void }) {
+  const id = useId();
+  return (
+    <div className="min-w-48">
+      <label htmlFor={id} className="mb-1 block text-sm font-medium">{props.label}</label>
+      <input
+        id={id}
+        type="text"
+        spellCheck={false}
+        value={props.value}
+        placeholder={props.placeholder}
+        onChange={(e) => props.onChange(e.currentTarget.value)}
+        className={`bg-paper h-10 w-full rounded-[10px] border-[1.5px] border-ink px-3 text-sm ${props.mono ? "font-mono" : ""}`}
+      />
+      {props.hint && <p className="text-graphite mt-1 text-xs">{props.hint}</p>}
+    </div>
+  );
+}
+
+/** Labeled checkbox. */
+export function Toggle(props: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm font-medium">
+      <input type="checkbox" className="accent-orange size-4" checked={props.checked} onChange={(e) => props.onChange(e.currentTarget.checked)} />
+      {props.label}
+    </label>
+  );
+}

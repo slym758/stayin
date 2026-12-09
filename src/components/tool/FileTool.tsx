@@ -9,6 +9,7 @@ import { Dropzone } from "./Dropzone";
 import { ResultFiles } from "./ResultFiles";
 import { useToolRunner } from "./useToolRunner";
 import { Button } from "@/components/ui/Button";
+import { FileList } from "./FileList";
 
 interface Props<O> {
   toolId: string;
@@ -16,6 +17,8 @@ interface Props<O> {
   /** Option controls shown once files are chosen. */
   controls: ReactNode;
   compareSizes?: boolean;
+  /** Show the input list with move up/down, remove and add (order matters, e.g. merging). */
+  reorder?: boolean;
 }
 
 /**
@@ -23,7 +26,7 @@ interface Props<O> {
  * see results update live, download or send them on to the next tool.
  * Most image, PDF and file tools only need to provide their controls.
  */
-export function FileTool<O extends Record<string, unknown>>({ toolId, options, controls, compareSizes }: Props<O>) {
+export function FileTool<O extends Record<string, unknown>>({ toolId, options, controls, compareSizes, reorder }: Props<O>) {
   const { t } = useI18n();
   const meta = useTool(toolId);
   const [files, setFiles] = useState<File[]>(() => takeHandoff(toolId) ?? []);
@@ -37,7 +40,7 @@ export function FileTool<O extends Record<string, unknown>>({ toolId, options, c
   }, [files, optionsKey, run]);
 
   if (!files.length) {
-    return <Dropzone accepts={meta.accepts} multiple={meta.accepts.length > 0} onFiles={setFiles} />;
+    return <Dropzone accepts={meta.accepts} multiple={meta.multiple} onFiles={setFiles} />;
   }
 
   return (
@@ -59,6 +62,7 @@ export function FileTool<O extends Record<string, unknown>>({ toolId, options, c
         {state.status === "done" && <ResultFiles toolId={toolId} inputs={files} outputs={state.outputs} compareSizes={compareSizes} />}
       </div>
       <aside className="order-1 space-y-5 rounded-[12px] border-[1.5px] border-ink bg-chalk p-4 lg:order-2">
+        {reorder && <FileList files={files} accepts={meta.accepts} onChange={setFiles} />}
         {controls}
         <Button
           className="w-full"

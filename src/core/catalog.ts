@@ -24,6 +24,7 @@ export interface CatalogTool {
   produces: string[];
   chainable: boolean;
   worker: boolean;
+  multiple: boolean;
   featured: boolean;
   ai: boolean;
 }
@@ -55,6 +56,7 @@ export function buildCatalog(locale: Locale): Catalog {
       produces: t.io.produces,
       chainable: t.chainable,
       worker: !!t.worker,
+      multiple: !!t.io.multiple,
       featured: !!t.featured,
       ai: !!t.ai,
     })),

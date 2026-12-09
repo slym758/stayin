@@ -77,5 +77,15 @@ export const tr = {
     title: "Zincirlerim",
     soon: "Araç zincirleri yakında. Bir aracın çıktısını tek tıkla sonraki araca gönderebileceksin.",
   },
+  common: {
+    copy: "Kopyala",
+    copied: "Kopyalandı",
+    download: "İndir",
+    clear: "Temizle",
+    input: "Girdi",
+    output: "Sonuç",
+    generate: "Yeniden üret",
+    sample: "Örnek",
+  },
   notFound: { title: "Bu sayfa yok", back: "Ana sayfaya dön" },
 };

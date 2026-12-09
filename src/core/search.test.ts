@@ -4,7 +4,7 @@ import type { CatalogTool } from "./catalog";
 
 const tool = (id: string, name: string, keywords: string[]): CatalogTool => ({
   id, name, keywords, summary: "", category: "image", icon: "image", slug: { tr: id, en: id },
-  accepts: [], produces: [], chainable: false, worker: false, featured: true, ai: false,
+  accepts: [], produces: [], chainable: false, worker: false, multiple: false, featured: true, ai: false,
 });
 
 describe("search", () => {

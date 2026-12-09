@@ -15,6 +15,7 @@ export function formatBytes(bytes: number, locale: Locale): string {
 const EXT: Record<string, string> = {
   "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif",
   "application/json": "json", "text/plain": "txt", "application/pdf": "pdf",
+  "text/csv": "csv", "image/svg+xml": "svg", "image/gif": "gif", "image/bmp": "bmp",
 };
 
 export function extensionFor(type: string): string {
