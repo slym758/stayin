@@ -114,3 +114,26 @@
     display: none;
   }
 }
+
+/*
+ * Card hover: a slow, eased lift. The shadow starts as a zero-offset copy so it
+ * grows smoothly instead of popping in. Only on devices that can really hover.
+ */
+@utility lift {
+  box-shadow: 0 0 0 0 var(--ink);
+  transition:
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 3px 3px 0 0 var(--ink);
+    }
+  }
+}
+
+/* Small movements inside a lifted card follow the same pace. */
+@utility ease-soft {
+  transition-duration: 380ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}

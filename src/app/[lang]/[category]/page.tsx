@@ -127,7 +127,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[categ
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {featured.map((x) => (
               <li key={x.id}>
-                <Link href={x.href} className="group bg-chalk flex h-full flex-col overflow-hidden rounded-[16px] border-[1.5px] border-ink transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-[5px_5px_0_var(--ink)]">
+                <Link href={x.href} className="group bg-chalk flex h-full flex-col overflow-hidden rounded-[16px] border-[1.5px] border-ink lift">
                   <div className="mat grid h-40 place-items-center border-b-[1.5px] border-ink px-4">
                     <FlowArt icon={x.icon} from={x.from} to={x.to} />
                   </div>
@@ -136,7 +136,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[categ
                     <p className="text-graphite mt-1.5 flex-1 text-sm">{x.summary}</p>
                     <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold">
                       {t.category.open}
-                      <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                      <ArrowRight size={15} className="ease-soft transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                     </span>
                   </div>
                 </Link>

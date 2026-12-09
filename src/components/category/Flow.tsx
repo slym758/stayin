@@ -17,7 +17,7 @@ export function FlowArt({ icon, from, to }: { icon: IconName; from: string[]; to
           {arrow}
         </>
       )}
-      <span className="bg-orange grid size-16 shrink-0 place-items-center rounded-[16px] border-[1.5px] border-ink text-[#1A1915] shadow-[3px_3px_0_var(--ink)] transition-transform group-hover:-rotate-6">
+      <span className="bg-orange grid size-16 shrink-0 place-items-center rounded-[16px] border-[1.5px] border-ink text-[#1A1915] shadow-[3px_3px_0_var(--ink)] ease-soft transition-transform group-hover:-rotate-3">
         <Icon name={icon} size={28} />
       </span>
       {to.length > 0 && (

@@ -84,15 +84,15 @@ export function CategoryTools({ tools }: { tools: TileData[] }) {
         <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((x) => (
             <li key={x.id}>
-              <Link href={x.href} className="group bg-chalk flex h-full flex-col rounded-[14px] border-[1.5px] border-ink p-4 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--ink)]">
+              <Link href={x.href} className="group bg-chalk flex h-full flex-col rounded-[14px] border-[1.5px] border-ink p-4 lift">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="bg-paper text-orange group-hover:bg-orange grid size-10 place-items-center rounded-[10px] border-[1.5px] border-ink transition-colors group-hover:text-[#1A1915]">
+                  <span className="bg-paper text-orange group-hover:bg-orange grid size-10 place-items-center rounded-[10px] border-[1.5px] border-ink ease-soft transition-colors group-hover:text-[#1A1915]">
                     <Icon name={x.icon} size={19} />
                   </span>
                   <span className="text-graphite flex items-center gap-1.5">
                     {x.featured && <Star size={14} aria-label={t.category.featured} className="fill-current" />}
                     {x.chainable && <Link2 size={14} aria-label={t.category.chain} />}
-                    <ArrowUpRight size={17} className="text-ink -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
+                    <ArrowUpRight size={17} className="text-ink -translate-x-1 opacity-0 ease-soft transition group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
                   </span>
                 </div>
                 <h3 className="mt-3 font-semibold">{x.name}</h3>
