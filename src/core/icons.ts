@@ -252,6 +252,8 @@ import {
   PaintRoller,
   PackageCheck,
   Magnet,
+  ChartNoAxesColumn,
+  IndentIncrease,
   type LucideIcon,
 } from "lucide-react";
 
@@ -588,6 +590,9 @@ export const icons = {
   bzStock: PackageCheck,
   bzAov: ShoppingCart,
   bzCac: Magnet,
+  txLetters: ChartNoAxesColumn,
+  txIndent: IndentIncrease,
+  txMarkers: ListX,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

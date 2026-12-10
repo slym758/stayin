@@ -539,4 +539,29 @@ export const OPS = {
     sample: L("İlk cümle burada. İkinci cümle mi? Evet! Dr. Ali 3.5 saat bekledi.", "First sentence here. Second one? Yes! Dr. Smith waited 3.5 hours."),
     fn: (t, _p, locale) => Array.from(new Intl.Segmenter(locale, { granularity: "sentence" }).segment(t.replace(/\s*\n\s*/g, " ")), (s) => s.segment.trim()).filter(Boolean).join("\n"),
   },
+  "letter-frequency": {
+    params: [{ key: "case", kind: "toggle", label: L("Büyük/küçük harfi ayır", "Case sensitive"), default: false }, { key: "all", kind: "toggle", label: L("Rakam ve işaretleri de say", "Count digits and symbols too"), default: false }],
+    sample: L("Merhaba dünya, bugün hava çok güzel.", "Hello world, the weather is lovely today."),
+    fn: (t, p, locale) => {
+      const counts = new Map<string, number>();
+      for (const ch of b(p, "case") ? t : t.toLocaleLowerCase(locale)) if (b(p, "all") ? !/\s/.test(ch) : /\p{L}/u.test(ch)) counts.set(ch, (counts.get(ch) ?? 0) + 1);
+      const total = [...counts.values()].reduce((a, c) => a + c, 0);
+      return [...counts].sort((a, c) => c[1] - a[1] || a[0].localeCompare(c[0], locale)).map(([ch, n]) => `${ch}\t${n}\t${((n / total) * 100).toFixed(1)}%`).join("\n");
+    },
+  },
+  "indent-text": {
+    params: [{ key: "dir", kind: "choice", label: L("İşlem", "Action"), default: "add", options: [{ value: "add", label: L("Girinti ekle", "Indent") }, { value: "remove", label: L("Girinti kaldır", "Outdent") }, { value: "dedent", label: L("Ortak girintiyi kaldır", "Remove common indent") }] }, { key: "size", kind: "number", label: L("Boşluk sayısı", "Spaces"), default: 2, min: 1, max: 16 }, { key: "tab", kind: "toggle", label: L("Boşluk yerine sekme", "Use a tab instead"), default: false }],
+    sample: L("    function selam() {\n      return 1;\n    }", "    function hello() {\n      return 1;\n    }"),
+    fn: (t, p) => {
+      const ls = lines(t), unit = b(p, "tab") ? "\t" : " ".repeat(Number(p.size));
+      if (p.dir === "add") return ls.map((l) => (l.trim() ? unit + l : l)).join("\n");
+      if (p.dir === "remove") return ls.map((l) => (l.startsWith(unit) ? l.slice(unit.length) : l.replace(/^[ \t]+/, (w) => w.slice(Math.min(w.length, unit.length))))).join("\n");
+      const min = Math.min(...ls.filter((l) => l.trim()).map((l) => /^[ \t]*/.exec(l)![0].length));
+      return ls.map((l) => l.slice(Number.isFinite(min) ? Math.min(min, /^[ \t]*/.exec(l)![0].length) : 0)).join("\n");
+    },
+  },
+  "strip-list-markers": {
+    sample: L("1. Elma\n2) Armut\n- Kiraz\n• Muz\n* Çilek\na) İncir\n[ ] Görev\n[x] Biten görev", "1. Apple\n2) Pear\n- Cherry\n• Banana\n* Strawberry\na) Fig\n[ ] Task\n[x] Done task"),
+    fn: (t) => lines(t).map((l) => l.replace(/^(\s*)(?:[-*+•·▪◦‣–—]\s+|\d+[.)]\s+|[a-zA-Z][.)]\s+|\[[ xX]\]\s+)+/, "$1")).join("\n"),
+  },
 } satisfies Record<string, Op>;

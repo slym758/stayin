@@ -85,3 +85,12 @@ describe("accents and sorting", () => {
     expect(OPS["sentence-per-line"].fn("Bir. İki? Üç!", {}, "tr")).toBe("Bir.\nİki?\nÜç!");
   });
 });
+
+describe("letters, indent, list markers", () => {
+  it("works", () => {
+    expect(OPS["letter-frequency"].fn("aAb!", { case: false, all: false }, "en").split("\n")[0]).toBe("a\t2\t66.7%");
+    expect(OPS["indent-text"].fn("  a\n    b", { dir: "dedent", size: 2, tab: false }, "en")).toBe("a\n  b");
+    expect(OPS["indent-text"].fn("a\n\nb", { dir: "add", size: 2, tab: false }, "en")).toBe("  a\n\n  b");
+    expect(OPS["strip-list-markers"].fn("1. a\n- [x] b\n  • c", {}, "en")).toBe("a\nb\n  c");
+  });
+});
