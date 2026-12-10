@@ -227,6 +227,14 @@ import {
   ALargeSmall,
   WrapText,
   ListTree,
+  Volume2,
+  Activity,
+  ScissorsLineDashed,
+  FastForward,
+  FileAudio,
+  AudioWaveform,
+  Waves,
+  Headphones,
   type LucideIcon,
 } from "lucide-react";
 
@@ -508,6 +516,21 @@ export const icons = {
   soLineBreak: WrapText,
   soHashtag: Hash,
   soThread: ListTree,
+  meVolume: Volume2,
+  meNormalize: AudioLines,
+  meReverse: Undo2,
+  meMono: Merge,
+  meFade: Activity,
+  meSilence: ScissorsLineDashed,
+  meSpeed: FastForward,
+  meExtract: FileAudio,
+  meJoin: Combine,
+  meTone: AudioWaveform,
+  meNoise: Waves,
+  meSweep: TrendingUp,
+  meBinaural: Headphones,
+  meDtmf: Grid2x2,
+  meMetronome: Timer,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
