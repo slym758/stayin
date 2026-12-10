@@ -235,6 +235,9 @@ import {
   AudioWaveform,
   Waves,
   Headphones,
+  FilePenLine,
+  FileDiff,
+  FolderSearch,
   type LucideIcon,
 } from "lucide-react";
 
@@ -531,6 +534,11 @@ export const icons = {
   meBinaural: Headphones,
   meDtmf: Grid2x2,
   meMetronome: Timer,
+  fiHex: Binary,
+  fiRename: FilePenLine,
+  fiDupes: CopyX,
+  fiCompare: FileDiff,
+  fiFolder: FolderSearch,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
