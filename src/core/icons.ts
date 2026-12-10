@@ -149,6 +149,9 @@ import {
   Network,
   LockKeyhole,
   Route,
+  Megaphone,
+  Server,
+  Keyboard,
   type LucideIcon,
 } from "lucide-react";
 
@@ -324,6 +327,10 @@ export const icons = {
   network: Network,
   lockKeyhole: LockKeyhole,
   route: Route,
+  megaphone: Megaphone,
+  gitCompare: GitCompare,
+  server: Server,
+  keyboard: Keyboard,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
