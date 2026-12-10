@@ -199,6 +199,7 @@ import {
   FlaskConical,
   HardDrive,
   Printer,
+  AlarmClock,
   type LucideIcon,
 } from "lucide-react";
 
@@ -431,6 +432,7 @@ export const icons = {
   beaker: FlaskConical,
   hardDrive: HardDrive,
   printer: Printer,
+  alarm: AlarmClock,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

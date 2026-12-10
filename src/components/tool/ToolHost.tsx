@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useSyncExternalStore } from "react";
 import { Star } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { toolUis } from "@/tools/ui-loaders.generated";
@@ -8,12 +8,17 @@ import { markRecent, toggleFavorite, useStore } from "@/core/storage";
 import type { IconName } from "@/core/icons";
 import { CatTile } from "@/components/ui/CatTile";
 
+const noSubscribe = () => () => {};
+
 /** Header + lazily loaded tool UI: a tool's code is only downloaded on its own page. */
 export function ToolHost({ toolId, icon, name, summary }: { toolId: string; icon: IconName; name: string; summary: string }) {
   const { t } = useI18n();
   const favorites = useStore("favorites");
   const isFav = favorites.includes(toolId);
   const Ui = toolUis[toolId];
+  // Tools show clocks, random ids and local settings: render them only in the browser so the
+  // prerendered HTML never disagrees with the first client render. Name, summary and help stay static.
+  const client = useSyncExternalStore(noSubscribe, () => true, () => false);
 
   useEffect(() => {
     void markRecent(toolId);
@@ -43,7 +48,7 @@ export function ToolHost({ toolId, icon, name, summary }: { toolId: string; icon
         </button>
       </header>
       <Suspense fallback={<p className="text-graphite py-16 text-center">{t.tool.loading}</p>}>
-        <Ui toolId={toolId} />
+        {client ? <Ui toolId={toolId} /> : <p className="text-graphite py-16 text-center">{t.tool.loading}</p>}
       </Suspense>
     </>
   );
