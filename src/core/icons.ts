@@ -205,6 +205,10 @@ import {
   Wifi,
   Contact,
   Barcode,
+  FileSignature,
+  Undo2,
+  Package,
+  FileLock2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -445,6 +449,12 @@ export const icons = {
   contact: Contact,
   scanLine: ScanLine,
   barcode: Barcode,
+  fileSignature: FileSignature,
+  receiptText: ReceiptText,
+  undo: Undo2,
+  package: Package,
+  fileLock: FileLock2,
+  keySquare: KeySquare,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

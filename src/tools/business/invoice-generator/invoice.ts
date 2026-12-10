@@ -1,7 +1,7 @@
 import { parseAmount } from "../vat-calculator/vat";
 
 /** Numbers are kept as typed ("12,5") so half-typed values are not lost; they are parsed for totals. */
-export interface Line { description: string; quantity: number | string; price: number | string; vat: number | string }
+export interface Line { description: string; quantity: number | string; price: number | string; vat: number | string; date?: string; code?: string }
 
 export const toNum = (v: number | string) => (typeof v === "number" ? v : parseAmount(v) || 0);
 
