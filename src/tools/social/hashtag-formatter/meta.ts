@@ -40,5 +40,5 @@ export default defineTool({
       "text/plain"
     ]
   },
-  chainable: true
+  chainable: false
 });
