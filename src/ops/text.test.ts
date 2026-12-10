@@ -66,3 +66,13 @@ describe("list and letter ops", () => {
     expect(OPS["acronym-generator"].fn("as soon as possible", { dots: true, small: true }, "en")).toBe("A.S.A.P.");
   });
 });
+
+describe("cleanup ops", () => {
+  it("works", () => {
+    expect(OPS["remove-punctuation"].fn("Ali'nin, 3 kedi!", { keepApos: true, digits: true }, "tr")).toBe("Ali'nin kedi");
+    expect(OPS["remove-line-breaks"].fn("a b\nc-\nd\n\ne\nf", { keepPara: true, hyphen: true }, "en")).toBe("a b cd\n\ne f");
+    expect(OPS["alternating-case"].fn("abc d", { mode: "alt" }, "en")).toBe("aBc D");
+    expect(OPS["alternating-case"].fn("iİ", { mode: "invert" }, "tr")).toBe("İi");
+    expect(OPS["text-repeater"].fn("x", { times: 3, sep: "comma", num: false }, "en")).toBe("x, x, x");
+  });
+});

@@ -477,4 +477,41 @@ export const OPS = {
       }).join("\n");
     },
   },
+  "remove-punctuation": {
+    params: [{ key: "keepApos", kind: "toggle", label: L("Kesme işaretini koru (Ali'nin)", "Keep apostrophes (don't)"), default: true }, { key: "digits", kind: "toggle", label: L("Rakamları da sil", "Remove digits too"), default: false }],
+    sample: L("Merhaba, dünya! Ali'nin 3 kedisi var; değil mi?", "Hello, world! Don't you have 3 cats; right?"),
+    fn: (t, p) => t.replace(b(p, "keepApos") ? /(?![''])[\p{P}\p{S}]/gu : /[\p{P}\p{S}]/gu, "").replace(b(p, "digits") ? /\p{N}/gu : /(?!)/g, "").replace(/[ \t]{2,}/g, " "),
+  },
+  "remove-line-breaks": {
+    params: [{ key: "keepPara", kind: "toggle", label: L("Paragrafları koru (boş satırlar)", "Keep paragraphs (blank lines)"), default: true }, { key: "hyphen", kind: "toggle", label: L("Satır sonu tirelerini birleştir (kelime-\\nler)", "Rejoin hyphenated breaks (hyph-\\nen)"), default: true }],
+    sample: L("PDF'ten kopyalanan bu metin satır\nsatır bölünmüş ve oku-\nması zor.\n\nYeni paragraf burada\nbaşlıyor.", "Text copied from a PDF is broken\ninto short lines and hard to re-\nad.\n\nA new paragraph starts\nhere."),
+    fn: (t, p) => {
+      let x = t.replace(/\r\n?/g, "\n");
+      if (b(p, "hyphen")) x = x.replace(/(\p{L})-\n(\p{Ll})/gu, "$1$2");
+      const join = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean).join(" ");
+      return b(p, "keepPara") ? x.split(/\n\s*\n/).map(join).filter(Boolean).join("\n\n") : join(x);
+    },
+  },
+  "alternating-case": {
+    params: [{ key: "mode", kind: "choice", label: L("Düzen", "Pattern"), default: "alt", options: [{ value: "alt", label: L("aLtErNe", "aLtErNaTe") }, { value: "random", label: L("Rastgele", "Random") }, { value: "invert", label: L("Büyük ↔ küçük", "Invert case") }] }],
+    sample: L("bunu ciddiye almıyorum", "i am not taking this seriously"),
+    fn: (t, p, locale) => {
+      let i = 0;
+      return [...t].map((c) => {
+        const up = c.toLocaleUpperCase(locale), lo = c.toLocaleLowerCase(locale);
+        if (up === lo) return c;
+        if (p.mode === "invert") return c === up ? lo : up;
+        const u = p.mode === "random" ? Math.random() < 0.5 : i++ % 2 === 1;
+        return u ? up : lo;
+      }).join("");
+    },
+  },
+  "text-repeater": {
+    params: [{ key: "times", kind: "number", label: L("Tekrar sayısı", "Repeat count"), default: 5, min: 1, max: 10000 }, { key: "sep", kind: "choice", label: L("Ayırıcı", "Separator"), default: "line", options: [{ value: "line", label: L("Yeni satır", "New line") }, { value: "space", label: L("Boşluk", "Space") }, { value: "none", label: L("Hiçbiri", "None") }, { value: "comma", label: L("Virgül", "Comma") }] }, { key: "num", kind: "toggle", label: L("Numara ekle", "Add numbers"), default: false }],
+    sample: L("Merhaba", "Hello"),
+    fn: (t, p) => {
+      const sep = ({ line: "\n", space: " ", none: "", comma: ", " } as Record<string, string>)[String(p.sep)] ?? "\n";
+      return Array.from({ length: Math.min(10000, Number(p.times)) }, (_, i) => (b(p, "num") ? `${i + 1}. ${t}` : t)).join(sep);
+    },
+  },
 } satisfies Record<string, Op>;

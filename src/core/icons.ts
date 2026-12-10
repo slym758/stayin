@@ -573,6 +573,10 @@ export const icons = {
   hDue: Baby,
   eFinal: GraduationCap,
   eDecTime: Clock3,
+  txPunct: Eraser,
+  txBreaks: Pilcrow,
+  txAlt: CaseSensitive,
+  txRepeat: Repeat,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
