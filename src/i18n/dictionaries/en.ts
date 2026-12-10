@@ -131,6 +131,9 @@ export const en: Dictionary = {
   },
   errors: {
     PDF_ENCRYPTED: "This PDF is password-protected. Remove the password first and try again.",
+    PDF_ALL_PAGES: "Every page is selected; at least one page has to remain.",
+    PDF_CROP_TOO_MUCH: "The crop is larger than the page; use a smaller value.",
+    PDF_TWO_FILES: "This needs two PDFs: the fronts first, then the backs.",
     PDF_INVALID: "This file is not a valid PDF or it is damaged.",
     FONT_LOAD: "Could not load the font. Reload the page and try again.",
   } as Record<string, string>,

@@ -129,6 +129,9 @@ export const tr = {
   },
   errors: {
     PDF_ENCRYPTED: "Bu PDF parolayla korunuyor. Önce parolasını kaldırıp tekrar dene.",
+    PDF_ALL_PAGES: "Bütün sayfalar seçildi; en az bir sayfa kalmalı.",
+    PDF_CROP_TOO_MUCH: "Kırpma payı sayfadan büyük; daha küçük bir değer gir.",
+    PDF_TWO_FILES: "Bu işlem için iki PDF gerekiyor: önce ön yüzler, sonra arka yüzler.",
     PDF_INVALID: "Bu dosya geçerli bir PDF değil ya da bozuk.",
     FONT_LOAD: "Yazı tipi yüklenemedi. Sayfayı yenileyip tekrar dene.",
   } as Record<string, string>,
