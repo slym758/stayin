@@ -42,3 +42,14 @@ describe("text ops", () => {
   });
   it("strips tags", () => expect(run("strip-html-tags", "<p>a &amp; <b>b</b></p><script>x</script>")).toBe("a & b"));
 });
+
+describe("more text ops", () => {
+  it("counts, wraps, prefixes and spells", () => {
+    expect(OPS["word-frequency"].fn("a elma Elma armut", { top: 5, min: 2 }, "tr").split("\n")[0]).toBe("elma\t2\t66.7%");
+    expect(OPS["wrap-text"].fn("aa bb cc dd", { width: 5, hard: false }, "en")).toBe("aa bb\ncc dd");
+    expect(OPS["wrap-text"].fn("abcdefgh", { width: 3, hard: true }, "en")).toBe("abc\ndef\ngh");
+    expect(OPS["add-prefix-suffix"].fn("x\n\ny", { pre: "{n}. ", suf: ";", skip: true }, "en")).toBe("1. x;\n\n3. y;");
+    expect(OPS["nato-alphabet"].fn("Ab 1", { alpha: "nato" }, "en")).toBe("Alfa Bravo / One");
+    expect(OPS["nato-alphabet"].fn("Çi", { alpha: "tr" }, "tr")).toBe("Çanakkale İzmir");
+  });
+});

@@ -243,6 +243,8 @@ import {
   UserMinus,
   LineChart,
   TrendingDown,
+  ChartColumnBig,
+  ListPlus,
   type LucideIcon,
 } from "lucide-react";
 
@@ -551,6 +553,10 @@ export const icons = {
   bzChurn: UserMinus,
   bzNpv: LineChart,
   bzDep: TrendingDown,
+  txFreq: ChartColumnBig,
+  txWrap: WrapText,
+  txPrefix: ListPlus,
+  txNato: Radio,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

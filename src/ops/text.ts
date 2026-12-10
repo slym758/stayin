@@ -391,4 +391,54 @@ export const OPS = {
     sample: L("Merhaba 2026", "Hello 2026"),
     fn: (t, p) => fancy(t, String(p.style)),
   },
+  "word-frequency": {
+    params: [{ key: "top", kind: "number", label: L("Gösterilecek kelime", "Words to show"), default: 30, min: 1, max: 1000 }, { key: "min", kind: "number", label: L("En kısa kelime uzunluğu", "Shortest word length"), default: 3, min: 1, max: 20 }],
+    sample: L("Elma, armut ve elma. Armut da elma kadar tatlı; elma ise en sevilen meyve.", "Apple, pear and apple. Pear is as sweet as apple; apple is the favourite fruit."),
+    fn: (t, p, locale) => {
+      const counts = new Map<string, number>();
+      for (const w of t.toLocaleLowerCase(locale).split(/[^\p{L}\p{N}'’-]+/u)) if (w && [...w].length >= Number(p.min)) counts.set(w, (counts.get(w) ?? 0) + 1);
+      const total = [...counts.values()].reduce((a, b) => a + b, 0);
+      return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], locale)).slice(0, Number(p.top)).map(([w, n]) => `${w}\t${n}\t${((n / total) * 100).toFixed(1)}%`).join("\n");
+    },
+  },
+  "wrap-text": {
+    params: [{ key: "width", kind: "number", label: L("Satır genişliği (karakter)", "Line width (characters)"), default: 40, min: 5, max: 500 }, { key: "hard", kind: "toggle", label: L("Uzun kelimeleri de böl", "Break long words too"), default: false }],
+    sample: L("Bu uzun cümle belirli bir karakter sayısında yeni satıra geçecek şekilde kelimeler bölünmeden sarılır.", "This long sentence is wrapped at a set number of characters without breaking words in the middle."),
+    fn: (t, p) => {
+      const w = Number(p.width);
+      return lines(t).map((line) => {
+        const out: string[] = []; let cur = "";
+        for (let word of line.split(/\s+/).filter(Boolean)) {
+          while (b(p, "hard") && [...word].length > w) { if (cur) { out.push(cur); cur = ""; } out.push([...word].slice(0, w).join("")); word = [...word].slice(w).join(""); }
+          if (!cur) cur = word; else if ([...cur].length + 1 + [...word].length <= w) cur += " " + word; else { out.push(cur); cur = word; }
+        }
+        out.push(cur);
+        return out.join("\n");
+      }).join("\n");
+    },
+  },
+  "add-prefix-suffix": {
+    params: [{ key: "pre", kind: "text", label: L("Başa ekle", "Prefix"), default: "- ", mono: true }, { key: "suf", kind: "text", label: L("Sona ekle", "Suffix"), default: "", mono: true }, { key: "skip", kind: "toggle", label: L("Boş satırları atla", "Skip empty lines"), default: true }],
+    sample: L("elma\narmut\n\nkiraz", "apple\npear\n\ncherry"),
+    fn: (t, p) => lines(t).map((l, i) => (b(p, "skip") && !l.trim() ? l : `${String(p.pre).replaceAll("{n}", String(i + 1))}${l}${String(p.suf).replaceAll("{n}", String(i + 1))}`)).join("\n"),
+  },
+  "nato-alphabet": {
+    params: [{ key: "alpha", kind: "choice", label: L("Alfabe", "Alphabet"), default: "nato", options: [{ value: "nato", label: L("NATO (uluslararası)", "NATO (international)") }, { value: "tr", label: L("Türkçe (Adana, Bolu…)", "Turkish (Adana, Bolu…)") }] }],
+    sample: L("Stayin 2026", "Stayin 2026"),
+    fn: (t, p) => {
+      const NATO = "Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu".split(" ");
+      const DIG = "Zero One Two Three Four Five Six Seven Eight Nine".split(" ");
+      const TR: Record<string, string> = { a: "Adana", b: "Bolu", c: "Ceyhan", ç: "Çanakkale", d: "Denizli", e: "Edirne", f: "Fatsa", g: "Giresun", ğ: "Yumuşak G", h: "Hatay", ı: "Isparta", i: "İzmir", j: "Jandarma", k: "Kars", l: "Lüleburgaz", m: "Muş", n: "Niğde", o: "Ordu", ö: "Ödemiş", p: "Pazar", q: "Kuyu", r: "Rize", s: "Sinop", ş: "Şırnak", t: "Tokat", u: "Uşak", ü: "Ünye", v: "Van", w: "Duble V", x: "Iks", y: "Yozgat", z: "Zonguldak" };
+      const DTR = "Sıfır Bir İki Üç Dört Beş Altı Yedi Sekiz Dokuz".split(" ");
+      const tr = p.alpha === "tr";
+      return lines(t).map((line) => [...line].map((ch) => {
+        if (/\s/.test(ch)) return "/";
+        if (/\d/.test(ch)) return (tr ? DTR : DIG)[+ch];
+        const lo = ch.toLocaleLowerCase(tr ? "tr" : "en");
+        if (tr) return TR[lo] ?? ch;
+        const k = lo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace("ı", "i");
+        return /^[a-z]$/.test(k) ? NATO[k.charCodeAt(0) - 97] : ch;
+      }).join(" ")).join("\n");
+    },
+  },
 } satisfies Record<string, Op>;
