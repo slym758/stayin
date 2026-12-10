@@ -240,6 +240,9 @@ import {
   FolderSearch,
   Proportions,
   CalendarClock,
+  UserMinus,
+  LineChart,
+  TrendingDown,
   type LucideIcon,
 } from "lucide-react";
 
@@ -544,6 +547,10 @@ export const icons = {
   utGolden: Proportions,
   utViewport: MonitorSmartphone,
   utDateFmt: CalendarClock,
+  bzLtv: Users,
+  bzChurn: UserMinus,
+  bzNpv: LineChart,
+  bzDep: TrendingDown,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

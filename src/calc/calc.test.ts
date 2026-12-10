@@ -65,3 +65,18 @@ describe("date parsing helpers", () => {
     expect(relative(7200e3, 0, "tr")).toBe("2 saat sonra");
   });
 });
+
+describe("new business calcs", () => {
+  const v = (id: keyof typeof BIZ, over: Record<string, number | string>) => ({ ...Object.fromEntries(BIZ[id].fields.map((f) => [f.key, f.default])), ...over });
+  it("NPV and IRR", () => {
+    const r = BIZ["npv-calculator"].compute(v("npv-calculator", { inv: 1000, rate: 10, flows: "1100" }), "en") as { main: [string, string][] };
+    expect(r.main[0][1]).toMatch(/^0\.00/);
+    expect(r.main[1][1]).toBe("10%");
+  });
+  it("LTV and depreciation", () => {
+    const r = BIZ["ltv-calculator"].compute(v("ltv-calculator", { arpu: 100, margin: 50, churn: 5, cac: 500 }), "en") as { main: [string, string][] };
+    expect(r.main[0][1]).toContain("1,000.00");
+    const d = BIZ["depreciation-calculator"].compute(v("depreciation-calculator", { cost: 1000, salvage: 0, years: 4, method: "declining" }), "en") as { rows: [string, string][] };
+    expect(d.rows.at(-1)![1]).toContain("book 0.00");
+  });
+});

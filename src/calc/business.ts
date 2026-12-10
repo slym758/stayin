@@ -91,4 +91,63 @@ export const CALCS = {
       return { main: [[t(l, "Yıllık", "Yearly"), m(y, l)], [t(l, "Aylık", "Monthly"), m(y / 12, l)]], rows: [[t(l, "Haftalık", "Weekly"), m(y / 52, l)], [t(l, "Günlük", "Daily"), m(y / 52 / n(v, "dpw"), l)], [t(l, "Saatlik", "Hourly"), m(y / 52 / hpw, l)]], note: t(l, "Brüt ücretler arasında dönem çevirisi yapar; vergi ve kesintiler dahil değildir.", "Converts gross pay between periods; taxes and deductions are not included.") };
     },
   },
+  "ltv-calculator": {
+    fields: [amt("arpu", "Müşteri başına aylık gelir", "Monthly revenue per customer", 500), per("margin", "Brüt kâr marjı", "Gross margin", 70), per("churn", "Aylık kayıp oranı", "Monthly churn", 4), amt("cac", "Müşteri edinme maliyeti (CAC)", "Customer acquisition cost (CAC)", 3000)],
+    compute: (v, l) => {
+      const churn = n(v, "churn") / 100;
+      if (churn <= 0) return { error: t(l, "Kayıp oranı sıfırdan büyük olmalı.", "Churn must be above zero.") };
+      const life = 1 / churn, gm = (n(v, "arpu") * n(v, "margin")) / 100, ltv = gm * life, cac = n(v, "cac");
+      return {
+        main: [["LTV", m(ltv, l)], ["LTV : CAC", cac ? `${fmt(ltv / cac, l, 2)} : 1`: "—"]],
+        rows: [[t(l, "Ortalama müşteri ömrü", "Average customer lifetime"), `${fmt(life, l, 1)} ${t(l, "ay", "months")}`], [t(l, "Aylık brüt kâr / müşteri", "Monthly gross profit / customer"), m(gm, l)], [t(l, "CAC geri dönüş süresi", "CAC payback"), gm ? `${fmt(cac / gm, l, 1)} ${t(l, "ay", "months")}` : "—"]],
+        note: t(l, "Genel kabul: LTV:CAC oranı 3:1 ve üzeri sağlıklı, CAC 12 ayda geri dönmeli.", "Rule of thumb: an LTV:CAC of 3:1 or more is healthy and CAC should pay back within 12 months."),
+      };
+    },
+  },
+  "churn-rate": {
+    fields: [num("start", "Dönem başı müşteri", "Customers at start", 1200), num("lost", "Kaybedilen müşteri", "Customers lost", 54), num("new", "Yeni müşteri", "New customers", 90)],
+    compute: (v, l) => {
+      const st = n(v, "start"), lost = n(v, "lost"), nw = n(v, "new");
+      if (!st) return { error: t(l, "Dönem başı müşteri sayısını gir.", "Enter customers at the start.") };
+      const c = lost / st, end = st - lost + nw;
+      return {
+        main: [[t(l, "Kayıp oranı (churn)", "Churn rate"), pct(c * 100, l)], [t(l, "Elde tutma", "Retention"), pct((1 - c) * 100, l)]],
+        rows: [[t(l, "Dönem sonu müşteri", "Customers at end"), fmt(end, l, 0)], [t(l, "Net büyüme", "Net growth"), pct(((end - st) / st) * 100, l)], [t(l, "Yıllık kayıp (aylık ise)", "Annual churn (if monthly)"), pct((1 - (1 - c) ** 12) * 100, l)], [t(l, "Ortalama ömür", "Average lifetime"), c ? `${fmt(1 / c, l, 1)} ${t(l, "dönem", "periods")}` : "—"]],
+      };
+    },
+  },
+  "npv-calculator": {
+    fields: [amt("inv", "İlk yatırım", "Initial investment", 100000), per("rate", "İskonto oranı", "Discount rate", 25), { key: "flows", kind: "text", label: { tr: "Yıllık nakit akışları (virgülle)", en: "Yearly cash flows (comma separated)" }, default: "30000, 40000, 50000, 60000", mono: true }],
+    compute: (v, l) => {
+      const flows = s(v, "flows").split(/[;,\s]+/).map((x) => Number(x.replace(/\./g, "").replace(",", "."))).filter((x) => Number.isFinite(x));
+      if (!flows.length) return { error: t(l, "En az bir nakit akışı gir.", "Enter at least one cash flow.") };
+      const r = n(v, "rate") / 100, inv = n(v, "inv");
+      const npvAt = (rate: number) => -inv + flows.reduce((sum, c, i) => sum + c / (1 + rate) ** (i + 1), 0);
+      let lo = -0.99, hi = 10, irr: number | null = null;
+      if (npvAt(lo) * npvAt(hi) < 0) { for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (npvAt(lo) * npvAt(mid) <= 0) hi = mid; else lo = mid; } irr = (lo + hi) / 2; }
+      let cum = -inv, pay: number | null = null;
+      flows.forEach((c, i) => { if (pay === null && cum + c >= 0) pay = i + (c ? -cum / c : 0); cum += c; });
+      const raw = npvAt(r), npv = Math.abs(raw) < 0.005 ? 0 : raw; // avoid "-0.00"
+      return {
+        main: [[t(l, "Net bugünkü değer (NBD)", "Net present value (NPV)"), m(npv, l)], [t(l, "İç verim oranı (IRR)", "Internal rate of return (IRR)"), irr === null ? "—" : pct(irr * 100, l)]],
+        rows: [[t(l, "Geri dönüş süresi", "Payback period"), pay === null ? t(l, "Dönmüyor", "Not reached") : `${fmt(pay, l, 2)} ${t(l, "yıl", "years")}`], [t(l, "Toplam nakit girişi", "Total inflows"), m(flows.reduce((a, b) => a + b, 0), l)], [t(l, "Karar", "Decision"), npv >= 0 ? t(l, "Kârlı (NBD ≥ 0)", "Worth it (NPV ≥ 0)") : t(l, "Kârsız (NBD < 0)", "Not worth it (NPV < 0)")]],
+      };
+    },
+  },
+  "depreciation-calculator": {
+    fields: [amt("cost", "Varlık bedeli", "Asset cost", 500000), amt("salvage", "Hurda değeri", "Salvage value", 0), num("years", "Faydalı ömür (yıl)", "Useful life (years)", 5), { key: "method", kind: "choice", label: { tr: "Yöntem", en: "Method" }, default: "straight", options: [{ value: "straight", label: { tr: "Normal (doğrusal)", en: "Straight-line" } }, { value: "declining", label: { tr: "Azalan bakiyeler (2×)", en: "Declining balance (2×)" } }] }],
+    compute: (v, l) => {
+      const cost = n(v, "cost"), sal = n(v, "salvage"), y = Math.round(n(v, "years"));
+      if (!y || y > 50) return { error: t(l, "Ömür 1–50 yıl olmalı.", "Life must be 1–50 years.") };
+      const rows: [string, string][] = [];
+      let book = cost;
+      for (let i = 1; i <= y; i++) {
+        let d = s(v, "method") === "straight" ? (cost - sal) / y : Math.min(book * (2 / y), book - sal);
+        if (s(v, "method") !== "straight" && i === y) d = book - sal;
+        book -= d;
+        rows.push([`${i}. ${t(l, "yıl", "year")}`, `${m(d, l)} · ${t(l, "kalan", "book")} ${m(book, l)}`]);
+      }
+      return { main: [[t(l, "Yıllık oran", "Yearly rate"), pct((s(v, "method") === "straight" ? 1 / y : 2 / y) * 100, l)], [t(l, "Amortismana tabi tutar", "Depreciable amount"), m(cost - sal, l)]], rows, note: t(l, "Türkiye'de faydalı ömürler VUK amortisman listesinde belirlenir; azalan bakiyeler oranı normal oranın 2 katıdır ve %50'yi geçemez.", "Useful lives are set by local tax rules; declining balance uses twice the straight-line rate.") };
+    },
+  },
 } satisfies Record<string, Calc>;
