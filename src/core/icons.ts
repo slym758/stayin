@@ -192,6 +192,13 @@ import {
   Apple,
   Footprints,
   X,
+  ArrowLeftRight,
+  Weight,
+  Thermometer,
+  Square,
+  FlaskConical,
+  HardDrive,
+  Printer,
   type LucideIcon,
 } from "lucide-react";
 
@@ -416,6 +423,14 @@ export const icons = {
   apple: Apple,
   footprints: Footprints,
   x: X,
+  arrowLeftRight: ArrowLeftRight,
+  weight: Weight,
+  thermometer: Thermometer,
+  gauge: Gauge,
+  square: Square,
+  beaker: FlaskConical,
+  hardDrive: HardDrive,
+  printer: Printer,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

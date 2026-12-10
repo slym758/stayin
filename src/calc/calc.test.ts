@@ -5,9 +5,10 @@ import { CALCS as DAY } from "./everyday";
 import { CALCS as MATH } from "./math";
 import { CALCS as DATES, isoWeek, utc, ymd, workingDays } from "./dates";
 import { CALCS as HEALTH } from "./health";
+import { CALCS as SCREEN } from "./screen";
 import { defaults, type Calc } from "./types";
 
-const ALL: Record<string, Calc> = { ...FIN, ...BIZ, ...DAY, ...MATH, ...DATES, ...HEALTH };
+const ALL: Record<string, Calc> = { ...FIN, ...BIZ, ...DAY, ...MATH, ...DATES, ...HEALTH, ...SCREEN };
 
 describe("every calculator", () => {
   for (const [id, c] of Object.entries(ALL)) {
