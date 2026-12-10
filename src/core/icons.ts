@@ -219,6 +219,12 @@ import {
   Combine,
   Heading,
   FilePen,
+  SquareDashed,
+  Squircle,
+  GlassWater,
+  Box,
+  MoveHorizontal,
+  ALargeSmall,
   type LucideIcon,
 } from "lucide-react";
 
@@ -483,6 +489,20 @@ export const icons = {
   pdfInfo: FileSearch,
   pdfMetaEdit: FilePen,
   pdfText: FileText,
+  dsShadow: SquareDashed,
+  dsRadius: Squircle,
+  dsTextShadow: Type,
+  dsGlass: GlassWater,
+  dsNeu: Box,
+  dsBrutal: PanelTop,
+  dsButton: MousePointerClick,
+  dsBlob: Shapes,
+  dsClamp: MoveHorizontal,
+  dsScale: ALargeSmall,
+  dsContrast: Contrast,
+  dsPalette: Palette,
+  dsGrid: Grid3x3,
+  dsSvg: FileCode2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
