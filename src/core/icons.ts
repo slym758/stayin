@@ -245,6 +245,7 @@ import {
   TrendingDown,
   ChartColumnBig,
   ListPlus,
+  BedDouble,
   type LucideIcon,
 } from "lucide-react";
 
@@ -562,6 +563,10 @@ export const icons = {
   txJoin: Merge,
   txSplit: Split,
   txAcronym: CaseUpper,
+  hWater: GlassWater,
+  hIdeal: Scale,
+  hFat: Percent,
+  hSleep: BedDouble,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

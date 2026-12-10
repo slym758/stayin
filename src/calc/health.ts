@@ -34,4 +34,43 @@ export const CALCS = {
       return { main: [[t(l, "Tempo", "Pace"), `${hms(p)} /km`], [t(l, "Süre", "Time"), hms(total)]], rows: [[t(l, "Hız", "Speed"), `${fmt(3600 / p, l, 2)} ${t(l, "km/sa", "km/h")}`], [t(l, "Mil temposu", "Pace per mile"), `${hms(p * 1.609344)} /mi`], ["5 km", hms(p * 5)], ["10 km", hms(p * 10)], [t(l, "Yarı maraton", "Half marathon"), hms(p * 21.0975)], [t(l, "Maraton", "Marathon"), hms(p * 42.195)]] };
     },
   },
+  "water-intake": {
+    fields: [num("kg", "Kilo", "Weight", 70, "kg"), num("min", "Günlük egzersiz", "Daily exercise", 30, { tr: "dk", en: "min" }), { key: "hot", kind: "toggle", label: { tr: "Sıcak hava / çok terleme", en: "Hot weather / heavy sweating" }, default: false }],
+    compute: (v, l) => {
+      const ml = n(v, "kg") * 33 + (n(v, "min") / 30) * 350 + (v.hot ? 500 : 0);
+      return { main: [[t(l, "Günlük su", "Daily water"), `${fmt(ml / 1000, l, 1)} L`], [t(l, "Bardak (250 ml)", "Glasses (250 ml)"), fmt(Math.ceil(ml / 250), l, 0)]], rows: [[t(l, "Uyanıkken saatte", "Per waking hour"), `${fmt(ml / 16, l, 0)} ml`]], note: t(l, "Kilogram başına ~33 ml, her 30 dk egzersiz için +350 ml esas alınır; yiyeceklerden gelen su da sayılır. ", "Based on ~33 ml per kg plus 350 ml per 30 min of exercise; water from food counts too. ") + NOTE[l] };
+    },
+  },
+  "ideal-weight": {
+    fields: [num("cm", "Boy", "Height", 170, "cm"), sex],
+    compute: (v, l) => {
+      const inch = n(v, "cm") / 2.54 - 60, m = s(v, "sex") === "m", h = n(v, "cm") / 100;
+      if (n(v, "cm") < 120) return { error: t(l, "Boyu santimetre olarak gir.", "Enter height in centimetres.") };
+      const kg = (x: number) => `${fmt(x, l, 1)} kg`;
+      const devine = (m ? 50 : 45.5) + 2.3 * inch, robinson = (m ? 52 : 49) + (m ? 1.9 : 1.7) * inch, miller = (m ? 56.2 : 53.1) + (m ? 1.41 : 1.36) * inch, hamwi = (m ? 48 : 45.5) + (m ? 2.7 : 2.2) * inch;
+      return { main: [[t(l, "Ortalama ideal kilo", "Average ideal weight"), kg((devine + robinson + miller + hamwi) / 4)], [t(l, "Sağlıklı BMI aralığı", "Healthy BMI range"), `${fmt(18.5 * h * h, l, 1)} – ${fmt(24.9 * h * h, l, 1)} kg`]], rows: [["Devine", kg(devine)], ["Robinson", kg(robinson)], ["Miller", kg(miller)], ["Hamwi", kg(hamwi)]], note: t(l, "Formüller yalnızca boy ve cinsiyete dayanır; kas oranı ve vücut yapısı hesaba katılmaz. ", "The formulas use only height and sex, not muscle or build. ") + NOTE[l] };
+    },
+  },
+  "body-fat": {
+    fields: [sex, num("cm", "Boy", "Height", 170, "cm"), num("neck", "Boyun çevresi", "Neck", 34, "cm"), num("waist", "Bel çevresi (göbek hizası)", "Waist (at navel)", 78, "cm"), num("hip", "Kalça çevresi (yalnız kadın)", "Hip (women only)", 98, "cm"), num("kg", "Kilo", "Weight", 65, "kg")],
+    compute: (v, l) => {
+      const m = s(v, "sex") === "m", h = n(v, "cm"), nk = n(v, "neck"), w = n(v, "waist"), hp = n(v, "hip");
+      const d = m ? w - nk : w + hp - nk;
+      if (d <= 0 || !h) return { error: t(l, "Ölçüleri kontrol et: bel (ve kalça) boyundan büyük olmalı.", "Check measurements: waist (and hip) must exceed the neck.") };
+      const bf = m ? 495 / (1.0324 - 0.19077 * Math.log10(d) + 0.15456 * Math.log10(h)) - 450 : 495 / (1.29579 - 0.35004 * Math.log10(d) + 0.221 * Math.log10(h)) - 450;
+      const cats: [number, string, string][] = m ? [[6, "Temel yağ", "Essential"], [14, "Atletik", "Athletic"], [18, "Fit", "Fit"], [25, "Ortalama", "Average"], [Infinity, "Yüksek", "High"]] : [[14, "Temel yağ", "Essential"], [21, "Atletik", "Athletic"], [25, "Fit", "Fit"], [32, "Ortalama", "Average"], [Infinity, "Yüksek", "High"]];
+      const c = cats.find(([x]) => bf < x)!;
+      const fat = (n(v, "kg") * bf) / 100;
+      return { main: [[t(l, "Vücut yağ oranı", "Body fat"), `%${fmt(bf, l, 1)}`.replace(/^%(.*)$/, l === "tr" ? "%$1" : "$1%")], [t(l, "Sınıf", "Category"), t(l, c[1], c[2])]], rows: [[t(l, "Yağ kütlesi", "Fat mass"), `${fmt(fat, l, 1)} kg`], [t(l, "Yağsız kütle", "Lean mass"), `${fmt(n(v, "kg") - fat, l, 1)} kg`]], note: t(l, "ABD Donanması (mezura) yöntemi; ±3–4 puan sapabilir. ", "US Navy tape method; may be off by 3–4 points. ") + NOTE[l] };
+    },
+  },
+  "sleep-calculator": {
+    fields: [{ key: "mode", kind: "choice", label: { tr: "Hesapla", en: "Solve for" }, default: "bed", options: [{ value: "bed", label: { tr: "Ne zaman yatmalıyım?", en: "When should I go to bed?" } }, { value: "wake", label: { tr: "Şimdi yatarsam ne zaman kalkmalıyım?", en: "If I sleep at this time, when to wake?" } }] }, { key: "time", kind: "time", label: { tr: "Kalkış ya da yatış saati", en: "Wake-up or bed time" }, default: "07:00" }, num("fall", "Uykuya dalma süresi", "Time to fall asleep", 15, { tr: "dk", en: "min" })],
+    compute: (v, l) => {
+      const [hh, mm] = s(v, "time").split(":").map(Number), base = hh * 60 + mm, fall = n(v, "fall"), bed = s(v, "mode") === "bed";
+      const at = (x: number) => { const y = ((Math.round(x) % 1440) + 1440) % 1440; return `${String(Math.floor(y / 60)).padStart(2, "0")}:${String(y % 60).padStart(2, "0")}`; };
+      const opts = [6, 5, 4, 3].map((c) => [c, bed ? base - c * 90 - fall : base + fall + c * 90] as const);
+      return { main: [[t(l, bed ? "En iyi yatış saati" : "En iyi kalkış saati", bed ? "Best bedtime" : "Best wake-up time"), at(opts[bed ? 0 : 1][1])], [t(l, "Alternatif", "Alternative"), at(opts[bed ? 1 : 0][1])]], rows: opts.map(([c, x]) => [`${c} ${t(l, "döngü", "cycles")} · ${fmt(c * 1.5, l, 1)} ${t(l, "saat", "h")}`, at(x)]), note: t(l, "Bir uyku döngüsü ortalama 90 dakikadır; döngü sonunda uyanmak daha dinç hissettirir. ", "A sleep cycle averages 90 minutes; waking at the end of one feels easier. ") + NOTE[l] };
+    },
+  },
 } satisfies Record<string, Calc>;

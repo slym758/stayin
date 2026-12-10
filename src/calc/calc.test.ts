@@ -80,3 +80,13 @@ describe("new business calcs", () => {
     expect(d.rows.at(-1)![1]).toContain("book 0.00");
   });
 });
+
+describe("health additions", async () => {
+  const { CALCS: H } = await import("./health");
+  const run = (id: keyof typeof H, over: Record<string, number | string | boolean>) => H[id].compute({ ...Object.fromEntries(H[id].fields.map((f) => [f.key, f.default])), ...over }, "en") as { main: [string, string][]; rows: [string, string][] };
+  it("computes", () => {
+    expect(run("sleep-calculator", { mode: "bed", time: "07:00", fall: 15 }).main[0][1]).toBe("21:45");
+    expect(run("water-intake", { kg: 60, min: 0, hot: false }).main[0][1]).toBe("2 L");
+    expect(parseFloat(run("body-fat", { sex: "m", cm: 178, neck: 38, waist: 85, kg: 75 }).main[0][1])).toBeCloseTo(16.4, 0);
+  });
+});
