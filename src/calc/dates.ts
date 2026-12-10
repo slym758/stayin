@@ -2,6 +2,25 @@ import { fmt, n, s, t, type Calc, type Locale } from "./types";
 
 const date = (key: string, tr: string, en: string, d: string) => ({ key, kind: "date" as const, label: { tr, en }, default: d });
 const DAY = 864e5;
+
+/** Parse "2026-12-11 14:30", ISO, RFC dates, "11.12.2026" or a Unix timestamp (s or ms). */
+export function parseAnyDate(input: string): number | null {
+  const x = input.trim();
+  if (!x) return null;
+  if (/^-?\d{9,13}$/.test(x)) return x.length > 11 ? Number(x) : Number(x) * 1000;
+  const tr = /^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(x);
+  if (tr) return new Date(+tr[3], +tr[2] - 1, +tr[1], +(tr[4] ?? 0), +(tr[5] ?? 0), +(tr[6] ?? 0)).getTime();
+  const ms = Date.parse(/^\d{4}-\d{2}-\d{2} \d/.test(x) ? x.replace(" ", "T") : x);
+  return Number.isNaN(ms) ? null : ms;
+}
+
+/** "3 gün önce" / "in 2 hours" via Intl.RelativeTimeFormat. */
+export function relative(ms: number, now: number, l: Locale): string {
+  const d = (ms - now) / 1000, a = Math.abs(d);
+  const [v, u]: [number, Intl.RelativeTimeFormatUnit] = a < 60 ? [d, "second"] : a < 3600 ? [d / 60, "minute"] : a < 86400 ? [d / 3600, "hour"] : a < 86400 * 30 ? [d / 86400, "day"] : a < 86400 * 365 ? [d / (86400 * 30.44), "month"] : [d / (86400 * 365.25), "year"];
+  return new Intl.RelativeTimeFormat(l, { numeric: "auto" }).format(Math.round(v), u);
+}
+
 /** Parse YYYY-MM-DD as a UTC midnight so day arithmetic ignores DST. */
 export const utc = (x: string) => { const [y, m, d] = x.split("-").map(Number); return Date.UTC(y, m - 1, d); };
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -118,6 +137,31 @@ export const CALCS = {
       if (!Number.isFinite(ms) || ms < 0) return { error: t(l, "Bitiş başlangıçtan sonra olmalı.", "The end must be after the start.") };
       const h = Math.floor(ms / 3600e3), m = Math.round((ms % 3600e3) / 60e3);
       return { main: [[t(l, "Süre", "Duration"), `${h} ${t(l, "sa", "h")} ${m} ${t(l, "dk", "min")}`], [t(l, "Ondalık saat", "Decimal hours"), fmt(ms / 3600e3, l, 2)]], rows: [[t(l, "Toplam dakika", "Total minutes"), fmt(ms / 60e3, l, 0)]], note: t(l, "Mesai, fatura saatleri ya da vardiya süresi için kullanabilirsin.", "Handy for timesheets, billable hours or shift lengths.") };
+    },
+  },
+  "date-format-converter": {
+    fields: [{ key: "x", kind: "text", label: { tr: "Tarih, saat ya da Unix zamanı", en: "Date, time or Unix timestamp" }, default: "now", mono: true }],
+    compute: (v, l) => {
+      const raw = s(v, "x").trim();
+      const now = Date.now();
+      const ms = raw.toLowerCase() === "now" || raw === "" || raw.toLowerCase() === "şimdi" ? now : parseAnyDate(raw);
+      if (ms === null) return { error: t(l, "Tarih anlaşılamadı. Örnek: 2026-12-11 14:30, 11.12.2026 ya da 1796900000", "Could not read the date. Example: 2026-12-11 14:30, 11/12/2026 or 1796900000") };
+      const d = new Date(ms);
+      const off = -d.getTimezoneOffset(), oh = String(Math.floor(Math.abs(off) / 60)).padStart(2, "0"), om = String(Math.abs(off) % 60).padStart(2, "0");
+      const p2 = (x: number) => String(x).padStart(2, "0");
+      const local = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}${off >= 0 ? "+" : "-"}${oh}:${om}`;
+      return {
+        main: [["ISO 8601", local], [t(l, "Göreli", "Relative"), relative(ms, now, l)]],
+        rows: [
+          ["ISO 8601 (UTC)", d.toISOString()],
+          ["RFC 2822", d.toUTCString()],
+          ["Unix (s)", String(Math.floor(ms / 1000))],
+          ["Unix (ms)", String(ms)],
+          [t(l, "Uzun biçim", "Long form"), new Intl.DateTimeFormat(l, { dateStyle: "full", timeStyle: "medium" }).format(d)],
+          [t(l, "ISO hafta", "ISO week"), `${isoWeek(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).year}-W${p2(isoWeek(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).week)}`],
+          [t(l, "Yılın günü", "Day of year"), String(Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 1)) / DAY) + 1)],
+        ],
+      };
     },
   },
 } satisfies Record<string, Calc>;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CALCS as FIN, payment } from "./finance";
 import { CALCS as BIZ } from "./business";
+import { parseAnyDate, relative } from "./dates";
 import { CALCS as DAY } from "./everyday";
 import { CALCS as MATH } from "./math";
 import { CALCS as DATES, isoWeek, utc, ymd, workingDays } from "./dates";
@@ -49,5 +50,18 @@ describe("dates and math", () => {
     expect(MATH["fraction-calculator"].compute({ a: "3/4", op: "+", b: "5/6" }, "en").main![0][1]).toBe("19/12");
     expect(MATH["quadratic-solver"].compute({ a: 1, b: -3, c: -10 }, "en").main!.map((x) => x[1])).toEqual(["5", "-2"]);
     expect(MATH["prime-checker"].compute({ x: 2027 }, "en").main![0][1]).toBe("Yes, prime");
+  });
+});
+
+describe("date parsing helpers", () => {
+  it("parses common formats", () => {
+    expect(parseAnyDate("1796900000")).toBe(1796900000000);
+    expect(new Date(parseAnyDate("11.12.2026 14:30")!).getHours()).toBe(14);
+    expect(new Date(parseAnyDate("2026-12-11T00:00:00Z")!).toISOString()).toBe("2026-12-11T00:00:00.000Z");
+    expect(parseAnyDate("yarın")).toBeNull();
+  });
+  it("formats relative time and ISO weeks", () => {
+    expect(relative(0, 3 * 864e5, "en")).toBe("3 days ago");
+    expect(relative(7200e3, 0, "tr")).toBe("2 saat sonra");
   });
 });

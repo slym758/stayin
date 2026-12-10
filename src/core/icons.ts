@@ -238,6 +238,8 @@ import {
   FilePenLine,
   FileDiff,
   FolderSearch,
+  Proportions,
+  CalendarClock,
   type LucideIcon,
 } from "lucide-react";
 
@@ -539,6 +541,9 @@ export const icons = {
   fiDupes: CopyX,
   fiCompare: FileDiff,
   fiFolder: FolderSearch,
+  utGolden: Proportions,
+  utViewport: MonitorSmartphone,
+  utDateFmt: CalendarClock,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
