@@ -225,6 +225,8 @@ import {
   Box,
   MoveHorizontal,
   ALargeSmall,
+  WrapText,
+  ListTree,
   type LucideIcon,
 } from "lucide-react";
 
@@ -503,6 +505,9 @@ export const icons = {
   dsPalette: Palette,
   dsGrid: Grid3x3,
   dsSvg: FileCode2,
+  soLineBreak: WrapText,
+  soHashtag: Hash,
+  soThread: ListTree,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
