@@ -246,6 +246,9 @@ import {
   ChartColumnBig,
   ListPlus,
   BedDouble,
+  Baby,
+  GraduationCap,
+  Clock3,
   type LucideIcon,
 } from "lucide-react";
 
@@ -567,6 +570,9 @@ export const icons = {
   hIdeal: Scale,
   hFat: Percent,
   hSleep: BedDouble,
+  hDue: Baby,
+  eFinal: GraduationCap,
+  eDecTime: Clock3,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

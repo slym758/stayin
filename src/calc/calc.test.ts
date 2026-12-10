@@ -90,3 +90,13 @@ describe("health additions", async () => {
     expect(parseFloat(run("body-fat", { sex: "m", cm: 178, neck: 38, waist: 85, kg: 75 }).main[0][1])).toBeCloseTo(16.4, 0);
   });
 });
+
+describe("school and time", async () => {
+  const { CALCS: E } = await import("./everyday");
+  const run = (id: keyof typeof E, over: Record<string, number | string>) => E[id].compute({ ...Object.fromEntries(E[id].fields.map((f) => [f.key, f.default])), ...over }, "en") as { main: [string, string][] };
+  it("computes", () => {
+    expect(run("final-grade-calculator", { cur: 40, w: 60, goal: 50 }).main[0][1]).toBe("56.7");
+    expect(run("time-to-decimal", { x: "7:45" }).main[0][1]).toBe("7.75");
+    expect(run("time-to-decimal", { x: "2h 30m" }).main[1][1]).toBe("2:30");
+  });
+});

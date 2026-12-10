@@ -73,4 +73,20 @@ export const CALCS = {
       return { main: [[t(l, bed ? "En iyi yatış saati" : "En iyi kalkış saati", bed ? "Best bedtime" : "Best wake-up time"), at(opts[bed ? 0 : 1][1])], [t(l, "Alternatif", "Alternative"), at(opts[bed ? 1 : 0][1])]], rows: opts.map(([c, x]) => [`${c} ${t(l, "döngü", "cycles")} · ${fmt(c * 1.5, l, 1)} ${t(l, "saat", "h")}`, at(x)]), note: t(l, "Bir uyku döngüsü ortalama 90 dakikadır; döngü sonunda uyanmak daha dinç hissettirir. ", "A sleep cycle averages 90 minutes; waking at the end of one feels easier. ") + NOTE[l] };
     },
   },
+  "due-date-calculator": {
+    fields: [{ key: "lmp", kind: "date", label: { tr: "Son adet döneminin ilk günü", en: "First day of last period" }, default: "today-30" }, num("cycle", "Döngü uzunluğu", "Cycle length", 28, { tr: "gün", en: "days" })],
+    compute: (v, l) => {
+      const [y, m, d] = s(v, "lmp").split("-").map(Number), DAY = 864e5;
+      const lmp = Date.UTC(y, m - 1, d), adj = (n(v, "cycle") - 28) * DAY, due = lmp + 280 * DAY + adj;
+      const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const days = Math.floor((today - lmp - adj) / DAY), wk = Math.floor(days / 7);
+      const f = (x: number) => new Intl.DateTimeFormat(l, { dateStyle: "long", timeZone: "UTC" }).format(x);
+      const tri = wk < 14 ? t(l, "1. trimester", "1st trimester") : wk < 28 ? t(l, "2. trimester", "2nd trimester") : t(l, "3. trimester", "3rd trimester");
+      return {
+        main: [[t(l, "Tahmini doğum tarihi", "Estimated due date"), f(due)], [t(l, "Gebelik haftası", "Weeks pregnant"), days >= 0 && days < 300 ? `${wk} ${t(l, "hafta", "weeks")} ${days % 7} ${t(l, "gün", "days")} · ${tri}` : "—"]],
+        rows: [[t(l, "Tahmini döllenme", "Estimated conception"), f(lmp + 14 * DAY + adj)], [t(l, "1. trimester sonu", "End of 1st trimester"), f(lmp + 13 * 7 * DAY + adj)], [t(l, "2. trimester sonu", "End of 2nd trimester"), f(lmp + 27 * 7 * DAY + adj)], [t(l, "Doğuma kalan", "Days to go"), due > today ? `${Math.round((due - today) / DAY)} ${t(l, "gün", "days")}` : "—"]],
+        note: t(l, "Naegele kuralı (son adet + 280 gün) kullanılır; bebeklerin çoğu tahmini tarihten iki hafta önce ya da sonra doğar. ", "Uses Naegele's rule (last period + 280 days); most babies arrive within two weeks either side. ") + NOTE[l],
+      };
+    },
+  },
 } satisfies Record<string, Calc>;

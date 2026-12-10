@@ -66,4 +66,31 @@ export const CALCS = {
       return { main: [[t(l, "Maliyet", "Cost"), m(kwh * n(v, "price"), l)], [t(l, "Tüketim", "Energy"), `${fmt(kwh, l, 2)} kWh`]], rows: [[t(l, "Günlük", "Per day"), m((kwh * n(v, "price")) / n(v, "days"), l)], [t(l, "Yıllık (aynı kullanımla)", "Yearly at this rate"), m((kwh * n(v, "price") * 365) / n(v, "days"), l)]] };
     },
   },
+  "final-grade-calculator": {
+    fields: [{ key: "cur", kind: "number", label: { tr: "Şu anki ortalama (vize vb.)", en: "Current grade" }, default: 55, min: 0, max: 100 }, { key: "w", kind: "number", label: { tr: "Finalin ağırlığı", en: "Final exam weight" }, default: 60, min: 1, max: 100, unit: "%" }, { key: "goal", kind: "number", label: { tr: "Hedef geçme notu", en: "Target grade" }, default: 50, min: 0, max: 100 }],
+    compute: (v, l) => {
+      const w = n(v, "w") / 100, need = (n(v, "goal") - n(v, "cur") * (1 - w)) / w;
+      return {
+        main: [[t(l, "Finalden gereken not", "Needed on the final"), need <= 0 ? t(l, "Zaten geçtin", "Already there") : fmt(need, l, 1)], [t(l, "Durum", "Status"), need > 100 ? t(l, "100 bile yetmiyor", "Not reachable even with 100") : need <= 0 ? "✓" : t(l, "Ulaşılabilir", "Reachable")]],
+        rows: [50, 70, 85, 100].map((x) => [t(l, `Finalden ${x} alırsan`, `If you score ${x}`), fmt(n(v, "cur") * (1 - w) + x * w, l, 1)] as [string, string]),
+      };
+    },
+  },
+  "time-to-decimal": {
+    fields: [{ key: "x", kind: "text", label: { tr: "Süre (7:45, 7s 45dk ya da 7,75)", en: "Duration (7:45, 7h 45m or 7.75)" }, default: "7:45", mono: true }, { key: "rate", kind: "number", label: { tr: "Saatlik ücret (isteğe bağlı)", en: "Hourly rate (optional)" }, default: 0, min: 0 }],
+    compute: (v, l) => {
+      const x = s(v, "x").trim().toLowerCase().replace(",", ".");
+      let h: number;
+      const hm = /^(\d+):(\d{1,2})(?::(\d{1,2}))?$/.exec(x), parts = /^(?:(\d+(?:\.\d+)?)\s*(?:s|sa|saat|h|hr|hours?))?\s*(?:(\d+)\s*(?:dk|m|min|dakika))?$/.exec(x);
+      if (hm) h = +hm[1] + +hm[2] / 60 + +(hm[3] ?? 0) / 3600;
+      else if (/^\d+(\.\d+)?$/.test(x)) h = +x;
+      else if (parts && (parts[1] || parts[2])) h = +(parts[1] ?? 0) + +(parts[2] ?? 0) / 60;
+      else return { error: t(l, "Süre anlaşılamadı. Örnek: 7:45 ya da 7s 45dk", "Could not read the duration. Example: 7:45 or 7h 45m") };
+      const mins = Math.round(h * 60);
+      return {
+        main: [[t(l, "Ondalık saat", "Decimal hours"), fmt(h, l, 4)], [t(l, "Saat:dakika", "Hours:minutes"), `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")}`]],
+        rows: [[t(l, "Dakika", "Minutes"), fmt(h * 60, l, 2)], [t(l, "Saniye", "Seconds"), fmt(h * 3600, l, 0)], ...(n(v, "rate") > 0 ? [[t(l, "Ücret", "Pay"), fmt(h * n(v, "rate"), l, 2)] as [string, string]] : [])],
+      };
+    },
+  },
 } satisfies Record<string, Calc>;
