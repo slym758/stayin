@@ -146,6 +146,9 @@ import {
   Languages,
   TextCursorInput,
   GitFork,
+  Network,
+  LockKeyhole,
+  Route,
   type LucideIcon,
 } from "lucide-react";
 
@@ -318,6 +321,9 @@ export const icons = {
   fileJson: FileJson,
   languages: Languages,
   textCursor: TextCursorInput,
+  network: Network,
+  lockKeyhole: LockKeyhole,
+  route: Route,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
