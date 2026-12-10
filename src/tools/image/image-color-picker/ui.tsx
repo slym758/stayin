@@ -46,7 +46,7 @@ export default function ImageColorPicker({ toolId }: ToolUiProps) {
     };
   }, [file]);
 
-  const px = img?.file === file ? img.px : null;
+  const px = img && file && img.file === file ? img.px : null;
   useEffect(() => {
     if (!px || !canvas.current) return;
     canvas.current.width = px.width;
