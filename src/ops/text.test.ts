@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { OPS } from ".";
+import { defaults } from "./types";
+import { fancy, plainText, slugify, toCase, upsideDown } from "./text";
+
+const run = (id: string, t: string, p = {}) => OPS[id].fn(t, { ...defaults(OPS[id]), ...p }, "en");
+
+describe("text ops", () => {
+  it("every op handles its own sample and empty text", () => {
+    for (const [id, op] of Object.entries(OPS)) {
+      expect(() => op.fn(op.sample.tr, defaults(op), "tr"), id).not.toThrow();
+      expect(() => op.fn("", defaults(op), "en"), id).not.toThrow();
+    }
+  });
+  it("converts cases", () => {
+    expect(toCase("lastOrderDate", "snake")).toBe("last_order_date");
+    expect(toCase("HTTPRequest count", "kebab")).toBe("http-request-count");
+    expect(toCase("user name", "pascal")).toBe("UserName");
+    expect(toCase("user name", "constant")).toBe("USER_NAME");
+    expect(toCase("istanbul", "upper", "tr")).toBe("İSTANBUL");
+  });
+  it("slugifies Turkish", () => expect(slugify("Çağdaş Şehirde Güzel Öğün: 10 İpucu!")).toBe("cagdas-sehirde-guzel-ogun-10-ipucu"));
+  it("styles and un-styles text", () => {
+    expect(fancy("Ab1", "bold")).toBe("𝐀𝐛𝟏");
+    expect(plainText(fancy("Hello 2026", "bold"))).toBe("Hello 2026");
+    expect(plainText(fancy("hello", "smallCaps"))).toBe("hello");
+    expect(plainText(fancy("Hi", "strike"))).toBe("Hi");
+    expect(upsideDown("ab")).toBe("qɐ");
+  });
+  it("extracts", () => {
+    expect(run("extract-emails", "a@b.co, x@y.org a@b.co")).toBe("a@b.co\nx@y.org");
+    expect(run("extract-urls", "see https://a.com/x?y=1, and http://b.org.")).toBe("https://a.com/x?y=1\nhttp://b.org");
+    expect(run("extract-hashtags", "#a #b#c x#d")).toBe("#a\n#b");
+  });
+  it("edits lines", () => {
+    expect(run("remove-duplicate-lines", "a\nA\na \nb", { ignoreCase: true })).toBe("a\nb");
+    expect(run("line-numbers", "x\ny")).toBe("1. x\n2. y");
+    expect(run("line-numbers", "1. x\n2) y", { mode: "remove" })).toBe("x\ny");
+    expect(run("find-replace", "Cat cat category", { find: "cat", replace: "dog", word: true })).toBe("dog dog category");
+    expect(run("find-replace", "a1b22", { find: "\\d+", replace: "#", regex: true })).toBe("a#b#");
+    expect(run("text-cleaner", "  a   b \n\n\n\nc")).toBe("a b\n\nc");
+  });
+  it("strips tags", () => expect(run("strip-html-tags", "<p>a &amp; <b>b</b></p><script>x</script>")).toBe("a & b"));
+});

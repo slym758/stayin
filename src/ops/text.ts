@@ -1,0 +1,394 @@
+import type { Op, Values } from "./types";
+
+const L = (tr: string, en: string) => ({ tr, en });
+const lines = (t: string) => t.split(/\r?\n/);
+const b = (p: Values, k: string) => p[k] === true;
+
+const uniqueSorted = (items: string[], p: Values, locale: string) => {
+  let out = b(p, "unique") ? [...new Set(items)] : items;
+  if (b(p, "sort")) out = [...out].sort(new Intl.Collator(locale, { numeric: true, sensitivity: "base" }).compare);
+  return out.join("\n");
+};
+const listParams = [
+  { key: "unique", kind: "toggle" as const, label: L("Tekrarları çıkar", "Remove duplicates"), default: true },
+  { key: "sort", kind: "toggle" as const, label: L("Sırala", "Sort"), default: false },
+];
+const extractor = (re: RegExp, sample: { tr: string; en: string }, clean = (s: string) => s): Op => ({
+  params: listParams,
+  sample,
+  fn: (t, p, locale) => uniqueSorted([...t.matchAll(re)].map((m) => clean(m[0])), p, locale),
+});
+
+/* ---------- words & cases ---------- */
+
+const words = (s: string) =>
+  s
+    .normalize("NFC")
+    .replace(/([\p{Ll}\p{N}])(\p{Lu})/gu, "$1 $2")
+    .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, "$1 $2")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+
+export type Case = "camel" | "pascal" | "snake" | "kebab" | "constant" | "dot" | "path" | "lower" | "upper" | "title" | "sentence";
+
+export function toCase(text: string, mode: Case, locale = "en"): string {
+  const up = (s: string) => s.toLocaleUpperCase(locale);
+  const low = (s: string) => s.toLocaleLowerCase(locale);
+  const cap = (w: string) => up(w.charAt(0)) + low(w.slice(1));
+  const per = (f: (ws: string[]) => string) => lines(text).map((l) => f(words(l))).join("\n");
+  switch (mode) {
+    case "upper": return up(text);
+    case "lower": return low(text);
+    case "title": return text.replace(/\p{L}[\p{L}\p{N}'’]*/gu, cap);
+    case "sentence": return low(text).replace(/(^\s*|[.!?…]\s+)(\p{L})/gu, (_, p: string, c: string) => p + up(c));
+    case "camel": return per((ws) => ws.map((w, i) => (i ? cap(w) : low(w))).join(""));
+    case "pascal": return per((ws) => ws.map(cap).join(""));
+    case "snake": return per((ws) => ws.map(low).join("_"));
+    case "kebab": return per((ws) => ws.map(low).join("-"));
+    case "constant": return per((ws) => ws.map(up).join("_"));
+    case "dot": return per((ws) => ws.map(low).join("."));
+    case "path": return per((ws) => ws.map(low).join("/"));
+  }
+}
+const caseOp = (mode: Case): Op => ({
+  sample: L("Kullanıcı adı ve şifre\nsonSiparişTarihi\nHTTPİstekSayısı", "user name and password\nlastOrderDate\nHTTPRequestCount"),
+  fn: (t, _p, locale) => toCase(t, mode, locale),
+});
+
+const TR_MAP: Record<string, string> = { ç: "c", ğ: "g", ı: "i", İ: "i", ö: "o", ş: "s", ü: "u", Ç: "c", Ğ: "g", Ö: "o", Ş: "s", Ü: "u", ß: "ss", æ: "ae", ø: "o", å: "a", œ: "oe", ł: "l", đ: "d" };
+export function slugify(text: string, sep = "-", lower = true): string {
+  return lines(text)
+    .map((l) => {
+      let s = l.replace(/[çğıİöşüÇĞÖŞÜßæøåœłđ]/g, (c) => TR_MAP[c]).normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+      if (lower) s = s.toLowerCase();
+      return s.replace(/['’]/g, "").replace(/[^A-Za-z0-9]+/g, sep).replace(new RegExp(`^\\${sep}+|\\${sep}+$`, "g"), "");
+    })
+    .join("\n");
+}
+
+/* ---------- fancy unicode ---------- */
+
+const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const a = "abcdefghijklmnopqrstuvwxyz";
+const D = "0123456789";
+/** Builds a style from the code point of its "A", "a" and "0" in the Mathematical Alphanumeric block. */
+const math = (upper: number, lower: number, digit?: number, holes: Record<string, string> = {}) => {
+  const m: Record<string, string> = {};
+  [...A].forEach((c, i) => (m[c] = holes[c] ?? String.fromCodePoint(upper + i)));
+  [...a].forEach((c, i) => (m[c] = holes[c] ?? String.fromCodePoint(lower + i)));
+  if (digit) [...D].forEach((c, i) => (m[c] = String.fromCodePoint(digit + i)));
+  return m;
+};
+const fromStrings = (up: string, low: string, dig = "") => {
+  const m: Record<string, string> = {};
+  const U = [...up], l = [...low], d = [...dig];
+  [...A].forEach((c, i) => U[i] && (m[c] = U[i]));
+  [...a].forEach((c, i) => l[i] && (m[c] = l[i]));
+  [...D].forEach((c, i) => d[i] && (m[c] = d[i]));
+  return m;
+};
+const combining = (mark: string) => (t: string) => [...t].map((c) => (/\s/.test(c) ? c : c + mark)).join("");
+
+export const FANCY: Record<string, { name: { tr: string; en: string }; map?: Record<string, string>; fn?: (t: string) => string }> = {
+  bold: { name: L("Kalın", "Bold"), map: math(0x1d400, 0x1d41a, 0x1d7ce) },
+  italic: { name: L("İtalik", "Italic"), map: math(0x1d434, 0x1d44e, undefined, { h: "ℎ" }) },
+  boldItalic: { name: L("Kalın italik", "Bold italic"), map: math(0x1d468, 0x1d482) },
+  script: { name: L("El yazısı", "Script"), map: math(0x1d49c, 0x1d4b6, undefined, { B: "ℬ", E: "ℰ", F: "ℱ", H: "ℋ", I: "ℐ", L: "ℒ", M: "ℳ", R: "ℛ", e: "ℯ", g: "ℊ", o: "ℴ" }) },
+  boldScript: { name: L("Kalın el yazısı", "Bold script"), map: math(0x1d4d0, 0x1d4ea) },
+  fraktur: { name: L("Gotik", "Fraktur"), map: math(0x1d504, 0x1d51e, undefined, { C: "ℭ", H: "ℌ", I: "ℑ", R: "ℜ", Z: "ℨ" }) },
+  boldFraktur: { name: L("Kalın gotik", "Bold fraktur"), map: math(0x1d56c, 0x1d586) },
+  double: { name: L("Çift çizgili", "Double-struck"), map: math(0x1d538, 0x1d552, 0x1d7d8, { C: "ℂ", H: "ℍ", N: "ℕ", P: "ℙ", Q: "ℚ", R: "ℝ", Z: "ℤ" }) },
+  sans: { name: L("Sans", "Sans"), map: math(0x1d5a0, 0x1d5ba, 0x1d7e2) },
+  sansBold: { name: L("Sans kalın", "Sans bold"), map: math(0x1d5d4, 0x1d5ee, 0x1d7ec) },
+  sansItalic: { name: L("Sans italik", "Sans italic"), map: math(0x1d608, 0x1d622) },
+  sansBoldItalic: { name: L("Sans kalın italik", "Sans bold italic"), map: math(0x1d63c, 0x1d656) },
+  mono: { name: L("Daktilo", "Monospace"), map: math(0x1d670, 0x1d68a, 0x1d7f6) },
+  circled: { name: L("Daire içinde", "Circled"), map: fromStrings("ⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏ", "ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ", "⓪①②③④⑤⑥⑦⑧⑨") },
+  circledDark: { name: L("Siyah daire", "Negative circled"), map: fromStrings("🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩", "🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩", "⓿➊➋➌➍➎➏➐➑➒") },
+  squared: { name: L("Kare içinde", "Squared"), map: fromStrings("🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉", "🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉") },
+  squaredDark: { name: L("Siyah kare", "Negative squared"), map: fromStrings("🅰🅱🅲🅳🅴🅵🅶🅷🅸🅹🅺🅻🅼🅽🅾🅿🆀🆁🆂🆃🆄🆅🆆🆇🆈🆉", "🅰🅱🅲🅳🅴🅵🅶🅷🅸🅹🅺🅻🅼🅽🅾🅿🆀🆁🆂🆃🆄🆅🆆🆇🆈🆉") },
+  fullwidth: { name: L("Geniş", "Full width"), map: math(0xff21, 0xff41, 0xff10) },
+  smallCaps: { name: L("Küçük büyük harf", "Small caps"), map: fromStrings("", "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ") },
+  superscript: { name: L("Üst simge", "Superscript"), map: fromStrings("ᴬᴮᶜᴰᴱᶠᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾQᴿˢᵀᵁⱽᵂˣʸᶻ", "ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖqʳˢᵗᵘᵛʷˣʸᶻ", "⁰¹²³⁴⁵⁶⁷⁸⁹") },
+  parenthesized: { name: L("Parantezli", "Parenthesized"), map: fromStrings("🄐🄑🄒🄓🄔🄕🄖🄗🄘🄙🄚🄛🄜🄝🄞🄟🄠🄡🄢🄣🄤🄥🄦🄧🄨🄩", "⒜⒝⒞⒟⒠⒡⒢⒣⒤⒥⒦⒧⒨⒩⒪⒫⒬⒭⒮⒯⒰⒱⒲⒳⒴⒵", "0⑴⑵⑶⑷⑸⑹⑺⑻⑼") },
+  strike: { name: L("Üstü çizili", "Strikethrough"), fn: combining("\u0336") },
+  underline: { name: L("Altı çizili", "Underline"), fn: combining("\u0332") },
+  doubleUnderline: { name: L("Çift alt çizgi", "Double underline"), fn: combining("\u0333") },
+  slash: { name: L("Eğik çizgili", "Slashed"), fn: combining("\u0338") },
+  overline: { name: L("Üst çizgili", "Overline"), fn: combining("\u0305") },
+  upsideDown: { name: L("Ters", "Upside down"), fn: (t) => upsideDown(t) },
+  mirror: { name: L("Ayna", "Mirrored"), fn: (t) => [...t].reverse().map((c) => MIRROR[c] ?? c).join("") },
+  wide: { name: L("Aralıklı", "Spaced out"), fn: (t) => [...t].join(" ") },
+  bubbles: { name: L("Köpük", "Bubbles"), fn: (t) => [...t].map((c) => (/\s/.test(c) ? c : c + "\u20dd")).join("") },
+};
+const FLIP: Record<string, string> = { a: "ɐ", b: "q", c: "ɔ", d: "p", e: "ǝ", f: "ɟ", g: "ƃ", h: "ɥ", i: "ᴉ", j: "ɾ", k: "ʞ", l: "l", m: "ɯ", n: "u", o: "o", p: "d", q: "b", r: "ɹ", s: "s", t: "ʇ", u: "n", v: "ʌ", w: "ʍ", x: "x", y: "ʎ", z: "z", A: "∀", B: "ꓭ", C: "Ɔ", D: "ꓷ", E: "Ǝ", F: "Ⅎ", G: "⅁", H: "H", I: "I", J: "ſ", K: "ꓘ", L: "˥", M: "W", N: "N", O: "O", P: "Ԁ", Q: "Ό", R: "ꓤ", S: "S", T: "⊥", U: "∩", V: "Λ", W: "M", X: "X", Y: "⅄", Z: "Z", "1": "Ɩ", "2": "ᄅ", "3": "Ɛ", "4": "ㄣ", "5": "ϛ", "6": "9", "7": "ㄥ", "8": "8", "9": "6", "0": "0", ".": "˙", ",": "'", "'": ",", '"': "„", "?": "¿", "!": "¡", "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<", _: "‾", "&": "⅋", ";": "؛" };
+const MIRROR: Record<string, string> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<", "/": "\\", "\\": "/", b: "d", d: "b", p: "q", q: "p", B: "ᙠ", C: "Ɔ", E: "Ǝ", J: "Ⴑ", L: "⅃", N: "И", R: "Я", S: "Ƨ", Z: "Ƹ", s: "ƨ", z: "ƹ", "?": "⸮" };
+export function upsideDown(t: string): string {
+  return lines(t).reverse().map((l) => [...l.normalize("NFD").replace(/[\u0300-\u036f]/g, "")].reverse().map((c) => FLIP[c] ?? c).join("")).join("\n");
+}
+export function fancy(text: string, style: string): string {
+  const s = FANCY[style];
+  if (!s) return text;
+  if (s.fn) return s.fn(text);
+  // Letters outside A–Z (ç, ş, ğ…) keep their accent on the styled base letter.
+  return [...text.normalize("NFD")].map((c) => s.map![c] ?? c).join("").normalize("NFC");
+}
+let REVERSE: Map<string, string> | null = null;
+/** Undo fancy styles: NFKC covers most math letters; the rest come from the tables above. */
+export function plainText(text: string): string {
+  if (!REVERSE) {
+    REVERSE = new Map();
+    for (const s of Object.values(FANCY)) if (s.map) for (const [k, v] of Object.entries(s.map)) if (!REVERSE.has(v)) REVERSE.set(v, k);
+    for (const [k, v] of Object.entries(FLIP)) if (!REVERSE.has(v) && v !== k) REVERSE.set(v, k);
+  }
+  const stripped = text.replace(/[\u0332\u0333\u0336\u0338\u0305\u20dd]/g, "");
+  return [...stripped].map((c) => REVERSE!.get(c) ?? c).join("").normalize("NFKC");
+}
+const fancyOp = (style: string): Op => ({ mono: false, sample: L("Merhaba dünya 2026", "Hello world 2026"), fn: (t) => fancy(t, style) });
+
+/* ---------- analysis ---------- */
+
+function topRepeats(items: string[], min: number, locale: string, max = 200): string {
+  const counts = new Map<string, number>();
+  for (const w of items) counts.set(w, (counts.get(w) ?? 0) + 1);
+  return [...counts]
+    .filter(([, n]) => n >= min)
+    .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], locale))
+    .slice(0, max)
+    .map(([w, n]) => `${n}×  ${w}`)
+    .join("\n");
+}
+const STOP: Record<string, Set<string>> = {
+  tr: new Set("ve veya ile de da bu şu o bir için gibi çok daha en ne mi mı mu mü ki ama ancak her hem ya olarak olan sonra önce kadar değil var yok ben sen biz siz onlar".split(" ")),
+  en: new Set("the a an and or of to in on for with is are was were be been it this that as at by from but not you i we they he she his her their our your my".split(" ")),
+};
+const wordList = (t: string, locale: string) =>
+  [...new Intl.Segmenter(locale, { granularity: "word" }).segment(t)].filter((s) => s.isWordLike).map((s) => s.segment.toLocaleLowerCase(locale));
+
+export function doubledWords(t: string, locale: string): string[] {
+  const out: string[] = [];
+  for (const m of t.matchAll(/(?<![\p{L}\p{N}])([\p{L}\p{N}']+)\s+\1(?![\p{L}\p{N}])/giu)) out.push(m[0]);
+  void locale;
+  return out;
+}
+
+/* ---------- misc text helpers ---------- */
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0", hellip: "…", mdash: "—", ndash: "–", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", copy: "©", reg: "®", trade: "™", euro: "€" };
+export const decodeEntities = (s: string) =>
+  s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) =>
+    e[0] === "#" ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : (ENTITIES[e.toLowerCase()] ?? m),
+  );
+export function stripTags(html: string, keepBreaks = true): string {
+  let s = html.replace(/<(script|style|noscript|template)[\s\S]*?<\/\1>/gi, "").replace(/<!--[\s\S]*?-->/g, "");
+  if (keepBreaks) s = s.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h[1-6]|tr|blockquote|pre|section|article)>/gi, "\n").replace(/<li[^>]*>/gi, "• ");
+  s = decodeEntities(s.replace(/<[^>]+>/g, ""));
+  return s.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+export const straightQuotes = (s: string) => s.replace(/[‘’‚‛′]/g, "'").replace(/[“”„‟″«»]/g, '"');
+
+const INVISIBLE = /[\u200b-\u200f\u2060\ufeff\u00ad]/g;
+
+export function showWhitespace(t: string): string {
+  return t
+    .replace(/\u200b/g, "[ZWSP]").replace(/\u200c/g, "[ZWNJ]").replace(/\u200d/g, "[ZWJ]").replace(/\ufeff/g, "[BOM]").replace(/\u00ad/g, "[SHY]")
+    .replace(/[\u200e\u200f]/g, (c) => (c === "\u200e" ? "[LRM]" : "[RLM]"))
+    .replace(/\u00a0/g, "⍽").replace(/[\u2000-\u200a\u202f\u205f\u3000]/g, "◦")
+    .replace(/ /g, "·").replace(/\t/g, "→\t").replace(/\r/g, "␍").replace(/\n/g, "↵\n");
+}
+
+export const LOREM = "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum".split(" ");
+
+/* ---------- the operations ---------- */
+
+export const TEXT_OPS = {
+  "text-cleaner": {
+    params: [
+      { key: "trim", kind: "toggle", label: L("Satır başı/sonu boşlukları sil", "Trim every line"), default: true },
+      { key: "spaces", kind: "toggle", label: L("Çoklu boşlukları teke indir", "Collapse repeated spaces"), default: true },
+      { key: "empty", kind: "toggle", label: L("Boş satırları sil", "Remove empty lines"), default: false },
+      { key: "blank", kind: "toggle", label: L("Art arda boş satırları teke indir", "Collapse blank lines"), default: true },
+      { key: "dedupe", kind: "toggle", label: L("Tekrarlanan satırları sil", "Remove duplicate lines"), default: false },
+      { key: "quotes", kind: "toggle", label: L("Kıvrık tırnakları düzelt", "Straighten curly quotes"), default: false },
+      { key: "invisible", kind: "toggle", label: L("Görünmez karakterleri sil", "Remove invisible characters"), default: true },
+      { key: "tags", kind: "toggle", label: L("HTML etiketlerini sil", "Strip HTML tags"), default: false },
+    ],
+    sample: L("  Merhaba   dünya \u200b \n\n\n\n“Akıllı”   tırnaklar\nMerhaba   dünya", "  Hello   world \u200b \n\n\n\n“Smart”   quotes\nHello   world"),
+    fn: (t, p) => {
+      let s = t.replace(/\r\n?/g, "\n");
+      if (b(p, "tags")) s = stripTags(s);
+      if (b(p, "invisible")) s = s.replace(INVISIBLE, "");
+      if (b(p, "quotes")) s = straightQuotes(s);
+      if (b(p, "spaces")) s = s.replace(/[ \t\u00a0]{2,}/g, " ");
+      let ls = lines(s);
+      if (b(p, "trim")) ls = ls.map((l) => l.trim());
+      if (b(p, "dedupe")) { const seen = new Set<string>(); ls = ls.filter((l) => !l.trim() || (!seen.has(l) && !!seen.add(l))); }
+      if (b(p, "empty")) ls = ls.filter((l) => l.trim());
+      s = ls.join("\n");
+      if (b(p, "blank")) s = s.replace(/\n{3,}/g, "\n\n");
+      return s.trim();
+    },
+  },
+  "reverse-lines": { sample: L("birinci\nikinci\nüçüncü", "first\nsecond\nthird"), fn: (t) => lines(t).reverse().join("\n") },
+  "remove-empty-lines": {
+    params: [{ key: "spaces", kind: "toggle", label: L("Yalnızca boşluk içeren satırları da sil", "Also remove lines with only spaces"), default: true }],
+    sample: L("elma\n\n   \narmut\n\n\nkiraz", "apple\n\n   \npear\n\n\ncherry"),
+    fn: (t, p) => lines(t).filter((l) => (b(p, "spaces") ? l.trim() : l)).join("\n"),
+  },
+  "remove-duplicate-lines": {
+    params: [
+      { key: "ignoreCase", kind: "toggle", label: L("Büyük/küçük harfi yok say", "Ignore case"), default: false },
+      { key: "trim", kind: "toggle", label: L("Baş/son boşlukları yok say", "Ignore surrounding spaces"), default: true },
+      { key: "keepEmpty", kind: "toggle", label: L("Boş satırları koru", "Keep empty lines"), default: false },
+    ],
+    sample: L("elma\nArmut\nelma\narmut \nkiraz", "apple\nPear\napple\npear \ncherry"),
+    fn: (t, p, locale) => {
+      const seen = new Set<string>();
+      return lines(t)
+        .filter((l) => {
+          if (!l.trim()) return b(p, "keepEmpty");
+          let k = b(p, "trim") ? l.trim() : l;
+          if (b(p, "ignoreCase")) k = k.toLocaleLowerCase(locale);
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        })
+        .join("\n");
+    },
+  },
+  "shuffle-lines": {
+    sample: L("Ayşe\nMehmet\nZeynep\nCan\nElif", "Alice\nBob\nCarol\nDave\nEve"),
+    fn: (t) => {
+      const ls = lines(t);
+      const r = new Uint32Array(ls.length);
+      crypto.getRandomValues(r);
+      for (let i = ls.length - 1; i > 0; i--) { const j = r[i] % (i + 1); [ls[i], ls[j]] = [ls[j], ls[i]]; }
+      return ls.join("\n");
+    },
+  },
+  "trim-whitespace": {
+    params: [{ key: "side", kind: "choice", label: L("Nereden", "Where"), default: "both", options: [{ value: "both", label: L("İki yandan", "Both ends") }, { value: "start", label: L("Yalnızca baştan", "Start only") }, { value: "end", label: L("Yalnızca sondan", "End only") }] }],
+    sample: L("   girintili satır   \n\tsekmeli satır\t\nson boşluklu   ", "   indented line   \n\ttabbed line\t\ntrailing spaces   "),
+    fn: (t, p) => lines(t).map((l) => (p.side === "start" ? l.trimStart() : p.side === "end" ? l.trimEnd() : l.trim())).join("\n"),
+  },
+  "remove-extra-spaces": {
+    params: [{ key: "tabs", kind: "toggle", label: L("Sekmeleri de boşluğa çevir", "Turn tabs into spaces too"), default: true }],
+    sample: L("Bu   cümlede    fazladan     boşluk  var .", "This   sentence    has     extra  spaces ."),
+    fn: (t, p) => lines(t).map((l) => (b(p, "tabs") ? l.replace(/[ \t\u00a0]+/g, " ") : l.replace(/ {2,}/g, " ")).replace(/ ([.,;:!?])/g, "$1").trim()).join("\n"),
+  },
+  "extract-urls": extractor(/\bhttps?:\/\/[^\s<>"'`)\]]+[^\s<>"'`)\].,;:!?]/gi, L("Siteye bak: https://ornek.com/sayfa?id=3, ya da http://test.org.", "See https://example.com/page?id=3, or http://test.org.")),
+  "extract-emails": extractor(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu, L("Bize destek@ornek.com ya da ali.veli@posta.net adresinden yazın.", "Write to support@example.com or jane.doe@mail.net.")),
+  "extract-hashtags": extractor(/(?<![\p{L}\p{N}_])#[\p{L}\p{N}_]+/gu, L("Bugün #istanbul çok güzeldi #gezi #fotoğraf #istanbul", "Lovely day in #london #travel #photo #london")),
+  "extract-mentions": extractor(/(?<![\p{L}\p{N}_@.])@[\p{L}\p{N}_.]+[\p{L}\p{N}_]/gu, L("@ayse ve @mehmet_k ile tanıştım, @ayse'ye selam!", "Met @alice and @bob_k today, hi @alice!")),
+  "extract-numbers": {
+    params: [...listParams.map((x) => ({ ...x, default: false })), { key: "decimals", kind: "toggle", label: L("Ondalıklı ve eksi sayıları tanı", "Include decimals and negatives"), default: true }],
+    sample: L("3 elma 12,5 TL, sıcaklık -4 derece, 2026 yılı.", "3 apples cost $12.50, it was -4 degrees in 2026."),
+    fn: (t, p, locale) => uniqueSorted((t.match(b(p, "decimals") ? /-?\d+(?:[.,]\d+)*/g : /\d+/g) ?? []), p, locale),
+  },
+  "extract-phone-numbers": extractor(/(?:\+\d{1,3}[\s.-]?)?(?:\(\d{1,4}\)[\s.-]?)?\d{2,4}(?:[\s.-]?\d{2,4}){2,4}/g, L("Ara: 0532 123 45 67 ya da +90 (212) 555-1234. Sipariş no: 12", "Call +1 (415) 555-0134 or 020 7946 0958. Order no: 12"), (s) => s.trim()),
+  "camel-case": caseOp("camel"), "pascal-case": caseOp("pascal"), "snake-case": caseOp("snake"), "kebab-case": caseOp("kebab"),
+  "constant-case": caseOp("constant"), "dot-case": caseOp("dot"), "path-case": caseOp("path"),
+  lowercase: caseOp("lower"), uppercase: caseOp("upper"), "title-case": caseOp("title"), "sentence-case": caseOp("sentence"),
+  "slug-generator": {
+    params: [
+      { key: "sep", kind: "choice", label: L("Ayırıcı", "Separator"), default: "-", options: [{ value: "-", label: "-" }, { value: "_", label: "_" }, { value: ".", label: "." }] },
+      { key: "lower", kind: "toggle", label: L("Küçük harf", "Lowercase"), default: true },
+    ],
+    sample: L("Çağdaş Şehirde Güzel Öğün: 10 İpucu!", "Ten Tips for Café-Style Coffee at Home!"),
+    fn: (t, p) => slugify(t, String(p.sep), b(p, "lower")),
+  },
+  "find-replace": {
+    params: [
+      { key: "find", kind: "text", label: L("Bul", "Find"), default: "2025", mono: true },
+      { key: "replace", kind: "text", label: L("Yerine koy", "Replace with"), default: "2026", mono: true },
+      { key: "regex", kind: "toggle", label: L("Düzenli ifade (regex)", "Regular expression"), default: false },
+      { key: "caseSensitive", kind: "toggle", label: L("Büyük/küçük harfe duyarlı", "Match case"), default: false },
+      { key: "word", kind: "toggle", label: L("Yalnızca tam kelime", "Whole words only"), default: false },
+    ],
+    sample: L("2025 raporu hazır. 2025 hedeflerinin çoğu tuttu; 12025 numaralı dosya ayrı.", "The 2025 report is ready. Most 2025 goals were met; file 12025 is separate."),
+    fn: (t, p) => {
+      const find = String(p.find);
+      if (!find) return t;
+      let src = b(p, "regex") ? find : find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (b(p, "word")) src = `(?<![\\p{L}\\p{N}_])(?:${src})(?![\\p{L}\\p{N}_])`;
+      const re = new RegExp(src, `gu${b(p, "caseSensitive") ? "" : "i"}`);
+      const rep = String(p.replace).replace(/\\n/g, "\n").replace(/\\t/g, "\t");
+      return b(p, "regex") ? t.replace(re, rep) : t.replace(re, () => rep);
+    },
+  },
+  "line-numbers": {
+    params: [
+      { key: "mode", kind: "choice", label: L("İşlem", "Action"), default: "add", options: [{ value: "add", label: L("Numara ekle", "Add numbers") }, { value: "remove", label: L("Numaraları sil", "Remove numbers") }] },
+      { key: "start", kind: "number", label: L("Başlangıç", "Start at"), default: 1, min: 0 },
+      { key: "sep", kind: "choice", label: L("Ayırıcı", "Separator"), default: ". ", options: [{ value: ". ", label: "1. " }, { value: ") ", label: "1) " }, { value: ": ", label: "1: " }, { value: "\t", label: L("Sekme", "Tab") }, { value: " | ", label: "1 | " }] },
+      { key: "pad", kind: "toggle", label: L("Sıfırla hizala (01, 02…)", "Pad with zeros (01, 02…)"), default: false },
+      { key: "skipEmpty", kind: "toggle", label: L("Boş satırları numaralama", "Skip empty lines"), default: false },
+    ],
+    sample: L("Un\nŞeker\n\nYumurta\nSüt", "Flour\nSugar\n\nEggs\nMilk"),
+    fn: (t, p) => {
+      const ls = lines(t);
+      if (p.mode === "remove") return ls.map((l) => l.replace(/^\s*\d+\s*(?:[.):|-]\s?|\t)\s*/, "")).join("\n");
+      let n = Number(p.start) || 0;
+      const width = String(n + ls.length).length;
+      return ls
+        .map((l) => {
+          if (b(p, "skipEmpty") && !l.trim()) return l;
+          const num = b(p, "pad") ? String(n).padStart(width, "0") : String(n);
+          n++;
+          return num + p.sep + l;
+        })
+        .join("\n");
+    },
+  },
+  "whitespace-visualizer": {
+    sample: L("İki  boşluk,\tsekme,\u00a0bölünmez\u200bgörünmez \nson boşluk ", "Two  spaces,\ttab,\u00a0no-break\u200bzero-width \ntrailing space "),
+    fn: (t) => showWhitespace(t),
+  },
+  "strip-html-tags": {
+    params: [{ key: "breaks", kind: "toggle", label: L("Paragraf ve satır sonlarını koru", "Keep paragraph and line breaks"), default: true }],
+    sample: L("<h1>Başlık</h1><p>Bir <b>kalın</b> &amp; <a href=\"#\">bağlantılı</a> paragraf.</p><ul><li>Bir</li><li>İki</li></ul>", "<h1>Title</h1><p>A <b>bold</b> &amp; <a href=\"#\">linked</a> paragraph.</p><ul><li>One</li><li>Two</li></ul>"),
+    fn: (t, p) => stripTags(t, b(p, "breaks")),
+  },
+  "smart-quotes": { mono: false, sample: L("“Merhaba” dedi, ‘nasılsın?’ — «iyiyim»", "“Hello,” she said, ‘it’s fine.’"), fn: (t) => straightQuotes(t) },
+  "duplicate-word-finder": {
+    params: [
+      { key: "min", kind: "number", label: L("En az tekrar", "Minimum repeats"), default: 3, min: 2 },
+      { key: "stop", kind: "toggle", label: L("Sık kullanılan bağlaçları atla", "Skip common filler words"), default: true },
+    ],
+    sample: L("Bu çok çok güzel bir gün. Gerçekten çok güzel, güzel olduğu kadar da sıcak bir gün.", "This is a really really nice day. A really nice, nice and warm day."),
+    fn: (t, p, locale) => {
+      const stop = STOP[locale] ?? STOP.en;
+      const doubles = doubledWords(t, locale);
+      const list = topRepeats(wordList(t, locale).filter((w) => !b(p, "stop") || !stop.has(w)), Number(p.min) || 2, locale);
+      const head = locale === "tr" ? ["Art arda yazılmış kelimeler:", "Sık kullanılan kelimeler:", "(yok)"] : ["Accidental doubles:", "Most repeated words:", "(none)"];
+      return `${head[0]}\n${doubles.length ? doubles.map((d) => `• ${d}`).join("\n") : head[2]}\n\n${head[1]}\n${list || head[2]}`;
+    },
+  },
+  "repeated-phrase-finder": {
+    params: [
+      { key: "n", kind: "number", label: L("Kelime sayısı", "Phrase length (words)"), default: 3, min: 2, max: 8 },
+      { key: "min", kind: "number", label: L("En az tekrar", "Minimum repeats"), default: 2, min: 2 },
+    ],
+    sample: L("Her şey yolunda gidiyor. Bence her şey yolunda gidiyor ve her şey yolunda olacak.", "At the end of the day, it works. At the end of the day we ship, at the end of it all."),
+    fn: (t, p, locale) => {
+      const ws = wordList(t, locale);
+      const n = Math.max(2, Number(p.n) || 3);
+      const grams: string[] = [];
+      for (let i = 0; i + n <= ws.length; i++) grams.push(ws.slice(i, i + n).join(" "));
+      return topRepeats(grams, Number(p.min) || 2, locale) || (locale === "tr" ? "Tekrar eden ifade bulunamadı." : "No repeated phrases found.");
+    },
+  },
+  "fancy-to-plain-text": { mono: false, sample: L("𝐌𝐞𝐫𝐡𝐚𝐛𝐚 𝓭ü𝓷𝔂𝓪 ⓣⓔⓢⓣ ᴋüçüᴋ", "𝐇𝐞𝐥𝐥𝐨 𝓦𝓸𝓻𝓵𝓭 ⓣⓔⓢⓣ sᴍᴀʟʟ"), fn: (t) => plainText(t) },
+  "bold-text-generator": fancyOp("bold"),
+  "italic-text-generator": fancyOp("italic"),
+  "cursive-text-generator": fancyOp("script"),
+  "strikethrough-text": fancyOp("strike"),
+  "upside-down-text": fancyOp("upsideDown"),
+  "small-caps-text": fancyOp("smallCaps"),
+  "bubble-text": {
+    params: [{ key: "style", kind: "choice", label: L("Biçim", "Style"), default: "circled", options: ["circled", "circledDark", "squared", "squaredDark"].map((v) => ({ value: v, label: FANCY[v].name })) }],
+    mono: false,
+    sample: L("Merhaba 2026", "Hello 2026"),
+    fn: (t, p) => fancy(t, String(p.style)),
+  },
+} satisfies Record<string, Op>;
