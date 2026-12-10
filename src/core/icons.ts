@@ -250,6 +250,8 @@ import {
   GraduationCap,
   Clock3,
   PaintRoller,
+  PackageCheck,
+  Magnet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -583,6 +585,9 @@ export const icons = {
   txAccent: Type,
   txSortW: ArrowDownAZ,
   txSent: TextQuote,
+  bzStock: PackageCheck,
+  bzAov: ShoppingCart,
+  bzCac: Magnet,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

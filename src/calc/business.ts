@@ -150,4 +150,29 @@ export const CALCS = {
       return { main: [[t(l, "Yıllık oran", "Yearly rate"), pct((s(v, "method") === "straight" ? 1 / y : 2 / y) * 100, l)], [t(l, "Amortismana tabi tutar", "Depreciable amount"), m(cost - sal, l)]], rows, note: t(l, "Türkiye'de faydalı ömürler VUK amortisman listesinde belirlenir; azalan bakiyeler oranı normal oranın 2 katıdır ve %50'yi geçemez.", "Useful lives are set by local tax rules; declining balance uses twice the straight-line rate.") };
     },
   },
+  "inventory-turnover": {
+    fields: [amt("cogs", "Satılan malın maliyeti (dönem)", "Cost of goods sold (period)", 1200000), amt("open", "Dönem başı stok", "Opening inventory", 250000), amt("close", "Dönem sonu stok", "Closing inventory", 150000), num("days", "Dönem uzunluğu (gün)", "Period length (days)", 365)],
+    compute: (v, l) => {
+      const avg = (n(v, "open") + n(v, "close")) / 2;
+      if (!avg) return { error: t(l, "Stok değerlerini gir.", "Enter inventory values.") };
+      const turn = n(v, "cogs") / avg;
+      return { main: [[t(l, "Stok devir hızı", "Inventory turnover"), `${fmt(turn, l, 2)}×`], [t(l, "Stokta kalma süresi", "Days in inventory"), `${fmt(n(v, "days") / turn, l, 1)} ${t(l, "gün", "days")}`]], rows: [[t(l, "Ortalama stok", "Average inventory"), m(avg, l)]], note: t(l, "Devir hızı yüksekse stok hızlı eriyor demektir; sektörden sektöre çok değişir.", "Higher turnover means stock sells faster; norms vary a lot by industry.") };
+    },
+  },
+  "average-order-value": {
+    fields: [amt("rev", "Toplam gelir", "Total revenue", 450000), num("orders", "Sipariş sayısı", "Number of orders", 1500), num("cust", "Müşteri sayısı (isteğe bağlı)", "Customers (optional)", 1100)],
+    compute: (v, l) => {
+      const o = n(v, "orders"), c = n(v, "cust");
+      if (!o) return { error: t(l, "Sipariş sayısını gir.", "Enter the number of orders.") };
+      return { main: [[t(l, "Ortalama sipariş değeri", "Average order value"), m(n(v, "rev") / o, l)]], rows: c ? [[t(l, "Müşteri başına gelir", "Revenue per customer"), m(n(v, "rev") / c, l)], [t(l, "Müşteri başına sipariş", "Orders per customer"), fmt(o / c, l, 2)]] : [] };
+    },
+  },
+  "cac-calculator": {
+    fields: [amt("mkt", "Pazarlama harcaması", "Marketing spend", 60000), amt("sales", "Satış ekibi maliyeti", "Sales team cost", 40000), num("new", "Kazanılan yeni müşteri", "New customers won", 250)],
+    compute: (v, l) => {
+      const c = n(v, "new"), total = n(v, "mkt") + n(v, "sales");
+      if (!c) return { error: t(l, "Yeni müşteri sayısını gir.", "Enter new customers.") };
+      return { main: [[t(l, "Müşteri edinme maliyeti (CAC)", "Customer acquisition cost (CAC)"), m(total / c, l)]], rows: [[t(l, "Toplam edinme harcaması", "Total acquisition spend"), m(total, l)], [t(l, "Yalnız pazarlama ile", "Marketing only"), m(n(v, "mkt") / c, l)]], note: t(l, "LTV:CAC oranını görmek için Müşteri yaşam boyu değeri aracını kullan.", "Use the Customer lifetime value tool to see your LTV:CAC ratio.") };
+    },
+  },
 } satisfies Record<string, Calc>;
