@@ -580,6 +580,9 @@ export const icons = {
   txRepeat: Repeat,
   hmPaint: PaintRoller,
   hmTile: Grid2x2,
+  txAccent: Type,
+  txSortW: ArrowDownAZ,
+  txSent: TextQuote,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

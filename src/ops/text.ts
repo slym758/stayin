@@ -514,4 +514,29 @@ export const OPS = {
       return Array.from({ length: Math.min(10000, Number(p.times)) }, (_, i) => (b(p, "num") ? `${i + 1}. ${t}` : t)).join(sep);
     },
   },
+  "remove-accents": {
+    params: [{ key: "keepTr", kind: "toggle", label: L("Türkçe harflere dokunma (ç ğ ı ö ş ü)", "Leave Turkish letters (ç ğ ı ö ş ü)"), default: false }],
+    sample: L("Crème brûlée, São Paulo, Ångström, Łódź ve Çağrı", "Crème brûlée, São Paulo, Ångström, Łódź and Çağrı"),
+    fn: (t, p) => {
+      const EXTRA: Record<string, string> = { ł: "l", Ł: "L", ø: "o", Ø: "O", đ: "d", Đ: "D", ß: "ss", æ: "ae", Æ: "AE", œ: "oe", Œ: "OE", ı: "i" };
+      const keep = b(p, "keepTr") ? /[çğıöşüÇĞİÖŞÜ]/ : /(?!)/;
+      return [...t].map((c) => (keep.test(c) ? c : EXTRA[c] ?? c.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))).join("");
+    },
+  },
+  "sort-words": {
+    params: [{ key: "order", kind: "choice", label: L("Sıra", "Order"), default: "az", options: [{ value: "az", label: L("A → Z", "A → Z") }, { value: "za", label: L("Z → A", "Z → A") }, { value: "len", label: L("Uzunluğa göre", "By length") }] }, { key: "unique", kind: "toggle", label: L("Tekrarları kaldır", "Remove duplicates"), default: false }],
+    sample: L("zeytin elma çilek armut ılgaz ısparta", "zebra apple cherry banana apple"),
+    fn: (t, p, locale) => lines(t).map((l) => {
+      let ws = l.split(/\s+/).filter(Boolean);
+      if (b(p, "unique")) ws = [...new Set(ws)];
+      const cmp = new Intl.Collator(locale).compare;
+      ws.sort(p.order === "len" ? (a, c) => [...a].length - [...c].length || cmp(a, c) : cmp);
+      if (p.order === "za") ws.reverse();
+      return ws.join(" ");
+    }).join("\n"),
+  },
+  "sentence-per-line": {
+    sample: L("İlk cümle burada. İkinci cümle mi? Evet! Dr. Ali 3.5 saat bekledi.", "First sentence here. Second one? Yes! Dr. Smith waited 3.5 hours."),
+    fn: (t, _p, locale) => Array.from(new Intl.Segmenter(locale, { granularity: "sentence" }).segment(t.replace(/\s*\n\s*/g, " ")), (s) => s.segment.trim()).filter(Boolean).join("\n"),
+  },
 } satisfies Record<string, Op>;

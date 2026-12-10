@@ -76,3 +76,12 @@ describe("cleanup ops", () => {
     expect(OPS["text-repeater"].fn("x", { times: 3, sep: "comma", num: false }, "en")).toBe("x, x, x");
   });
 });
+
+describe("accents and sorting", () => {
+  it("works", () => {
+    expect(OPS["remove-accents"].fn("Crème Łódź Çağ", { keepTr: true }, "en")).toBe("Creme Lodz Çağ");
+    expect(OPS["remove-accents"].fn("Çağ", { keepTr: false }, "en")).toBe("Cag");
+    expect(OPS["sort-words"].fn("çilek ceviz dut", { order: "az", unique: false }, "tr")).toBe("ceviz çilek dut");
+    expect(OPS["sentence-per-line"].fn("Bir. İki? Üç!", {}, "tr")).toBe("Bir.\nİki?\nÜç!");
+  });
+});
