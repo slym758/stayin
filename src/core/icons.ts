@@ -249,6 +249,7 @@ import {
   Baby,
   GraduationCap,
   Clock3,
+  PaintRoller,
   type LucideIcon,
 } from "lucide-react";
 
@@ -577,6 +578,8 @@ export const icons = {
   txBreaks: Pilcrow,
   txAlt: CaseSensitive,
   txRepeat: Repeat,
+  hmPaint: PaintRoller,
+  hmTile: Grid2x2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

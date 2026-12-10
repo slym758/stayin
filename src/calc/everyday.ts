@@ -93,4 +93,20 @@ export const CALCS = {
       };
     },
   },
+  "paint-calculator": {
+    fields: [{ key: "len", kind: "number", label: { tr: "Oda uzunluğu", en: "Room length" }, default: 4, min: 0, unit: "m" }, { key: "wid", kind: "number", label: { tr: "Oda genişliği", en: "Room width" }, default: 3.5, min: 0, unit: "m" }, { key: "h", kind: "number", label: { tr: "Tavan yüksekliği", en: "Ceiling height" }, default: 2.7, min: 0, unit: "m" }, { key: "doors", kind: "number", label: { tr: "Kapı sayısı", en: "Doors" }, default: 1, min: 0 }, { key: "wins", kind: "number", label: { tr: "Pencere sayısı", en: "Windows" }, default: 2, min: 0 }, { key: "coats", kind: "number", label: { tr: "Kat sayısı", en: "Coats" }, default: 2, min: 1 }, { key: "cov", kind: "number", label: { tr: "Boyanın verimi", en: "Paint coverage" }, default: 10, min: 1, unit: "m²/L" }, { key: "ceil", kind: "toggle", label: { tr: "Tavanı da boya", en: "Include ceiling" }, default: false }],
+    compute: (v, l) => {
+      const walls = 2 * (n(v, "len") + n(v, "wid")) * n(v, "h") - n(v, "doors") * 1.9 - n(v, "wins") * 1.5;
+      const area = Math.max(0, walls) + (v.ceil ? n(v, "len") * n(v, "wid") : 0), litres = (area * n(v, "coats")) / n(v, "cov");
+      return { main: [[t(l, "Gereken boya", "Paint needed"), `${fmt(litres, l, 1)} L`], [t(l, "Boyanacak alan", "Area to paint"), `${fmt(area, l, 1)} m²`]], rows: [[t(l, "2,5 L kutu", "2.5 L tins"), fmt(Math.ceil(litres / 2.5), l, 0)], [t(l, "7,5 L kova", "7.5 L buckets"), fmt(Math.ceil(litres / 7.5), l, 0)], [t(l, "%10 payla", "With 10% spare"), `${fmt(litres * 1.1, l, 1)} L`]], note: t(l, "Kapı 1,9 m², pencere 1,5 m² sayılır. Verim için boya kutusundaki m²/L değerini kullan.", "A door counts as 1.9 m² and a window 1.5 m². Use the m²/L figure on your tin for coverage.") };
+    },
+  },
+  "tile-calculator": {
+    fields: [{ key: "area", kind: "number", label: { tr: "Döşenecek alan", en: "Area to cover" }, default: 12, min: 0, unit: "m²" }, { key: "tw", kind: "number", label: { tr: "Fayans eni", en: "Tile width" }, default: 60, min: 1, unit: "cm" }, { key: "th", kind: "number", label: { tr: "Fayans boyu", en: "Tile length" }, default: 60, min: 1, unit: "cm" }, { key: "gap", kind: "number", label: { tr: "Derz aralığı", en: "Grout gap" }, default: 2, min: 0, unit: "mm" }, { key: "waste", kind: "number", label: { tr: "Fire payı", en: "Waste allowance" }, default: 10, min: 0, unit: "%" }, { key: "box", kind: "number", label: { tr: "Kutudaki adet", en: "Tiles per box" }, default: 4, min: 1 }],
+    compute: (v, l) => {
+      const g = n(v, "gap") / 10, tileM2 = ((n(v, "tw") + g) * (n(v, "th") + g)) / 1e4;
+      const raw = n(v, "area") / tileM2, total = Math.ceil(raw * (1 + n(v, "waste") / 100)), boxes = Math.ceil(total / n(v, "box"));
+      return { main: [[t(l, "Gereken fayans", "Tiles needed"), fmt(total, l, 0)], [t(l, "Kutu", "Boxes"), fmt(boxes, l, 0)]], rows: [[t(l, "Firesiz", "Without waste"), fmt(Math.ceil(raw), l, 0)], [t(l, "Bir fayansın alanı (derzle)", "Area per tile (with grout)"), `${fmt(tileM2, l, 4)} m²`], [t(l, "Alınacak toplam alan", "Total area bought"), `${fmt((boxes * n(v, "box") * n(v, "tw") * n(v, "th")) / 1e4, l, 2)} m²`]], note: t(l, "Düz döşemede %5–10, çapraz döşemede %15 fire payı önerilir.", "Allow 5–10% waste for straight laying and about 15% for diagonal.") };
+    },
+  },
 } satisfies Record<string, Calc>;

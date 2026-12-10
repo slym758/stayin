@@ -100,3 +100,12 @@ describe("school and time", async () => {
     expect(run("time-to-decimal", { x: "2h 30m" }).main[1][1]).toBe("2:30");
   });
 });
+
+describe("home calcs", async () => {
+  const { CALCS: E } = await import("./everyday");
+  const run = (id: keyof typeof E, over: Record<string, number | string | boolean>) => E[id].compute({ ...Object.fromEntries(E[id].fields.map((f) => [f.key, f.default])), ...over }, "en") as { main: [string, string][] };
+  it("computes", () => {
+    expect(run("paint-calculator", { len: 4, wid: 4, h: 2.5, doors: 0, wins: 0, coats: 1, cov: 10, ceil: false }).main[0][1]).toBe("4 L");
+    expect(run("tile-calculator", { area: 1, tw: 50, th: 50, gap: 0, waste: 0, box: 4 }).main[0][1]).toBe("4");
+  });
+});
