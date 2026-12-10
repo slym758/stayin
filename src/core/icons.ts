@@ -200,6 +200,11 @@ import {
   HardDrive,
   Printer,
   AlarmClock,
+  Dices,
+  UserRound,
+  Wifi,
+  Contact,
+  Barcode,
   type LucideIcon,
 } from "lucide-react";
 
@@ -433,6 +438,13 @@ export const icons = {
   hardDrive: HardDrive,
   printer: Printer,
   alarm: AlarmClock,
+  dices: Dices,
+  userRound: UserRound,
+  grid3x3: Grid3x3,
+  wifi: Wifi,
+  contact: Contact,
+  scanLine: ScanLine,
+  barcode: Barcode,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
