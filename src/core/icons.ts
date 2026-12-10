@@ -152,6 +152,11 @@ import {
   Megaphone,
   Server,
   Keyboard,
+  Terminal,
+  Send,
+  GitCommitHorizontal,
+  FileType,
+  MonitorSmartphone,
   type LucideIcon,
 } from "lucide-react";
 
@@ -331,6 +336,14 @@ export const icons = {
   gitCompare: GitCompare,
   server: Server,
   keyboard: Keyboard,
+  terminal: Terminal,
+  send: Send,
+  shieldCheck: ShieldCheck,
+  keyRound: KeyRound,
+  eyeOff: EyeOff,
+  gitCommit: GitCommitHorizontal,
+  fileType: FileType,
+  monitorSmartphone: MonitorSmartphone,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
