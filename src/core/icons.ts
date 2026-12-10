@@ -1,7 +1,7 @@
 import {
   Image, FileText, Sparkles, Table, Code, Type, Palette, Film, Folder, Calculator,
   Briefcase, Share2, ShieldCheck, Home, Clock, Star, Link2, Settings, Lock,
-  Minimize2, Scaling, Braces, LetterText, RefreshCw, RotateCw, EyeOff, Files, Scissors, FileImage, KeyRound, Hash, Binary, Globe, Fingerprint, Timer, KeySquare, CaseSensitive, ArrowDownAZ, ListX, QrCode, Sheet, Pipette, FileArchive, FolderOpen, FileSearch, AudioLines, Camera, ScreenShare, ReceiptText, Percent, AtSign, Crop, LayoutGrid, Images, ListOrdered, Stamp, FileDown, Aperture, WandSparkles, Contrast, Coffee, SunMoon, SwatchBook, Layers, Highlighter, Mountain, ScanLine, PencilLine, CircleDot, Grid3x3, Paintbrush, Focus, Sparkle, Droplets, Zap, SunMedium, Rainbow, Sun, Glasses, Gauge, Boxes, FlipHorizontal2, FileCode2, Ratio, SquareRoundCorner, Circle, Frame, Rows3, Columns3, Shapes, AppWindow, Smartphone, PanelsTopLeft, Smile, Captions, Presentation, PanelTop, AppWindowMac, Monitor, Laptop, Eraser, Grid2x2, Droplet, type LucideIcon,
+  Minimize2, Scaling, Braces, LetterText, RefreshCw, RotateCw, EyeOff, Files, Scissors, FileImage, KeyRound, Hash, Binary, Globe, Fingerprint, Timer, KeySquare, CaseSensitive, ArrowDownAZ, ListX, QrCode, Sheet, Pipette, FileArchive, FolderOpen, FileSearch, AudioLines, Camera, ScreenShare, ReceiptText, Percent, AtSign, Crop, LayoutGrid, Images, ListOrdered, Stamp, FileDown, Aperture, WandSparkles, Contrast, Coffee, SunMoon, SwatchBook, Layers, Highlighter, Mountain, ScanLine, PencilLine, CircleDot, Grid3x3, Paintbrush, Focus, Sparkle, Droplets, Zap, SunMedium, Rainbow, Sun, Glasses, Gauge, Boxes, FlipHorizontal2, FileCode2, Ratio, SquareRoundCorner, Circle, Frame, Rows3, Columns3, Shapes, AppWindow, Smartphone, PanelsTopLeft, Smile, Captions, Presentation, PanelTop, AppWindowMac, Monitor, Laptop, Eraser, Grid2x2, Droplet, Ruler, GitCompare, TextQuote, FileSearch2, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -21,6 +21,7 @@ export const icons = {
   optimize: Gauge, batch: Boxes, flip: FlipHorizontal2, svg: FileCode2,
   ratio: Ratio, corner: SquareRoundCorner, circle: Circle, frame: Frame, rows: Rows3, cols: Columns3, sprite: Shapes, ico: AppWindow, phone: Smartphone, sheet2: PanelsTopLeft,
   smile: Smile, captions: Captions, studio: Presentation, browserwin: PanelTop, macwin: AppWindowMac, winwin: Monitor, laptop: Laptop, eraser: Eraser, grid2: Grid2x2, droplet: Droplet,
+  ruler: Ruler, compare: GitCompare, ascii: TextQuote, exif: FileSearch2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
