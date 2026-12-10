@@ -109,4 +109,13 @@ export const CALCS = {
       return { main: [[t(l, "Gereken fayans", "Tiles needed"), fmt(total, l, 0)], [t(l, "Kutu", "Boxes"), fmt(boxes, l, 0)]], rows: [[t(l, "Firesiz", "Without waste"), fmt(Math.ceil(raw), l, 0)], [t(l, "Bir fayansın alanı (derzle)", "Area per tile (with grout)"), `${fmt(tileM2, l, 4)} m²`], [t(l, "Alınacak toplam alan", "Total area bought"), `${fmt((boxes * n(v, "box") * n(v, "tw") * n(v, "th")) / 1e4, l, 2)} m²`]], note: t(l, "Düz döşemede %5–10, çapraz döşemede %15 fire payı önerilir.", "Allow 5–10% waste for straight laying and about 15% for diagonal.") };
     },
   },
+  "fuel-consumption": {
+    fields: [{ key: "km", kind: "number", label: { tr: "Gidilen yol", en: "Distance driven" }, default: 520, min: 0, unit: "km" }, { key: "l", kind: "number", label: { tr: "Harcanan yakıt", en: "Fuel used" }, default: 34, min: 0, unit: "L" }, { key: "price", kind: "number", label: { tr: "Litre fiyatı (isteğe bağlı)", en: "Price per litre (optional)" }, default: 0, min: 0 }],
+    compute: (v, l) => {
+      const km = n(v, "km"), lit = n(v, "l");
+      if (!km || !lit) return { error: t(l, "Yol ve yakıt miktarını gir.", "Enter distance and fuel used.") };
+      const per100 = (lit / km) * 100;
+      return { main: [["L/100 km", fmt(per100, l, 2)], ["km/L", fmt(km / lit, l, 2)]], rows: [["mpg (US)", fmt(235.215 / per100, l, 1)], ["mpg (UK)", fmt(282.481 / per100, l, 1)], ...(n(v, "price") > 0 ? [[t(l, "Km başına maliyet", "Cost per km"), fmt((lit * n(v, "price")) / km, l, 2)] as [string, string], [t(l, "100 km maliyeti", "Cost per 100 km"), fmt(per100 * n(v, "price"), l, 2)] as [string, string]] : [])], note: t(l, "Doğru ölçüm için depoyu tam doldur, kilometreyi sıfırla ve bir sonraki tam doldurmada alınan litreyi gir.", "For accuracy, fill the tank, reset the trip meter and enter the litres at the next full fill.") };
+    },
+  },
 } satisfies Record<string, Calc>;

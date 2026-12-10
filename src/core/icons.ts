@@ -593,6 +593,7 @@ export const icons = {
   txLetters: ChartNoAxesColumn,
   txIndent: IndentIncrease,
   txMarkers: ListX,
+  eFuelUse: Gauge,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
