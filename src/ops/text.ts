@@ -441,4 +441,40 @@ export const OPS = {
       }).join(" ")).join("\n");
     },
   },
+  "reverse-text": {
+    params: [{ key: "mode", kind: "choice", label: L("Ne ters çevrilsin", "Reverse"), default: "chars", options: [{ value: "chars", label: L("Harfler", "Characters") }, { value: "words", label: L("Kelime sırası", "Word order") }, { value: "each", label: L("Her kelimenin harfleri", "Letters in each word") }] }],
+    sample: L("Merhaba dünya, bugün güzel bir gün", "Hello world, what a lovely day"),
+    fn: (t, p) => {
+      const seg = (x: string) => Array.from(new Intl.Segmenter().segment(x), (g) => g.segment);
+      return lines(t).map((l) => p.mode === "words" ? l.split(/(\s+)/).reverse().join("") : p.mode === "each" ? l.split(/(\s+)/).map((w) => seg(w).reverse().join("")).join("") : seg(l).reverse().join("")).join("\n");
+    },
+  },
+  "turkish-to-ascii": {
+    sample: L("Çağrı Şükrü Öğüt, İğdır'da ılık bir günde", "Çağrı Şükrü Öğüt, İğdır'da ılık bir günde"),
+    fn: (t) => t.replace(/[çğıöşüÇĞİÖŞÜâîûÂÎÛ]/g, (c) => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", Ç: "C", Ğ: "G", İ: "I", Ö: "O", Ş: "S", Ü: "U", â: "a", î: "i", û: "u", Â: "A", Î: "I", Û: "U" })[c] ?? c),
+  },
+  "join-lines": {
+    params: [{ key: "sep", kind: "text", label: L("Ayırıcı", "Separator"), default: ", ", mono: true }, { key: "wrap", kind: "text", label: L("Her ögeyi şununla sar", "Wrap each item in"), default: "", mono: true }, { key: "skip", kind: "toggle", label: L("Boş satırları atla", "Skip empty lines"), default: true }],
+    sample: L("elma\narmut\n\nkiraz", "apple\npear\n\ncherry"),
+    fn: (t, p) => lines(t).map((l) => l.trim()).filter((l) => !b(p, "skip") || l).map((l) => `${p.wrap}${l}${p.wrap}`).join(String(p.sep).replace(/\\n/g, "\n").replace(/\\t/g, "\t")),
+  },
+  "split-to-lines": {
+    params: [{ key: "sep", kind: "text", label: L("Ayırıcı (boşsa virgül, noktalı virgül ve sekme)", "Separator (empty: comma, semicolon and tab)"), default: "", mono: true }, { key: "trim", kind: "toggle", label: L("Boşlukları ve tırnakları temizle", "Trim spaces and quotes"), default: true }],
+    sample: L("elma, armut; kiraz,\"muz\"", "apple, pear; cherry,\"banana\""),
+    fn: (t, p) => {
+      const parts = String(p.sep) ? t.split(String(p.sep)) : t.split(/[,;\t\n]/);
+      return parts.map((x) => (b(p, "trim") ? x.trim().replace(/^(["'])(.*)\1$/, "$2") : x)).filter((x) => x !== "").join("\n");
+    },
+  },
+  "acronym-generator": {
+    params: [{ key: "dots", kind: "toggle", label: L("Harflerin arasına nokta koy", "Dots between letters"), default: false }, { key: "small", kind: "toggle", label: L("Kısa bağlaçları atla (ve, ile, of, the…)", "Skip short joining words (and, of, the…)"), default: true }],
+    sample: L("Türkiye Büyük Millet Meclisi\nyapay zekâ ve makine öğrenmesi", "as soon as possible\nfrequently asked questions"),
+    fn: (t, p, locale) => {
+      const SKIP = new Set(["ve", "ile", "veya", "ya", "da", "de", "and", "of", "the", "a", "an", "for", "to", "in", "on", "or"]);
+      return lines(t).map((l) => {
+        const ws = l.split(/[\s-]+/).filter((w) => w && (!b(p, "small") || !SKIP.has(w.toLocaleLowerCase(locale))));
+        return ws.map((w) => [...w][0].toLocaleUpperCase(locale)).join(b(p, "dots") ? "." : "") + (b(p, "dots") && ws.length ? "." : "");
+      }).join("\n");
+    },
+  },
 } satisfies Record<string, Op>;

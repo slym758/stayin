@@ -53,3 +53,16 @@ describe("more text ops", () => {
     expect(OPS["nato-alphabet"].fn("Çi", { alpha: "tr" }, "tr")).toBe("Çanakkale İzmir");
   });
 });
+
+describe("list and letter ops", () => {
+  it("works", () => {
+    expect(OPS["reverse-text"].fn("ab cd", { mode: "chars" }, "en")).toBe("dc ba");
+    expect(OPS["reverse-text"].fn("ab cd", { mode: "words" }, "en")).toBe("cd ab");
+    expect(OPS["reverse-text"].fn("ab cd", { mode: "each" }, "en")).toBe("ba dc");
+    expect(OPS["turkish-to-ascii"].fn("Çağrı İĞDIR", {}, "tr")).toBe("Cagri IGDIR");
+    expect(OPS["join-lines"].fn("a\n\nb", { sep: ", ", wrap: "'", skip: true }, "en")).toBe("'a', 'b'");
+    expect(OPS["split-to-lines"].fn('a, b;"c"', { sep: "", trim: true }, "en")).toBe("a\nb\nc");
+    expect(OPS["acronym-generator"].fn("yapay zekâ ve makine öğrenmesi", { dots: false, small: true }, "tr")).toBe("YZMÖ");
+    expect(OPS["acronym-generator"].fn("as soon as possible", { dots: true, small: true }, "en")).toBe("A.S.A.P.");
+  });
+});

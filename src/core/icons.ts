@@ -557,6 +557,11 @@ export const icons = {
   txWrap: WrapText,
   txPrefix: ListPlus,
   txNato: Radio,
+  txRevText: ArrowLeftRight,
+  txTrAscii: Languages,
+  txJoin: Merge,
+  txSplit: Split,
+  txAcronym: CaseUpper,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
