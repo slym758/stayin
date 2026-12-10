@@ -1,3 +1,4 @@
 import { opRun } from "@/ops/run";
+import { OPS } from "@/ops/text";
 
-export default opRun("cursive-text-generator");
+export default opRun(OPS["cursive-text-generator"]);

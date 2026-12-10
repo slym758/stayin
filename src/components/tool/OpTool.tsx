@@ -2,16 +2,14 @@
 
 import { useCallback, useState } from "react";
 import { useI18n } from "@/i18n/client";
-import { OPS } from "@/ops";
-import { defaults, type Values } from "@/ops/types";
+import { defaults, type Op, type Values } from "@/ops/types";
 import { TextTool } from "./TextTool";
 import { Choice, NumberField, TextField, Toggle } from "./controls";
 import type { ToolUiProps } from "./types";
 
 /** Page for any text op: controls are built from the op's params. */
-export function OpTool({ toolId, op: id }: ToolUiProps & { op?: string }) {
+export function OpTool({ toolId, op }: ToolUiProps & { op: Op }) {
   const { locale } = useI18n();
-  const op = OPS[id ?? toolId];
   const [p, setP] = useState<Values>(() => defaults(op));
   const set = (k: string) => (v: string | number | boolean) => setP((o) => ({ ...o, [k]: v }));
   const transform = useCallback((t: string) => op.fn(t, p, locale), [op, p, locale]);

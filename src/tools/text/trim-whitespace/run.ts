@@ -1,3 +1,4 @@
 import { opRun } from "@/ops/run";
+import { OPS } from "@/ops/text";
 
-export default opRun("trim-whitespace");
+export default opRun(OPS["trim-whitespace"]);

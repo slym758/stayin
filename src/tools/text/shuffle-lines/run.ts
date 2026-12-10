@@ -1,3 +1,4 @@
 import { opRun } from "@/ops/run";
+import { OPS } from "@/ops/text";
 
-export default opRun("shuffle-lines");
+export default opRun(OPS["shuffle-lines"]);

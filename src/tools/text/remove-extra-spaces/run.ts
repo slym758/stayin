@@ -1,3 +1,4 @@
 import { opRun } from "@/ops/run";
+import { OPS } from "@/ops/text";
 
-export default opRun("remove-extra-spaces");
+export default opRun(OPS["remove-extra-spaces"]);

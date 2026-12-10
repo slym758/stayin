@@ -201,7 +201,7 @@ export const LOREM = "lorem ipsum dolor sit amet consectetur adipiscing elit sed
 
 /* ---------- the operations ---------- */
 
-export const TEXT_OPS = {
+export const OPS = {
   "text-cleaner": {
     params: [
       { key: "trim", kind: "toggle", label: L("Satır başı/sonu boşlukları sil", "Trim every line"), default: true },

@@ -1,3 +1,4 @@
 import { opRun } from "@/ops/run";
+import { OPS } from "@/ops/text";
 
-export default opRun("small-caps-text");
+export default opRun(OPS["small-caps-text"]);

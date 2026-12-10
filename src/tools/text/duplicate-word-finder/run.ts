@@ -1,3 +1,4 @@
 import { opRun } from "@/ops/run";
+import { OPS } from "@/ops/text";
 
-export default opRun("duplicate-word-finder");
+export default opRun(OPS["duplicate-word-finder"]);

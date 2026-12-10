@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OPS } from ".";
+import { ALL_OPS as OPS } from ".";
 import { defaults } from "./types";
 import { fancy, plainText, slugify, toCase, upsideDown } from "./text";
 
@@ -8,7 +8,7 @@ const run = (id: string, t: string, p = {}) => OPS[id].fn(t, { ...defaults(OPS[i
 describe("text ops", () => {
   it("every op handles its own sample and empty text", () => {
     for (const [id, op] of Object.entries(OPS)) {
-      expect(() => op.fn(op.sample.tr, defaults(op), "tr"), id).not.toThrow();
+      if (!op.sampleFails) expect(() => op.fn(op.sample.tr, defaults(op), "tr"), id).not.toThrow();
       expect(() => op.fn("", defaults(op), "en"), id).not.toThrow();
     }
   });

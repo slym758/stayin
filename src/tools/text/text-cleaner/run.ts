@@ -1,3 +1,4 @@
 import { opRun } from "@/ops/run";
+import { OPS } from "@/ops/text";
 
-export default opRun("text-cleaner");
+export default opRun(OPS["text-cleaner"]);

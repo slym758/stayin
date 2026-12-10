@@ -1,3 +1,4 @@
 import { opRun } from "@/ops/run";
+import { OPS } from "@/ops/text";
 
-export default opRun("remove-duplicate-lines");
+export default opRun(OPS["remove-duplicate-lines"]);

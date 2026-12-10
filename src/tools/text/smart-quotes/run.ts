@@ -1,3 +1,4 @@
 import { opRun } from "@/ops/run";
+import { OPS } from "@/ops/text";
 
-export default opRun("smart-quotes");
+export default opRun(OPS["smart-quotes"]);

@@ -1,3 +1,4 @@
 import { opRun } from "@/ops/run";
+import { OPS } from "@/ops/text";
 
-export default opRun("extract-numbers");
+export default opRun(OPS["extract-numbers"]);

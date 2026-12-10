@@ -1,3 +1,4 @@
 import { opRun } from "@/ops/run";
+import { OPS } from "@/ops/text";
 
-export default opRun("fancy-to-plain-text");
+export default opRun(OPS["fancy-to-plain-text"]);

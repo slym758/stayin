@@ -18,6 +18,8 @@ export interface Op {
   /** Throw an Error to show a message instead of output. */
   fn: (text: string, p: Values, locale: string) => string;
   mono?: boolean;
+  /** The sample is deliberately invalid (it demonstrates an error message). */
+  sampleFails?: boolean;
   out?: { name: string; type: string };
 }
 
