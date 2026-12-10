@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import { CALCS as FIN, payment } from "./finance";
 import { CALCS as BIZ } from "./business";
 import { CALCS as DAY } from "./everyday";
+import { CALCS as MATH } from "./math";
+import { CALCS as DATES, isoWeek, utc, ymd, workingDays } from "./dates";
+import { CALCS as HEALTH } from "./health";
 import { defaults, type Calc } from "./types";
 
-const ALL: Record<string, Calc> = { ...FIN, ...BIZ, ...DAY };
+const ALL: Record<string, Calc> = { ...FIN, ...BIZ, ...DAY, ...MATH, ...DATES, ...HEALTH };
 
 describe("every calculator", () => {
   for (const [id, c] of Object.entries(ALL)) {
@@ -29,5 +32,21 @@ describe("known values", () => {
     expect(DAY["percentage-calculator"].compute(v, "tr").main![0][1]).toBe("%25");
     expect(DAY["discount-calculator"].compute({ price: 100, d1: 30, d2: 10 }, "en").main![0][1]).toBe("63.00 $");
     expect(BIZ["break-even-calculator"].compute({ fixed: 1000, price: 30, var: 20 }, "en").main![0][1]).toBe("100");
+  });
+});
+
+describe("dates and math", () => {
+  it("calendar maths", () => {
+    expect(ymd(utc("2024-01-31"), utc("2024-03-01"))).toEqual({ y: 0, m: 1, d: 1 });
+    expect(isoWeek(utc("2026-01-01"))).toEqual({ week: 1, year: 2026 });
+    expect(isoWeek(utc("2027-01-01"))).toEqual({ week: 53, year: 2026 });
+    expect(workingDays(utc("2026-04-20"), utc("2026-04-26"), true, new Set(["04-23"])).count).toBe(4);
+    expect(DATES["add-days"].compute({ a: "2026-01-31", n: 1, unit: "m" }, "en").main![1][1]).toBe("2026-02-28");
+  });
+  it("math", () => {
+    expect(MATH["gcd-lcm"].compute({ xs: "84, 126, 210" }, "en").main!.map((x) => x[1])).toEqual(["42", "1260"]);
+    expect(MATH["fraction-calculator"].compute({ a: "3/4", op: "+", b: "5/6" }, "en").main![0][1]).toBe("19/12");
+    expect(MATH["quadratic-solver"].compute({ a: 1, b: -3, c: -10 }, "en").main!.map((x) => x[1])).toEqual(["5", "-2"]);
+    expect(MATH["prime-checker"].compute({ x: 2027 }, "en").main![0][1]).toBe("Yes, prime");
   });
 });
