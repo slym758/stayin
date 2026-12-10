@@ -1,0 +1,69 @@
+import { fmt, money, n, pct, s, t, type Calc, type Locale } from "./types";
+
+const CUR = { tr: "₺", en: "$" };
+const amt = (key: string, tr: string, en: string, d: number) => ({ key, kind: "number" as const, label: { tr, en }, default: d, min: 0, unit: CUR });
+const num = (key: string, tr: string, en: string, d: number, unit?: string | { tr: string; en: string }) => ({ key, kind: "number" as const, label: { tr, en }, default: d, unit });
+const per = (key: string, tr: string, en: string, d: number) => ({ key, kind: "number" as const, label: { tr, en }, default: d, step: 0.01, unit: "%" });
+const m = (x: number, l: Locale) => `${money(x, l)} ${CUR[l]}`;
+
+export const CALCS = {
+  "percentage-calculator": {
+    fields: [{ key: "mode", kind: "choice", label: { tr: "Soru", en: "Question" }, default: "of", options: [{ value: "of", label: { tr: "A'nın %B'si kaç?", en: "What is B% of A?" } }, { value: "is", label: { tr: "A, B'nin yüzde kaçı?", en: "A is what % of B?" } }, { value: "add", label: { tr: "A'ya %B ekle", en: "Add B% to A" } }, { value: "sub", label: { tr: "A'dan %B çıkar", en: "Subtract B% from A" } }, { value: "whole", label: { tr: "%B'si A olan sayı", en: "A is B% of what?" } }] }, num("a", "A", "A", 250), num("b", "B", "B", 18)],
+    compute: (v, l) => {
+      const a = n(v, "a"), b = n(v, "b");
+      const r = { of: (a * b) / 100, is: (a / b) * 100, add: a * (1 + b / 100), sub: a * (1 - b / 100), whole: (a * 100) / b }[s(v, "mode") as "of"];
+      return { main: [[t(l, "Sonuç", "Result"), s(v, "mode") === "is" ? pct(r, l, 4) : fmt(r, l, 4)]] };
+    },
+  },
+  "percentage-change": {
+    fields: [num("a", "Eski değer", "Old value", 80), num("b", "Yeni değer", "New value", 100)],
+    compute: (v, l) => {
+      const a = n(v, "a"), b = n(v, "b");
+      return { main: [[t(l, "Değişim", "Change"), `${b >= a ? "+" : ""}${pct(((b - a) / Math.abs(a)) * 100, l)}`], [t(l, "Fark", "Difference"), fmt(b - a, l, 4)]], rows: [[t(l, "Yüzde farkı (ortalamaya göre)", "Percentage difference (vs mean)"), pct((Math.abs(b - a) / ((a + b) / 2)) * 100, l)], [t(l, "Oran", "Ratio"), `${fmt(b / a, l, 4)}×`]], note: t(l, "Dikkat: %20 düşüşü geri almak için %25 artış gerekir.", "Note: undoing a 20% fall takes a 25% rise.") };
+    },
+  },
+  "discount-calculator": {
+    fields: [amt("price", "Etiket fiyatı", "Original price", 1299.9), per("d1", "İndirim", "Discount", 30), per("d2", "Ek indirim (isteğe bağlı)", "Extra discount (optional)", 0)],
+    compute: (v, l) => {
+      const p = n(v, "price"), after = p * (1 - n(v, "d1") / 100) * (1 - n(v, "d2") / 100);
+      return { main: [[t(l, "İndirimli fiyat", "Sale price"), m(after, l)], [t(l, "Tasarruf", "You save"), m(p - after, l)]], rows: [[t(l, "Toplam indirim oranı", "Total discount"), pct((1 - after / p) * 100, l)]], note: n(v, "d2") > 0 ? t(l, "Art arda indirimler toplanmaz: %30 + %10 = %37 indirim eder, %40 değil.", "Stacked discounts don't add: 30% + 10% is 37% off, not 40%.") : undefined };
+    },
+  },
+  "tip-calculator": {
+    fields: [amt("bill", "Hesap", "Bill", 1840), per("tip", "Bahşiş", "Tip", 10), num("people", "Kişi sayısı", "People", 4)],
+    compute: (v, l) => {
+      const tip = (n(v, "bill") * n(v, "tip")) / 100, total = n(v, "bill") + tip, p = Math.max(1, n(v, "people"));
+      return { main: [[t(l, "Kişi başı", "Per person"), m(total / p, l)], [t(l, "Toplam", "Total"), m(total, l)]], rows: [[t(l, "Bahşiş", "Tip"), m(tip, l)], [t(l, "Kişi başı bahşiş", "Tip per person"), m(tip / p, l)]] };
+    },
+  },
+  "split-bill": {
+    fields: [amt("bill", "Toplam hesap", "Total bill", 2450), num("people", "Kişi sayısı", "People", 5), per("service", "Servis / bahşiş", "Service / tip", 0), { key: "round", kind: "choice", label: { tr: "Yuvarla", en: "Round up to" }, default: "1", options: [{ value: "0.01", label: { tr: "Kuruş", en: "Cent" } }, { value: "1", label: "1" }, { value: "5", label: "5" }, { value: "10", label: "10" }] }],
+    compute: (v, l) => {
+      const total = n(v, "bill") * (1 + n(v, "service") / 100), p = Math.max(1, Math.round(n(v, "people"))), r = Number(s(v, "round"));
+      const each = Math.ceil(total / p / r - 1e-9) * r;
+      return { main: [[t(l, "Kişi başı", "Each pays"), m(each, l)], [t(l, "Toplam", "Total"), m(total, l)]], rows: [[t(l, "Yuvarlamadan artan", "Left over after rounding"), m(each * p - total, l)]] };
+    },
+  },
+  "unit-price": {
+    fields: [amt("p1", "A ürünü fiyatı", "Price A", 89.9), num("q1", "A miktarı", "Amount A", 750, { tr: "g / ml / adet", en: "g / ml / pcs" }), amt("p2", "B ürünü fiyatı", "Price B", 139.5), num("q2", "B miktarı", "Amount B", 1250, { tr: "g / ml / adet", en: "g / ml / pcs" })],
+    compute: (v, l) => {
+      const a = n(v, "p1") / n(v, "q1"), b = n(v, "p2") / n(v, "q2");
+      const best = a <= b ? "A" : "B";
+      return { main: [[t(l, "Daha ucuz", "Better value"), best], [t(l, "Fark", "Saving"), pct((Math.abs(a - b) / Math.max(a, b)) * 100, l)]], rows: [[t(l, "A birim fiyatı (1000 birim)", "A per 1000 units"), m(a * 1000, l)], [t(l, "B birim fiyatı (1000 birim)", "B per 1000 units"), m(b * 1000, l)]] };
+    },
+  },
+  "fuel-cost-calculator": {
+    fields: [num("km", "Mesafe", "Distance", 450, "km"), num("cons", "Ortalama tüketim", "Fuel consumption", 6.5, "L/100 km"), amt("price", "Yakıt litre fiyatı", "Fuel price per litre", 47.5), num("people", "Kişi sayısı", "People sharing", 1), { key: "trip", kind: "toggle", label: { tr: "Gidiş-dönüş", en: "Round trip" }, default: false }],
+    compute: (v, l) => {
+      const km = n(v, "km") * (v.trip ? 2 : 1), litres = (km * n(v, "cons")) / 100, cost = litres * n(v, "price");
+      return { main: [[t(l, "Yakıt maliyeti", "Fuel cost"), m(cost, l)], [t(l, "Kişi başı", "Per person"), m(cost / Math.max(1, n(v, "people")), l)]], rows: [[t(l, "Gereken yakıt", "Fuel needed"), `${fmt(litres, l, 1)} L`], [t(l, "Km başına", "Per km"), m(cost / km, l)]] };
+    },
+  },
+  "electricity-cost-calculator": {
+    fields: [num("w", "Cihaz gücü", "Power", 1500, "W"), num("h", "Günlük kullanım", "Use per day", 3, { tr: "saat", en: "hours" }), amt("price", "kWh fiyatı", "Price per kWh", 2.6), num("days", "Gün sayısı", "Days", 30)],
+    compute: (v, l) => {
+      const kwh = (n(v, "w") / 1000) * n(v, "h") * n(v, "days");
+      return { main: [[t(l, "Maliyet", "Cost"), m(kwh * n(v, "price"), l)], [t(l, "Tüketim", "Energy"), `${fmt(kwh, l, 2)} kWh`]], rows: [[t(l, "Günlük", "Per day"), m((kwh * n(v, "price")) / n(v, "days"), l)], [t(l, "Yıllık (aynı kullanımla)", "Yearly at this rate"), m((kwh * n(v, "price") * 365) / n(v, "days"), l)]] };
+    },
+  },
+} satisfies Record<string, Calc>;
