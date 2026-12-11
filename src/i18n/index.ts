@@ -12,6 +12,11 @@ export function getDictionary(locale: Locale): Dictionary {
 }
 
 /** Fill `{name}` placeholders: format("{n} tools", { n: 4 }) → "4 tools". */
-export function format(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? `{${key}}`));
+export function format(
+  template: string,
+  values: Record<string, string | number>,
+): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) =>
+    String(values[key] ?? `{${key}}`),
+  );
 }

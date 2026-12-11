@@ -80,7 +80,8 @@ export const tr = {
     statCats: "kategori",
     statUploads: "sunucuya giden dosya",
     quickLead: "En çok aranan işler, tek dokunuş uzağında.",
-    featuredLead: "Her gün açılan araçlar. Ne yaptıklarını kartın üstünde görebilirsin.",
+    featuredLead:
+      "Her gün açılan araçlar. Ne yaptıklarını kartın üstünde görebilirsin.",
     tasksLead: "Tek adımlık dönüşümler: dosyayı bırak, sonucu indir.",
     browseLead: "Ne arıyorsan, bir kategoriden başla.",
     byCategoryLead: "Her kategoriden en çok kullanılanlar.",
@@ -89,15 +90,19 @@ export const tr = {
     yourRecent: "Son kullandıkların",
     yourFavs: "Favorilerin",
     seeAll: "Tümünü gör",
-    recentEmpty: "Henüz bir araç açmadın. Açtıkların burada sıralanır; liste yalnızca bu tarayıcıda durur.",
-    favsEmpty: "Bir aracın yıldızına dokun, buraya sabitlensin. Favoriler yalnızca bu tarayıcıda saklanır.",
+    recentEmpty:
+      "Henüz bir araç açmadın. Açtıkların burada sıralanır; liste yalnızca bu tarayıcıda durur.",
+    favsEmpty:
+      "Bir aracın yıldızına dokun, buraya sabitlensin. Favoriler yalnızca bu tarayıcıda saklanır.",
     tasks: "Sık yapılan işler",
     byCategory: "Kategorilere göre araçlar",
     allIn: "{c} kategorisindeki {n} aracın hepsi",
     privacyTitle: "Dosyaların bu cihazda işlenir.",
-    privacyLead: "Bir dosyayı açtığında onu yalnızca bu sekme okur. Sonuç yine senin cihazına kaydedilir.",
+    privacyLead:
+      "Bir dosyayı açtığında onu yalnızca bu sekme okur. Sonuç yine senin cihazına kaydedilir.",
     pNoUpload: "Yükleme yok",
-    pNoUploadText: "Dosyalar tarayıcının kendi araçlarıyla, bu sekmede işlenir.",
+    pNoUploadText:
+      "Dosyalar tarayıcının kendi araçlarıyla, bu sekmede işlenir.",
     pNoAccount: "Hesap yok",
     pNoAccountText: "Giriş yapacağın bir yer yok, e-posta istemiyoruz.",
     pNoCloud: "Bulut yapay zekâsı yok",
@@ -107,17 +112,33 @@ export const tr = {
     privacyTools: "Gizlilik araçları",
     faqTitle: "Sık sorulan sorular",
     faq: [
-      ["Stayin nedir?", "PDF, resim, veri, metin, kod ve medya için {n} küçük araçtan oluşan bir site. Her araç doğrudan tarayıcında çalışır."],
+      [
+        "Stayin nedir?",
+        "PDF, resim, veri, metin, kod ve medya için {n} küçük araçtan oluşan bir site. Her araç doğrudan tarayıcında çalışır.",
+      ],
       ["Ücretli mi?", "Hayır. Ücretli bir plan, hesap ya da filigran yok."],
-      ["Dosyalarım bir sunucuya yükleniyor mu?", "Hayır. Dosyayı bu sekme okur, işlem senin cihazında yapılır ve sonuç doğrudan cihazına iner."],
-      ["Favorilerim ve geçmişim nerede tutuluyor?", "Yalnızca bu tarayıcıda. Başka bir cihazda ya da tarayıcıda görünmez; tarayıcı verilerini silersen onlar da silinir."],
-      ["Büyük dosyalarla çalışır mı?", "Sınır senin cihazının belleği. Çok büyük dosyalarda işlem biraz sürebilir, ama dosya yine cihazından çıkmaz."],
-      ["Bir aracın sonucunu başka araca aktarabilir miyim?", "Bazı araçlar zincirlenebilir: sonuç tek dokunuşla sonraki araca geçer. Zincirlenebilen araçlar kategori sayfasında belirtilir."],
+      [
+        "Dosyalarım bir sunucuya yükleniyor mu?",
+        "Hayır. Dosyayı bu sekme okur, işlem senin cihazında yapılır ve sonuç doğrudan cihazına iner.",
+      ],
+      [
+        "Favorilerim ve geçmişim nerede tutuluyor?",
+        "Yalnızca bu tarayıcıda. Başka bir cihazda ya da tarayıcıda görünmez; tarayıcı verilerini silersen onlar da silinir.",
+      ],
+      [
+        "Büyük dosyalarla çalışır mı?",
+        "Sınır senin cihazının belleği. Çok büyük dosyalarda işlem biraz sürebilir, ama dosya yine cihazından çıkmaz.",
+      ],
+      [
+        "Bir aracın sonucunu başka araca aktarabilir miyim?",
+        "Bazı araçlar zincirlenebilir: sonuç tek dokunuşla sonraki araca geçer. Zincirlenebilen araçlar kategori sayfasında belirtilir.",
+      ],
     ] as [string, string][],
     featured: "Sık kullanılanlar",
     catSummary: "{c} kategoride {n} araç",
     chainTitle: "Araçları birbirine bağla",
-    chainLead: "Bir aracın sonucu tek dokunuşla sonrakine geçer. Dosyayı her adımda yeniden seçmen gerekmez.",
+    chainLead:
+      "Bir aracın sonucu tek dokunuşla sonrakine geçer. Dosyayı her adımda yeniden seçmen gerekmez.",
     chainCta: "Zincirlerime git",
     title: "Dosyaların içeride kalır.",
     lead: "Resim, PDF, veri, kod ve medya için araçlar. Hepsi bu tarayıcı sekmesinde çalışır; yükleme yok, hesap yok.",
@@ -163,18 +184,41 @@ export const tr = {
   },
   favorites: {
     title: "Favoriler",
-    empty: "Bir aracın yıldızına dokunduğunda burada görünür. Favoriler yalnızca bu tarayıcıda saklanır.",
+    empty:
+      "Bir aracın yıldızına dokunduğunda burada görünür. Favoriler yalnızca bu tarayıcıda saklanır.",
   },
   recent: {
     title: "Son kullanılanlar",
-    empty: "Açtığın araçlar burada görünür. Liste yalnızca bu tarayıcıda saklanır.",
+    empty:
+      "Açtığın araçlar burada görünür. Liste yalnızca bu tarayıcıda saklanır.",
     clear: "Listeyi temizle",
   },
   chains: {
     title: "Zincirlerim",
     soon: "Araç zincirleri yakında. Bir aracın çıktısını tek tıkla sonraki araca gönderebileceksin.",
   },
+  /** Sample content in the home page drawings. Every language brings its own examples. */
+  preview: {
+    before: "Önce",
+    after: "Sonra",
+    strong: "Çok güçlü",
+    jsonKeys: ["ad", "araç", "yerel"],
+    hello: "Merhaba!",
+    words: "kelime",
+    total: "Toplam",
+    invoice: "Fatura",
+    table: [
+      ["ad", "yaş", "il"],
+      ["Ayşe", "29", "İzmir"],
+      ["Emre", "34", "Bursa"],
+    ],
+    /** ISO 4217 code; amounts are formatted with the locale's own rules. */
+    currency: "TRY",
+    invoiceAmount: 4250,
+  },
   common: {
+    scrollBack: "Geri kaydır",
+    scrollMore: "Devamını göster",
     copy: "Kopyala",
     copied: "Kopyalandı",
     download: "İndir",
@@ -185,10 +229,12 @@ export const tr = {
     sample: "Örnek",
   },
   errors: {
-    PDF_ENCRYPTED: "Bu PDF parolayla korunuyor. Önce parolasını kaldırıp tekrar dene.",
+    PDF_ENCRYPTED:
+      "Bu PDF parolayla korunuyor. Önce parolasını kaldırıp tekrar dene.",
     PDF_ALL_PAGES: "Bütün sayfalar seçildi; en az bir sayfa kalmalı.",
     PDF_CROP_TOO_MUCH: "Kırpma payı sayfadan büyük; daha küçük bir değer gir.",
-    PDF_TWO_FILES: "Bu işlem için iki PDF gerekiyor: önce ön yüzler, sonra arka yüzler.",
+    PDF_TWO_FILES:
+      "Bu işlem için iki PDF gerekiyor: önce ön yüzler, sonra arka yüzler.",
     PDF_INVALID: "Bu dosya geçerli bir PDF değil ya da bozuk.",
     FONT_LOAD: "Yazı tipi yüklenemedi. Sayfayı yenileyip tekrar dene.",
   } as Record<string, string>,

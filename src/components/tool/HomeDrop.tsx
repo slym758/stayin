@@ -46,22 +46,54 @@ export function HomeDrop() {
   if (!files.length)
     return (
       <div className="relative isolate min-h-72 overflow-hidden rounded-[28px]">
-        <div aria-hidden="true" className="pointer-events-none absolute -inset-[40%] -z-10 animate-[stayin-spin_18s_linear_infinite] bg-[conic-gradient(from_0deg,var(--blob1),var(--blob2),var(--blob3),var(--blob4),var(--blob1))] opacity-35 blur-[40px]" />
-        <Dropzone accepts={["*/*"]} multiple onFiles={setFiles} fill hint={c.kinds} />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-[40%] -z-10 animate-[stayin-spin_18s_linear_infinite] bg-[conic-gradient(from_0deg,var(--blob1),var(--blob2),var(--blob3),var(--blob4),var(--blob1))] opacity-35 blur-[40px]"
+        />
+        <Dropzone
+          accepts={["*/*"]}
+          multiple
+          onFiles={setFiles}
+          fill
+          hint={c.kinds}
+        />
       </div>
     );
 
-  const matches = catalog.tools.filter((tool) => tool.accepts.length && files.every((f) => acceptsFile(tool.accepts, f)));
-  const first = matches[0] && catalog.categories.find((x) => x.id === matches[0].category);
+  const matches = catalog.tools.filter(
+    (tool) =>
+      tool.accepts.length && files.every((f) => acceptsFile(tool.accepts, f)),
+  );
+  const first =
+    matches[0] && catalog.categories.find((x) => x.id === matches[0].category);
   return (
-    <div className="glass grid min-w-0 gap-3 rounded-[28px] p-5 sm:p-6" aria-live="polite">
+    <div
+      className="glass grid min-w-0 gap-3 rounded-[28px] p-5 sm:p-6"
+      aria-live="polite"
+    >
       <div className="flex min-w-0 items-center gap-3">
-        {first && <CatTile icon={matches[0].icon} color={first.color} size={20} className="size-[46px] rounded-[16px]" />}
+        {first && (
+          <CatTile
+            icon={matches[0].icon}
+            color={first.color}
+            size={20}
+            className="size-[46px] rounded-[16px]"
+          />
+        )}
         <div className="min-w-0 flex-1">
-          <p className="font-display text-xl font-bold">{c.ready(files.length)}</p>
-          <p className="text-graphite truncate text-sm">{files.map((f) => f.name).join(", ")}</p>
+          <p className="font-display text-xl font-bold">
+            {c.ready(files.length)}
+          </p>
+          <p className="text-graphite truncate text-sm">
+            {files.map((f) => f.name).join(", ")}
+          </p>
         </div>
-        <button type="button" onClick={() => setFiles([])} className="hover:bg-hover grid size-11 shrink-0 place-items-center rounded-full" aria-label={c.clear}>
+        <button
+          type="button"
+          onClick={() => setFiles([])}
+          className="hover:bg-hover grid size-11 shrink-0 place-items-center rounded-full"
+          aria-label={c.clear}
+        >
           <X size={18} />
         </button>
       </div>
@@ -76,10 +108,19 @@ export function HomeDrop() {
                 onClick={() => handOff(tool.id, files)}
                 className={`flex min-h-12 items-center gap-3 rounded-[16px] border px-3 py-2.5 ${i === 0 ? "bg-ink text-paper border-transparent" : "bg-paper border-ink hover:bg-chalk"}`}
               >
-                <CatTile icon={tool.icon} color={cat.color} size={15} className="size-8 rounded-[16px]" />
+                <CatTile
+                  icon={tool.icon}
+                  color={cat.color}
+                  size={15}
+                  className="size-8 rounded-[16px]"
+                />
                 <span className="min-w-0">
                   <span className="block font-semibold">{tool.name}</span>
-                  <span className={`block truncate text-sm ${i === 0 ? "opacity-75" : "text-graphite"}`}>{tool.summary}</span>
+                  <span
+                    className={`block truncate text-sm ${i === 0 ? "opacity-75" : "text-graphite"}`}
+                  >
+                    {tool.summary}
+                  </span>
                 </span>
               </Link>
             </li>
@@ -87,7 +128,11 @@ export function HomeDrop() {
         })}
       </ul>
       <p className="text-graphite flex items-center gap-1.5 text-xs">
-        <ShieldCheck size={15} className="text-ok shrink-0" aria-hidden="true" />
+        <ShieldCheck
+          size={15}
+          className="text-ok shrink-0"
+          aria-hidden="true"
+        />
         {c.local}
       </p>
     </div>

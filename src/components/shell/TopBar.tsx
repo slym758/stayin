@@ -21,7 +21,11 @@ function subscribeSystem(onChange: () => void) {
 /** Saved theme wins; otherwise follow the system setting. */
 function useTheme() {
   const saved = usePref("stayin:theme", "");
-  const systemDark = useSyncExternalStore(subscribeSystem, () => matchMedia("(prefers-color-scheme: dark)").matches, () => false);
+  const systemDark = useSyncExternalStore(
+    subscribeSystem,
+    () => matchMedia("(prefers-color-scheme: dark)").matches,
+    () => false,
+  );
   const dark = saved ? saved === "dark" : systemDark;
   const toggle = () => {
     const next = dark ? "light" : "dark";
@@ -40,24 +44,48 @@ export function TopBar() {
 
   return (
     <header className="border-line sticky top-0 z-20 flex items-center gap-3 border-b bg-[color-mix(in_oklab,var(--base)_45%,transparent)] px-4 py-2.5 backdrop-blur-xl backdrop-saturate-150 sm:px-6">
-      <button type="button" onClick={openDrawer} className="hover:bg-hover grid size-11 place-items-center rounded-full md:hidden" aria-label={t.nav.openMenu}>
+      <button
+        type="button"
+        onClick={openDrawer}
+        className="hover:bg-hover grid size-11 place-items-center rounded-full md:hidden"
+        aria-label={t.nav.openMenu}
+      >
         <Menu size={20} />
       </button>
-      <Link href={homePath(locale)} className="font-display flex items-center gap-2 text-xl font-extrabold tracking-tight md:hidden">
+      <Link
+        href={homePath(locale)}
+        className="font-display flex items-center gap-2 text-xl font-extrabold tracking-tight md:hidden"
+      >
         <LogoMark size={26} />
         stayin
       </Link>
-      <button type="button" onClick={openSearch} className="border-ink bg-chalk text-graphite hidden min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[14px] border px-3.5 text-left text-sm sm:max-w-md md:flex" aria-label={t.search.label}>
+      <button
+        type="button"
+        onClick={openSearch}
+        className="border-ink bg-chalk text-graphite hidden min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[14px] border px-3.5 text-left text-sm sm:max-w-md md:flex"
+        aria-label={t.search.label}
+      >
         <Search size={17} aria-hidden="true" />
         <span className="truncate">{t.search.hint}</span>
-        <kbd className="border-line ml-auto hidden rounded border px-1.5 text-xs sm:inline">Ctrl K</kbd>
+        <kbd className="border-line ml-auto hidden rounded border px-1.5 text-xs sm:inline">
+          Ctrl K
+        </kbd>
       </button>
       <div className="ml-auto flex items-center gap-2">
-        <span className="border-ink bg-chalk text-graphite hidden items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold lg:inline-flex" title={t.home.noUpload}>
-          <span className="bg-ok size-2 rounded-full shadow-[0_0_0_3px_color-mix(in_oklab,var(--ok)_25%,transparent)]" aria-hidden="true" />
+        <span
+          className="border-ink bg-chalk text-graphite hidden items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold lg:inline-flex"
+          title={t.home.noUpload}
+        >
+          <span
+            className="bg-ok size-2 rounded-full shadow-[0_0_0_3px_color-mix(in_oklab,var(--ok)_25%,transparent)]"
+            aria-hidden="true"
+          />
           {t.tool.offlineReady}
         </span>
-        <nav aria-label={t.language.label} className="bg-chalk border-ink flex overflow-hidden rounded-full border p-0.5">
+        <nav
+          aria-label={t.language.label}
+          className="bg-chalk border-ink flex overflow-hidden rounded-full border p-0.5"
+        >
           {locales.map((l) => (
             <Link
               key={l}
@@ -70,7 +98,12 @@ export function TopBar() {
             </Link>
           ))}
         </nav>
-        <button type="button" onClick={toggle} className="hover:bg-hover grid size-11 place-items-center rounded-full" aria-label={dark ? t.theme.light : t.theme.dark}>
+        <button
+          type="button"
+          onClick={toggle}
+          className="hover:bg-hover grid size-11 place-items-center rounded-full"
+          aria-label={dark ? t.theme.light : t.theme.dark}
+        >
           {dark ? <Sun size={19} /> : <Moon size={19} />}
         </button>
       </div>

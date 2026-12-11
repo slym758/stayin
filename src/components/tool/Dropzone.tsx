@@ -17,7 +17,14 @@ interface Props {
 }
 
 /** Drop, choose or paste files. Rejects types the tool can't open. */
-export function Dropzone({ accepts, multiple, onFiles, compact, fill, hint }: Props) {
+export function Dropzone({
+  accepts,
+  multiple,
+  onFiles,
+  compact,
+  fill,
+  hint,
+}: Props) {
   const { t } = useI18n();
   const inputId = useId();
   const [over, setOver] = useState(false);
@@ -41,7 +48,10 @@ export function Dropzone({ accepts, multiple, onFiles, compact, fill, hint }: Pr
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
-      if ((e.target as HTMLElement)?.closest("input, textarea, [contenteditable]")) return;
+      if (
+        (e.target as HTMLElement)?.closest("input, textarea, [contenteditable]")
+      )
+        return;
       if (e.clipboardData?.files.length) takeRef.current(e.clipboardData.files);
     };
     window.addEventListener("paste", onPaste);
@@ -70,9 +80,17 @@ export function Dropzone({ accepts, multiple, onFiles, compact, fill, hint }: Pr
               <Upload size={24} aria-hidden="true" />
             </span>
           )}
-          <p className={`font-display font-bold ${compact ? "text-base" : "mt-3 text-xl"}`}>{t.drop.title}</p>
+          <p
+            className={`font-display font-bold ${compact ? "text-base" : "mt-3 text-xl"}`}
+          >
+            {t.drop.title}
+          </p>
           <p className="text-graphite mt-1 text-sm">
-            {t.drop.or} <span className="text-ink font-semibold underline decoration-2 underline-offset-4">{t.drop.choose}</span>, Ctrl V {t.drop.paste}
+            {t.drop.or}{" "}
+            <span className="text-ink font-semibold underline decoration-2 underline-offset-4">
+              {t.drop.choose}
+            </span>
+            , Ctrl V {t.drop.paste}
           </p>
           <p className="text-graphite mt-3 text-xs">{t.drop.stays}</p>
           {hint && <p className="text-graphite mt-1 text-xs">{hint}</p>}
@@ -89,7 +107,11 @@ export function Dropzone({ accepts, multiple, onFiles, compact, fill, hint }: Pr
           }}
         />
       </label>
-      {error && <p role="alert" className="text-danger mt-2 text-sm">{error}</p>}
+      {error && (
+        <p role="alert" className="text-danger mt-2 text-sm">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

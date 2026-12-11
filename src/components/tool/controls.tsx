@@ -16,8 +16,12 @@ export function Slider(props: {
   return (
     <div>
       <div className="mb-1 flex justify-between text-sm">
-        <label htmlFor={id} className="font-medium">{props.label}</label>
-        <span className="font-semibold tabular-nums">{props.display ? props.display(props.value) : props.value}</span>
+        <label htmlFor={id} className="font-medium">
+          {props.label}
+        </label>
+        <span className="font-semibold tabular-nums">
+          {props.display ? props.display(props.value) : props.value}
+        </span>
       </div>
       <input
         id={id}
@@ -61,11 +65,20 @@ export function Choice<T extends string | number>(props: {
 }
 
 /** Number input with a label and unit. */
-export function NumberField(props: { label: string; value: number; min?: number; max?: number; unit?: string; onChange: (v: number) => void }) {
+export function NumberField(props: {
+  label: string;
+  value: number;
+  min?: number;
+  max?: number;
+  unit?: string;
+  onChange: (v: number) => void;
+}) {
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">{props.label}</label>
+      <label htmlFor={id} className="mb-1 block text-sm font-medium">
+        {props.label}
+      </label>
       <div className="flex items-center gap-2">
         <input
           id={id}
@@ -80,18 +93,29 @@ export function NumberField(props: { label: string; value: number; min?: number;
           }}
           className="min-h-10 w-full rounded-[12px] border border-line bg-paper px-3 text-base focus:border-ink"
         />
-        {props.unit && <span className="text-graphite text-sm">{props.unit}</span>}
+        {props.unit && (
+          <span className="text-graphite text-sm">{props.unit}</span>
+        )}
       </div>
     </div>
   );
 }
 
 /** Single-line text input with a label and optional hint. */
-export function TextField(props: { label: string; value: string; placeholder?: string; hint?: string; mono?: boolean; onChange: (v: string) => void }) {
+export function TextField(props: {
+  label: string;
+  value: string;
+  placeholder?: string;
+  hint?: string;
+  mono?: boolean;
+  onChange: (v: string) => void;
+}) {
   const id = useId();
   return (
     <div className="min-w-48">
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">{props.label}</label>
+      <label htmlFor={id} className="mb-1 block text-sm font-medium">
+        {props.label}
+      </label>
       <input
         id={id}
         type="text"
@@ -107,29 +131,53 @@ export function TextField(props: { label: string; value: string; placeholder?: s
 }
 
 /** Labeled checkbox. */
-export function Toggle(props: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+export function Toggle(props: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
     <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm font-medium">
-      <input type="checkbox" className="accent-[var(--ink)] size-4" checked={props.checked} onChange={(e) => props.onChange(e.currentTarget.checked)} />
+      <input
+        type="checkbox"
+        className="accent-[var(--ink)] size-4"
+        checked={props.checked}
+        onChange={(e) => props.onChange(e.currentTarget.checked)}
+      />
       {props.label}
     </label>
   );
 }
 
 /** Colour swatch with its hex value. */
-export function ColorField(props: { label: string; value: string; onChange: (v: string) => void }) {
+export function ColorField(props: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">{props.label}</label>
+      <label htmlFor={id} className="mb-1 block text-sm font-medium">
+        {props.label}
+      </label>
       <div className="flex items-center gap-2">
-        <input id={id} type="color" value={props.value} onChange={(e) => props.onChange(e.currentTarget.value)} className="h-10 w-14 cursor-pointer rounded-[12px] border border-ink bg-paper p-1" />
+        <input
+          id={id}
+          type="color"
+          value={props.value}
+          onChange={(e) => props.onChange(e.currentTarget.value)}
+          className="h-10 w-14 cursor-pointer rounded-[12px] border border-ink bg-paper p-1"
+        />
         <input
           type="text"
           aria-label={props.label}
           spellCheck={false}
           value={props.value}
-          onChange={(e) => /^#[0-9a-f]{6}$/i.test(e.currentTarget.value) && props.onChange(e.currentTarget.value)}
+          onChange={(e) =>
+            /^#[0-9a-f]{6}$/i.test(e.currentTarget.value) &&
+            props.onChange(e.currentTarget.value)
+          }
           className="bg-paper h-10 w-full rounded-[14px] border border-ink px-3 font-mono text-sm uppercase"
         />
       </div>

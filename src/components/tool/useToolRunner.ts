@@ -25,13 +25,18 @@ export function useToolRunner(toolId: string) {
       let settled = false;
       try {
         const outputs = await runTool(meta, files, options, (p) => {
-          if (!settled && id === runId.current) setState({ status: "working", progress: p });
+          if (!settled && id === runId.current)
+            setState({ status: "working", progress: p });
         });
         settled = true;
         if (id === runId.current) setState({ status: "done", outputs });
       } catch (e) {
         settled = true;
-        if (id === runId.current) setState({ status: "error", message: e instanceof Error ? e.message : String(e) });
+        if (id === runId.current)
+          setState({
+            status: "error",
+            message: e instanceof Error ? e.message : String(e),
+          });
       }
     },
     [meta],

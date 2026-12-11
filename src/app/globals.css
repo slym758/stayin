@@ -342,3 +342,20 @@ body::before {
     transform: translateY(6px);
   }
 }
+
+/* A sheet of paper in the home page drawings: white in light mode, soft grey on dark. */
+.sheet {
+  background-color: #fff;
+}
+[data-theme="dark"] .sheet {
+  background-color: #d6dbe8;
+  color: #1c2033;
+  --ink: #1c2033;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sheet {
+    background-color: #d6dbe8;
+    color: #1c2033;
+    --ink: #1c2033;
+  }
+}

@@ -35,7 +35,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         setSearch(true);
       }
       // "/" opens search too, unless the person is typing somewhere.
-      if (e.key === "/" && !(e.target as HTMLElement)?.closest("input, textarea, select, [contenteditable]")) {
+      if (
+        e.key === "/" &&
+        !(e.target as HTMLElement)?.closest(
+          "input, textarea, select, [contenteditable]",
+        )
+      ) {
         e.preventDefault();
         setSearch(true);
       }
@@ -63,16 +68,42 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ShellContext.Provider value={{ openSearch: () => setSearch(true), openDrawer: () => setDrawer(true) }}>
-      <div className={`min-h-dvh md:grid ${collapsed ? "md:grid-cols-[84px_minmax(0,1fr)]" : "md:grid-cols-[280px_minmax(0,1fr)]"}`}>
-        <Sidebar collapsed={collapsed} drawerOpen={drawer} onToggleCollapsed={toggleCollapsed} onCloseDrawer={() => setDrawer(false)} />
-        {drawer && <div className="fixed inset-0 z-30 bg-[#14182866] backdrop-blur-[3px] md:hidden" onClick={() => setDrawer(false)} aria-hidden="true" />}
+    <ShellContext.Provider
+      value={{
+        openSearch: () => setSearch(true),
+        openDrawer: () => setDrawer(true),
+      }}
+    >
+      <div
+        className={`min-h-dvh md:grid ${collapsed ? "md:grid-cols-[84px_minmax(0,1fr)]" : "md:grid-cols-[280px_minmax(0,1fr)]"}`}
+      >
+        <Sidebar
+          collapsed={collapsed}
+          drawerOpen={drawer}
+          onToggleCollapsed={toggleCollapsed}
+          onCloseDrawer={() => setDrawer(false)}
+        />
+        {drawer && (
+          <div
+            className="fixed inset-0 z-30 bg-[#14182866] backdrop-blur-[3px] md:hidden"
+            onClick={() => setDrawer(false)}
+            aria-hidden="true"
+          />
+        )}
         <div className="flex min-w-0 flex-col">
           <TopBar />
-          <main id="main" className="flex-1 px-4 pt-6 pb-32 sm:px-6 md:pb-10 lg:px-10 lg:pt-8">{children}</main>
+          <main
+            id="main"
+            className="flex-1 px-4 pt-6 pb-32 sm:px-6 md:pb-10 lg:px-10 lg:pt-8"
+          >
+            {children}
+          </main>
         </div>
       </div>
-      <MobileTabs onSearch={() => setSearch(true)} onMenu={() => setDrawer(true)} />
+      <MobileTabs
+        onSearch={() => setSearch(true)}
+        onMenu={() => setDrawer(true)}
+      />
       {search && <CommandPalette onClose={() => setSearch(false)} />}
     </ShellContext.Provider>
   );

@@ -7,5 +7,8 @@ export interface ShellState {
   openDrawer: () => void;
 }
 
-export const ShellContext = createContext<ShellState>({ openSearch: () => {}, openDrawer: () => {} });
+export const ShellContext = createContext<ShellState>({
+  openSearch: () => {},
+  openDrawer: () => {},
+});
 export const useShell = () => useContext(ShellContext);

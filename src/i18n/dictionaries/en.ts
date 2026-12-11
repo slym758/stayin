@@ -91,35 +91,59 @@ export const en: Dictionary = {
     yourRecent: "Recently used",
     yourFavs: "Your favorites",
     seeAll: "See all",
-    recentEmpty: "You haven\u2019t opened a tool yet. The ones you open line up here; the list stays in this browser only.",
-    favsEmpty: "Tap the star on any tool to pin it here. Favorites are kept in this browser only.",
+    recentEmpty:
+      "You haven\u2019t opened a tool yet. The ones you open line up here; the list stays in this browser only.",
+    favsEmpty:
+      "Tap the star on any tool to pin it here. Favorites are kept in this browser only.",
     tasks: "Common tasks",
     byCategory: "Tools by category",
     allIn: "All {n} tools in {c}",
     privacyTitle: "Your files are processed on this device.",
-    privacyLead: "When you open a file, only this tab reads it. The result is saved back to your device.",
+    privacyLead:
+      "When you open a file, only this tab reads it. The result is saved back to your device.",
     pNoUpload: "No uploads",
-    pNoUploadText: "Files are handled in this tab with the browser\u2019s own APIs.",
+    pNoUploadText:
+      "Files are handled in this tab with the browser\u2019s own APIs.",
     pNoAccount: "No account",
     pNoAccountText: "Nothing to sign in to, and we never ask for an email.",
     pNoCloud: "No cloud AI",
-    pNoCloudText: "Your files are never sent to another service to be processed.",
+    pNoCloudText:
+      "Your files are never sent to another service to be processed.",
     pFree: "Free",
     pFreeText: "No paid tier, and no watermark on the result.",
     privacyTools: "Privacy tools",
     faqTitle: "Frequently asked questions",
     faq: [
-      ["What is Stayin?", "A site of {n} small tools for PDFs, images, data, text, code and media. Every tool runs right in your browser."],
-      ["Does it cost anything?", "No. There is no paid plan, no account and no watermark."],
-      ["Are my files uploaded to a server?", "No. This tab reads the file, the work happens on your device and the result downloads straight back to it."],
-      ["Where are my favorites and history kept?", "Only in this browser. They don\u2019t show up on other devices or browsers, and clearing browser data removes them."],
-      ["Does it handle large files?", "The limit is your device\u2019s memory. Very large files can take a while, but they still never leave your device."],
-      ["Can I send one tool\u2019s result to another?", "Some tools can be chained: the result moves to the next tool with one tap. Chainable tools are marked on each category page."],
+      [
+        "What is Stayin?",
+        "A site of {n} small tools for PDFs, images, data, text, code and media. Every tool runs right in your browser.",
+      ],
+      [
+        "Does it cost anything?",
+        "No. There is no paid plan, no account and no watermark.",
+      ],
+      [
+        "Are my files uploaded to a server?",
+        "No. This tab reads the file, the work happens on your device and the result downloads straight back to it.",
+      ],
+      [
+        "Where are my favorites and history kept?",
+        "Only in this browser. They don\u2019t show up on other devices or browsers, and clearing browser data removes them.",
+      ],
+      [
+        "Does it handle large files?",
+        "The limit is your device\u2019s memory. Very large files can take a while, but they still never leave your device.",
+      ],
+      [
+        "Can I send one tool\u2019s result to another?",
+        "Some tools can be chained: the result moves to the next tool with one tap. Chainable tools are marked on each category page.",
+      ],
     ] as [string, string][],
     featured: "Popular",
     catSummary: "{n} tools in {c} categories",
     chainTitle: "Link tools together",
-    chainLead: "One tool\u2019s result moves on to the next with one tap. No need to pick the file again at every step.",
+    chainLead:
+      "One tool\u2019s result moves on to the next with one tap. No need to pick the file again at every step.",
     chainCta: "Go to my chains",
     title: "Your files stay in.",
     lead: "Tools for images, PDFs, data, code and media. All of them run in this browser tab: no upload, no account.",
@@ -165,18 +189,39 @@ export const en: Dictionary = {
   },
   favorites: {
     title: "Favorites",
-    empty: "Tap the star on any tool to keep it here. Favorites are stored in this browser only.",
+    empty:
+      "Tap the star on any tool to keep it here. Favorites are stored in this browser only.",
   },
   recent: {
     title: "Recent",
-    empty: "Tools you open show up here. The list is stored in this browser only.",
+    empty:
+      "Tools you open show up here. The list is stored in this browser only.",
     clear: "Clear list",
   },
   chains: {
     title: "My chains",
     soon: "Tool chains are coming. You'll send one tool's output to the next with one click.",
   },
+  preview: {
+    before: "Before",
+    after: "After",
+    strong: "Very strong",
+    jsonKeys: ["name", "tools", "local"],
+    hello: "Hello!",
+    words: "words",
+    total: "Total",
+    invoice: "Invoice",
+    table: [
+      ["name", "age", "city"],
+      ["Emma", "29", "Leeds"],
+      ["Noah", "34", "Austin"],
+    ],
+    currency: "USD",
+    invoiceAmount: 425,
+  },
   common: {
+    scrollBack: "Scroll back",
+    scrollMore: "Show more",
     copy: "Copy",
     copied: "Copied",
     download: "Download",
@@ -187,7 +232,8 @@ export const en: Dictionary = {
     sample: "Sample",
   },
   errors: {
-    PDF_ENCRYPTED: "This PDF is password-protected. Remove the password first and try again.",
+    PDF_ENCRYPTED:
+      "This PDF is password-protected. Remove the password first and try again.",
     PDF_ALL_PAGES: "Every page is selected; at least one page has to remain.",
     PDF_CROP_TOO_MUCH: "The crop is larger than the page; use a smaller value.",
     PDF_TWO_FILES: "This needs two PDFs: the fronts first, then the backs.",

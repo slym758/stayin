@@ -4,7 +4,15 @@ import type { CategoryMeta, ToolMeta } from "@/core/types";
 import { toolPath } from "@/core/routes";
 import { CatTile, catStyle } from "@/components/ui/CatTile";
 
-export function ToolCard({ tool, category, locale }: { tool: ToolMeta; category: CategoryMeta; locale: Locale }) {
+export function ToolCard({
+  tool,
+  category,
+  locale,
+}: {
+  tool: ToolMeta;
+  category: CategoryMeta;
+  locale: Locale;
+}) {
   return (
     <Link
       href={toolPath(locale, category, tool)}
@@ -14,7 +22,9 @@ export function ToolCard({ tool, category, locale }: { tool: ToolMeta; category:
       <CatTile icon={tool.icon} color={category.color} />
       <span className="min-w-0">
         <span className="block font-semibold">{tool.name[locale]}</span>
-        <span className="text-graphite block text-sm">{tool.summary[locale]}</span>
+        <span className="text-graphite block text-sm">
+          {tool.summary[locale]}
+        </span>
       </span>
     </Link>
   );
