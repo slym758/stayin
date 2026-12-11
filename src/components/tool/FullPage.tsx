@@ -23,17 +23,21 @@ export function FullPage({
     };
   }, []);
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={label}
-      className="fixed inset-0 z-50 flex flex-col bg-[var(--base)] md:left-[var(--sidebar-w,280px)] md:z-30"
-    >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_15%_0%,color-mix(in_oklab,var(--cat-v)_18%,transparent),transparent),radial-gradient(50%_60%_at_100%_100%,color-mix(in_oklab,var(--blob2)_22%,transparent),transparent)]"
-      />
-      {children}
+    // On wide screens the workspace is a floating card that mirrors the
+    // sidebar: same 12px gap, radius and edge, over the page background.
+    <div className="page-backdrop fixed inset-0 z-50 md:left-[var(--sidebar-w,280px)] md:z-30">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        className="border-ink lift absolute inset-0 flex flex-col overflow-hidden bg-[color-mix(in_oklab,var(--base)_55%,transparent)] md:inset-3 md:rounded-[26px] md:border"
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_15%_0%,color-mix(in_oklab,var(--cat-v)_14%,transparent),transparent),radial-gradient(50%_60%_at_100%_100%,color-mix(in_oklab,var(--blob2)_18%,transparent),transparent)]"
+        />
+        {children}
+      </div>
     </div>
   );
 }
