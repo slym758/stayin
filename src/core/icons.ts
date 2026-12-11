@@ -272,6 +272,8 @@ import {
   Baseline,
   Triangle,
   Loader,
+  CloudDownload,
+  FileVideo,
   type LucideIcon,
 } from "lucide-react";
 
@@ -646,6 +648,8 @@ export const icons = {
   dtJsonl: ListTree,
   dtToJsonl: FileJson,
   dvNumFmt: Hash,
+  utDownload: CloudDownload,
+  utVideoSize: FileVideo,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

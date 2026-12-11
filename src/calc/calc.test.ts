@@ -119,3 +119,12 @@ describe("Turkish tax helpers", () => {
     expect(s.main[0][1]).toBe("1,000.00 $");
   });
 });
+
+describe("transfer calcs", async () => {
+  const { CALCS: SC } = await import("./screen");
+  const run = (id: keyof typeof SC, over: Record<string, number | string>) => SC[id].compute({ ...Object.fromEntries(SC[id].fields.map((f) => [f.key, f.default])), ...over }, "en") as { main: [string, string][] };
+  it("computes", () => {
+    expect(run("download-time", { size: 1, unit: "GB", speed: 80, eff: 100 }).main[0][1]).toBe("1 min 40 s");
+    expect(run("video-file-size", { min: 1, vb: 8, ab: 0 }).main[0][1]).toBe("60 MB");
+  });
+});

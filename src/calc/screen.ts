@@ -58,4 +58,23 @@ export const CALCS = {
       };
     },
   },
+  "download-time": {
+    fields: [{ key: "size", kind: "number", label: { tr: "Dosya boyutu", en: "File size" }, default: 4.7, min: 0, step: 0.1 }, { key: "unit", kind: "choice", label: { tr: "Birim", en: "Unit" }, default: "GB", options: ["MB", "GB", "TB"].map((u) => ({ value: u, label: u })) }, { key: "speed", kind: "number", label: { tr: "Bağlantı hızı", en: "Connection speed" }, default: 100, min: 0, unit: "Mbps" }, { key: "eff", kind: "number", label: { tr: "Verimlilik", en: "Efficiency" }, default: 90, min: 1, max: 100, unit: "%" }],
+    compute: (v, l) => {
+      const bytes = n(v, "size") * ({ MB: 1e6, GB: 1e9, TB: 1e12 } as Record<string, number>)[s(v, "unit")];
+      const bps = n(v, "speed") * 1e6 * (n(v, "eff") / 100);
+      if (!bps) return { error: t(l, "Bağlantı hızını gir.", "Enter the connection speed.") };
+      const sec = (bytes * 8) / bps;
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), ss = Math.round(sec % 60);
+      const human = [h && `${h} ${t(l, "sa", "h")}`, m && `${m} ${t(l, "dk", "min")}`, `${ss} ${t(l, "sn", "s")}`].filter(Boolean).join(" ");
+      return { main: [[t(l, "Tahmini süre", "Estimated time"), human], [t(l, "Gerçek hız", "Effective speed"), `${fmt(bps / 8e6, l, 1)} MB/s`]], rows: [10, 50, 100, 500, 1000].map((sp) => [`${sp} Mbps`, (() => { const x = (bytes * 8) / (sp * 1e6 * (n(v, "eff") / 100)); return x < 60 ? `${fmt(x, l, 0)} ${t(l, "sn", "s")}` : x < 3600 ? `${fmt(x / 60, l, 1)} ${t(l, "dk", "min")}` : `${fmt(x / 3600, l, 1)} ${t(l, "sa", "h")}`; })()] as [string, string]), note: t(l, "Bağlantı hızları bit (Mbps), dosya boyutları bayt (MB) cinsindendir: 100 Mbps ≈ 12,5 MB/s. Verimlilik protokol ve ağ kayıplarını hesaba katar.", "Speeds are in bits (Mbps), sizes in bytes (MB): 100 Mbps ≈ 12.5 MB/s. Efficiency accounts for protocol and network overhead.") };
+    },
+  },
+  "video-file-size": {
+    fields: [{ key: "min", kind: "number", label: { tr: "Süre", en: "Duration" }, default: 10, min: 0, unit: { tr: "dk", en: "min" } }, { key: "vb", kind: "number", label: { tr: "Video bit hızı", en: "Video bitrate" }, default: 8, min: 0, step: 0.5, unit: "Mbps" }, { key: "ab", kind: "number", label: { tr: "Ses bit hızı", en: "Audio bitrate" }, default: 192, min: 0, unit: "kbps" }],
+    compute: (v, l) => {
+      const sec = n(v, "min") * 60, bits = sec * (n(v, "vb") * 1e6 + n(v, "ab") * 1e3), mb = bits / 8 / 1e6;
+      return { main: [[t(l, "Tahmini dosya boyutu", "Estimated file size"), mb >= 1000 ? `${fmt(mb / 1000, l, 2)} GB` : `${fmt(mb, l, 1)} MB`], [t(l, "Dakika başına", "Per minute"), `${fmt(mb / Math.max(n(v, "min"), 1e-9), l, 1)} MB`]], rows: [["720p (5 Mbps)", "≈ 38 MB/dk"], ["1080p (8 Mbps)", "≈ 60 MB/dk"], ["1440p (16 Mbps)", "≈ 120 MB/dk"], ["4K (35–45 Mbps)", "≈ 260–340 MB/dk"]].map(([a, b]) => [a, l === "tr" ? b : b.replace("dk", "min")] as [string, string]), note: t(l, "Tablodaki değerler YouTube'un önerdiği 30 fps yükleme bit hızlarıdır. Değişken bit hızlı kodlamada gerçek boyut biraz farklı olabilir.", "Table values are YouTube's recommended 30 fps upload bitrates. With variable bitrate the real size can differ a little.") };
+    },
+  },
 } satisfies Record<string, Calc>;
