@@ -6,7 +6,7 @@ import { useCatalog } from "@/components/CatalogProvider";
 import { clearRecent, useStore } from "@/core/storage";
 import { homePath, toolPath } from "@/core/routes";
 import { History, Star } from "lucide-react";
-import { CatTile } from "@/components/ui/CatTile";
+import { CatTile, catStyle } from "@/components/ui/CatTile";
 import { Button } from "@/components/ui/Button";
 
 /** Favorites or recent tools, read from this browser's storage. */
@@ -37,7 +37,7 @@ export function SavedToolList({ kind }: { kind: "favorites" | "recent" }) {
             const cat = catalog.categories.find((c) => c.id === tool.category)!;
             return (
               <li key={tool.id}>
-                <Link href={toolPath(locale, cat, tool)} className="bg-chalk lift border-ink flex gap-3 rounded-[20px] border p-4">
+                <Link href={toolPath(locale, cat, tool)} style={catStyle(cat.color)} className="bg-chalk lift border-ink flex gap-3 rounded-[20px] border p-4">
                   <CatTile icon={tool.icon} color={cat.color} />
                   <span>
                     <span className="block font-semibold">{tool.name}</span>
