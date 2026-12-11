@@ -75,6 +75,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       }}
     >
       <div
+        style={
+          { "--sidebar-w": collapsed ? "84px" : "280px" } as React.CSSProperties
+        }
         className={`min-h-dvh md:grid ${collapsed ? "md:grid-cols-[84px_minmax(0,1fr)]" : "md:grid-cols-[280px_minmax(0,1fr)]"}`}
       >
         <Sidebar

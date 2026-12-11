@@ -44,10 +44,6 @@ export default async function ToolPage({
   const meta = findToolBySlug(lang, category, tool);
   if (!meta) notFound();
   const t = getDictionary(lang);
-  // Image-in, image-out tools open a large editor, so their page gets more width.
-  const editor =
-    meta.io.accepts.some((a: string) => a.startsWith("image/")) &&
-    meta.io.produces.every((p: string) => p.startsWith("image/"));
   const cat = getCategory(meta.category)!;
   const related = [
     ...nextToolsFor(meta, toolMetas),
@@ -60,7 +56,7 @@ export default async function ToolPage({
 
   return (
     <div
-      className={`mx-auto ${editor ? "max-w-[1440px]" : "max-w-6xl"}`}
+      className="mx-auto max-w-6xl"
       style={catStyle(cat.color)}
     >
       <nav
