@@ -97,7 +97,7 @@ export function Sidebar({ collapsed, drawerOpen, onToggleCollapsed, onCloseDrawe
                   onClick={() => !mini && setOpen((s) => new Set(s).add(cat.id))}
                   className={`${row} ${mini ? "justify-center" : ""} ${pathname === catHref ? "bg-chalk font-semibold shadow-[inset_0_1px_0_var(--glass-hi),0_4px_14px_-6px_rgba(40,50,90,.3)]" : activeCat?.id === cat.id ? "font-semibold" : ""}`}
                 >
-                  <CatTile icon={cat.icon} size={14} className="size-7 rounded-[9px]" />
+                  <CatTile icon={cat.icon} size={15} className="size-[26px] rounded-[9px]" />
                   <span className={label}>{cat.name}</span>
                   {!mini && <span className="text-graphite text-xs">{cat.count}</span>}
                 </Link>

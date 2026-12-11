@@ -63,7 +63,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <li key={c.id}>
                 <Link href={categoryPath(lang, c)} style={catStyle(c.color)} className="bg-chalk lift border-ink flex h-full flex-col gap-3 overflow-hidden rounded-[24px] border p-5">
                   <span className="flex items-start justify-between gap-2">
-                    <CatTile icon={c.icon} size={20} className="size-11 rounded-[14px]" />
+                    <CatTile icon={c.icon} size={20} className="size-9 rounded-[16px]" />
                     <span className="text-2xl font-extrabold tracking-tight" aria-label={n === 1 ? t.category.countOne : format(t.home.toolCount, { n })}>{n}</span>
                   </span>
                   <span>

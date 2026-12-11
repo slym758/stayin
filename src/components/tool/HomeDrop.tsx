@@ -56,7 +56,7 @@ export function HomeDrop() {
   return (
     <div className="glass grid min-w-0 gap-3 rounded-[28px] p-5 sm:p-6" aria-live="polite">
       <div className="flex min-w-0 items-center gap-3">
-        {first && <CatTile icon={matches[0].icon} color={first.color} size={20} className="size-11 rounded-[14px]" />}
+        {first && <CatTile icon={matches[0].icon} color={first.color} size={20} className="size-[46px] rounded-[16px]" />}
         <div className="min-w-0 flex-1">
           <p className="font-display text-xl font-bold">{c.ready(files.length)}</p>
           <p className="text-graphite truncate text-sm">{files.map((f) => f.name).join(", ")}</p>
@@ -76,7 +76,7 @@ export function HomeDrop() {
                 onClick={() => handOff(tool.id, files)}
                 className={`flex min-h-12 items-center gap-3 rounded-[16px] border px-3 py-2.5 ${i === 0 ? "bg-ink text-paper border-transparent" : "bg-paper border-ink hover:bg-chalk"}`}
               >
-                <CatTile icon={tool.icon} color={cat.color} size={15} className="size-8 rounded-[14px]" />
+                <CatTile icon={tool.icon} color={cat.color} size={15} className="size-8 rounded-[16px]" />
                 <span className="min-w-0">
                   <span className="block font-semibold">{tool.name}</span>
                   <span className={`block truncate text-sm ${i === 0 ? "opacity-75" : "text-graphite"}`}>{tool.summary}</span>

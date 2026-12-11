@@ -86,7 +86,7 @@ export function CategoryTools({ tools }: { tools: TileData[] }) {
             <li key={x.id}>
               <Link href={x.href} className="group bg-chalk lift border-ink flex h-full flex-col rounded-[20px] border p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="cat-tile ease-soft grid size-10 place-items-center rounded-[12px] transition-transform group-hover:-translate-y-0.5">
+                  <span className="cat-tile ease-soft grid size-10 place-items-center rounded-[16px] transition-transform group-hover:-translate-y-0.5">
                     <Icon name={x.icon} size={19} />
                   </span>
                   <span className="text-graphite flex items-center gap-1.5">

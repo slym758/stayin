@@ -27,7 +27,7 @@ export function ToolHost({ toolId, icon, name, summary }: { toolId: string; icon
   return (
     <>
       <header className="wash border-ink relative mb-6 flex items-start gap-4 overflow-hidden rounded-[28px] border p-5 shadow-[inset_0_1px_0_var(--glass-hi),var(--glass-shadow)] sm:p-7">
-        <CatTile icon={icon} size={26} className="size-12 rounded-[16px] sm:size-14" />
+        <CatTile icon={icon} size={26} className="size-[52px] rounded-[18px] sm:size-16 sm:rounded-[20px]" />
         <div className="min-w-0 flex-1">
           <h1 className="text-[clamp(28px,4vw,46px)] leading-[1.02] font-extrabold tracking-[-0.04em]">{name}</h1>
           <p className="text-graphite mt-1 text-lg">{summary}</p>

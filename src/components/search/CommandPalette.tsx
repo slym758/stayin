@@ -151,7 +151,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                       onClick={() => go(n)}
                       className={`flex min-h-12 w-full items-center gap-3 rounded-[14px] px-3 py-2 text-left ${on ? "bg-ink text-paper" : ""}`}
                     >
-                      <CatTile icon={tool.icon} color={cat?.color} size={16} className="size-8 rounded-[10px]" />
+                      <CatTile icon={tool.icon} color={cat?.color} size={16} className="size-8 rounded-[16px]" />
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{highlight(tool.name, typed ? query : "")}</span>
                         <span className={`block truncate text-sm ${on ? "opacity-75" : "text-graphite"}`}>{tool.summary}</span>
