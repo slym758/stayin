@@ -210,7 +210,13 @@
  * so the earlier "ink outline + hard offset shadow" look turns into glass
  * everywhere without touching hundreds of class lists.
  */
-.bg-chalk, .bg-drawer, .wash, .wash-strong, .glass {
+/*
+ * Backdrop blur only on the few large surfaces that content scrolls under
+ * (sidebar, panels, dialogs). Not on cards: Chrome redraws every blurred
+ * layer when one card lifts, which left light stripes on neighbouring cards,
+ * and over the soft colour field the blur added nothing visible.
+ */
+.bg-drawer, .glass {
   -webkit-backdrop-filter: blur(24px) saturate(170%);
   backdrop-filter: blur(24px) saturate(170%);
 }
@@ -314,8 +320,6 @@ body::before {
   color: var(--ink);
   border-color: color-mix(in oklab, var(--cat, #c7bff3) 55%, var(--edge));
   box-shadow: inset 0 1px 0 var(--glass-hi);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
 }
 
 /*
