@@ -56,3 +56,13 @@ describe("yaml and sql", () => {
     expect((S["sql-formatter"] as Op).fn("select a from t where b=1", { language: "sql", case: "upper", indent: "2" }, "en")).toBe("SELECT\n  a\nFROM\n  t\nWHERE\n  b = 1");
   });
 });
+
+describe("markdown, xml and env conversions", () => {
+  it("converts", () => {
+    expect(run("csv-to-markdown", "a,b\nx,1\ny,2")).toBe("| a | b |\n| --- | ---: |\n| x | 1 |\n| y | 2 |");
+    expect(run("markdown-table-to-csv", "| a | b |\n|---|---|\n| x | 1, 2 |")).toBe('a,b\nx,"1, 2"');
+    expect(run("json-to-xml", '{"a":[1,2],"b":{"c":"<x>"}}')).toBe('<?xml version="1.0" encoding="UTF-8"?>\n<root>\n  <a>1</a>\n  <a>2</a>\n  <b>\n    <c>&lt;x&gt;</c>\n  </b>\n</root>');
+    expect(JSON.parse(run("env-to-json", 'export A=1\nB="x y" \nC=z # yorum\n# D=4'))).toEqual({ A: "1", B: "x y", C: "z" });
+    expect(run("json-to-env", '{"db":{"host":"h"},"appName":"a b"}')).toBe('DB_HOST=h\nAPP_NAME="a b"');
+  });
+});

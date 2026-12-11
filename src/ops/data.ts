@@ -475,4 +475,90 @@ export const OPS = {
       return `${tr ? "Boş hücre" : "Empty cells"}: ${miss}/${total} (${total ? ((miss / total) * 100).toFixed(1) : 0}%) · ${tr ? "tamamen dolu satır" : "complete rows"}: ${rows.filter((r) => head.every((_, i) => (r[i] ?? "").trim() !== "")).length}\n\n${lines.join("\n")}`;
     },
   },
+  "csv-to-markdown": {
+    params: [{ key: "align", kind: "choice", label: L("Hizalama", "Alignment"), default: "auto", options: [{ value: "auto", label: L("Sayılar sağa", "Numbers right") }, { value: "left", label: L("Sola", "Left") }, { value: "center", label: L("Ortaya", "Center") }] }],
+    sample: CSV_SAMPLE,
+    fn: (t, p) => {
+      const rows = readCsv(t).filter((r) => r.some((c) => c.trim()));
+      if (!rows.length) return "";
+      const w = Math.max(...rows.map((r) => r.length)), cell = (c = "") => c.replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>");
+      const body = rows.slice(1);
+      const sep = Array.from({ length: w }, (_, i) => {
+        if (p.align === "center") return ":---:";
+        if (p.align === "left") return "---";
+        const nums = body.map((r) => r[i] ?? "").filter((c) => c.trim());
+        return nums.length && nums.every((c) => /^-?[\d.,]+%?$/.test(c.trim())) ? "---:" : "---";
+      });
+      const line = (r: string[]) => `| ${Array.from({ length: w }, (_, i) => cell(r[i])).join(" | ")} |`;
+      return [line(rows[0]), `| ${sep.join(" | ")} |`, ...body.map(line)].join("\n");
+    },
+    out: { name: "table.md", type: "text/markdown" },
+  },
+  "markdown-table-to-csv": {
+    params: [{ key: "delimiter", kind: "choice", label: L("Ayırıcı", "Delimiter"), default: ",", options: DELIMS }],
+    sample: L("| ad | şehir |\n| --- | ---: |\n| Ayşe | İstanbul |\n| Mehmet | Ankara, Çankaya |", "| name | city |\n| --- | ---: |\n| Ada | London |\n| Alan | Wilmslow, Cheshire |"),
+    fn: (t, p) => {
+      const rows = t.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.startsWith("|") || l.includes("|"))
+        .filter((l) => !/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(l))
+        .map((l) => l.replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|").replace(/<br\s*\/?>/gi, "\n")));
+      return writeCsv(rows, String(p.delimiter));
+    },
+    out: { name: "data.csv", type: "text/csv" },
+  },
+  "json-to-xml": {
+    params: [{ key: "root", kind: "text", label: L("Kök öge adı", "Root element"), default: "root", mono: true }, { key: "item", kind: "text", label: L("Dizi ögesi adı", "Array item name"), default: "item", mono: true }],
+    sample: ARR_SAMPLE,
+    fn: (t, p, l) => {
+      if (!t.trim()) return "";
+      const v = parseJson(t, l);
+      const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const tag = (k: string) => { const x = k.replace(/[^\p{L}\p{N}_.-]/gu, "_"); return /^[\p{L}_]/u.test(x) ? x : `_${x}`; };
+      const node = (k: string, x: unknown, ind: string): string => {
+        if (Array.isArray(x)) return x.map((y) => node(k, y, ind)).join("\n");
+        if (x === null || x === undefined) return `${ind}<${k}/>`;
+        if (typeof x === "object") {
+          const inner = Object.entries(x as Record<string, unknown>).map(([kk, vv]) => node(tag(kk), vv, ind + "  ")).join("\n");
+          return inner ? `${ind}<${k}>\n${inner}\n${ind}</${k}>` : `${ind}<${k}/>`;
+        }
+        return `${ind}<${k}>${esc(String(x))}</${k}>`;
+      };
+      const root = tag(String(p.root) || "root"), item = tag(String(p.item) || "item");
+      const inner = Array.isArray(v) ? v.map((y) => node(item, y, "  ")).join("\n") : v && typeof v === "object" ? Object.entries(v).map(([k, x]) => node(tag(k), x, "  ")).join("\n") : node(item, v, "  ");
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<${root}>\n${inner}\n</${root}>`;
+    },
+    out: { name: "data.xml", type: "application/xml" },
+  },
+  "env-to-json": {
+    sample: L("# Veritabanı\nDB_HOST=localhost\nDB_PORT=5432\nAPP_NAME=\"Stayin Uygulaması\"\nexport DEBUG=true\nEMPTY=", "# Database\nDB_HOST=localhost\nDB_PORT=5432\nAPP_NAME=\"My App\"\nexport DEBUG=true\nEMPTY="),
+    fn: (t) => {
+      const out: Record<string, string> = {};
+      for (const raw of t.split(/\r?\n/)) {
+        const m = /^\s*(?:export\s+)?([A-Za-z_][\w.-]*)\s*=\s*(.*)?$/.exec(raw);
+        if (!m) continue;
+        let v = (m[2] ?? "").trim();
+        const q = /^(["'`])([\s\S]*)\1$/.exec(v);
+        if (q) v = q[1] === '"' ? q[2].replace(/\\n/g, "\n").replace(/\\"/g, '"') : q[2];
+        else v = v.replace(/\s+#.*$/, "");
+        out[m[1]] = v;
+      }
+      return JSON.stringify(out, null, 2);
+    },
+    out: { name: "env.json", type: "application/json" },
+  },
+  "json-to-env": {
+    params: [{ key: "upper", kind: "toggle", label: L("Anahtarları BÜYÜK_HARF yap", "UPPER_CASE keys"), default: true }],
+    sample: L('{\n  "db": { "host": "localhost", "port": 5432 },\n  "appName": "Stayin Uygulaması",\n  "debug": true\n}', '{\n  "db": { "host": "localhost", "port": 5432 },\n  "appName": "My App",\n  "debug": true\n}'),
+    fn: (t, p, l) => {
+      if (!t.trim()) return "";
+      const v = parseJson(t, l);
+      const flat = flatten((v && typeof v === "object" ? v : { value: v }) as Parameters<typeof flatten>[0], "_", "", {}, "index");
+      return Object.entries(flat).map(([k, x]) => {
+        let key = k.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/[^\w]/g, "_");
+        if (b(p, "upper")) key = key.toUpperCase();
+        const s = x === null ? "" : String(x);
+        return `${key}=${/[\s#"'$`\\]/.test(s) || s === "" ? JSON.stringify(s) : s}`;
+      }).join("\n");
+    },
+    out: { name: ".env", type: "text/plain" },
+  },
 } satisfies Record<string, Op>;

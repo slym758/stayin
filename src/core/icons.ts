@@ -254,6 +254,8 @@ import {
   Magnet,
   ChartNoAxesColumn,
   IndentIncrease,
+  Table2,
+  FileKey,
   type LucideIcon,
 } from "lucide-react";
 
@@ -594,6 +596,11 @@ export const icons = {
   txIndent: IndentIncrease,
   txMarkers: ListX,
   eFuelUse: Gauge,
+  dtCsvMd: Table2,
+  dtMdCsv: Sheet,
+  dtJsonXml: FileCode2,
+  dtEnvJson: FileKey,
+  dtJsonEnv: Braces,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
