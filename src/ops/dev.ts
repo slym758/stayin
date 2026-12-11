@@ -5,6 +5,52 @@ import type { Op, Values } from "./types";
 
 const L = (tr: string, en: string) => ({ tr, en });
 const b = (p: Values, k: string) => p[k] === true;
+
+const IBAN_LEN: Record<string, number> = { AD: 24, AE: 23, AL: 28, AT: 20, AZ: 28, BA: 20, BE: 16, BG: 22, BH: 22, BR: 29, BY: 28, CH: 21, CR: 22, CY: 28, CZ: 24, DE: 22, DK: 18, DO: 28, EE: 20, EG: 29, ES: 24, FI: 18, FO: 18, FR: 27, GB: 22, GE: 22, GI: 23, GL: 18, GR: 27, GT: 28, HR: 21, HU: 28, IE: 22, IL: 23, IQ: 23, IS: 26, IT: 27, JO: 30, KW: 30, KZ: 20, LB: 28, LI: 21, LT: 20, LU: 20, LV: 21, MC: 27, MD: 24, ME: 22, MK: 19, MR: 27, MT: 31, MU: 30, NL: 18, NO: 15, PK: 24, PL: 28, PS: 29, PT: 25, QA: 29, RO: 24, RS: 22, SA: 24, SE: 24, SI: 19, SK: 24, SM: 27, TN: 24, TR: 26, UA: 29, VG: 24, XK: 20 };
+
+/** ISO 13616 check: country length plus mod-97 = 1. */
+export function checkIban(input: string): { ok: true; iban: string } | { ok: false; errTr: string; errEn: string } {
+  const iban = input.replace(/[\s-]/g, "").toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(iban)) return { ok: false, errTr: "biçim hatalı", errEn: "wrong format" };
+  const want = IBAN_LEN[iban.slice(0, 2)];
+  if (want && iban.length !== want) return { ok: false, errTr: `${want} karakter olmalı (${iban.length})`, errEn: `should be ${want} characters (${iban.length})` };
+  const digits = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  let rem = 0;
+  for (const ch of digits) rem = (rem * 10 + Number(ch)) % 97;
+  return rem === 1 ? { ok: true, iban } : { ok: false, errTr: "kontrol basamakları tutmuyor", errEn: "check digits do not match" };
+}
+
+/** Turkish national ID: 11 digits, no leading 0, two check digits. Returns [tr, en] error or null. */
+export function checkTcKimlik(x: string): [string, string] | null {
+  if (!/^\d{11}$/.test(x)) return ["11 rakam olmalı", "must be 11 digits"];
+  if (x[0] === "0") return ["0 ile başlayamaz", "cannot start with 0"];
+  const d = [...x].map(Number);
+  const odd = d[0] + d[2] + d[4] + d[6] + d[8], even = d[1] + d[3] + d[5] + d[7];
+  if ((((odd * 7 - even) % 10) + 10) % 10 !== d[9]) return ["10. hane tutmuyor", "10th digit does not match"];
+  if (d.slice(0, 10).reduce((a, c) => a + c, 0) % 10 !== d[10]) return ["11. hane tutmuyor", "11th digit does not match"];
+  return null;
+}
+
+export function luhn(d: string): boolean {
+  let sum = 0;
+  for (let i = 0; i < d.length; i++) {
+    let n = Number(d[d.length - 1 - i]);
+    if (i % 2) { n *= 2; if (n > 9) n -= 9; }
+    sum += n;
+  }
+  return sum % 10 === 0;
+}
+
+export function cardBrand(d: string): string {
+  if (/^4/.test(d)) return "Visa";
+  if (/^(5[1-5]|2[2-7])/.test(d)) return "Mastercard";
+  if (/^3[47]/.test(d)) return "American Express";
+  if (/^9792/.test(d)) return "Troy";
+  if (/^(6011|65|64[4-9])/.test(d)) return "Discover";
+  if (/^35(2[89]|[3-8])/.test(d)) return "JCB";
+  if (/^(5018|5020|5038|6304|6759|676[1-3])/.test(d)) return "Maestro";
+  return "";
+}
 const MODE = (encTr = "Kodla", encEn = "Encode", decTr = "Çöz", decEn = "Decode") => ({
   key: "mode",
   kind: "choice" as const,
@@ -378,5 +424,33 @@ export const OPS = {
       const list = `(${vals.map(q).join(", ")})`;
       return String(p.column).trim() ? `${String(p.column).trim()} IN ${list}` : `IN ${list}`;
     },
+  },
+  "iban-validator": {
+    params: [{ key: "format", kind: "toggle", label: L("Geçerli IBAN'ları 4'lü gruplarla yaz", "Print valid IBANs in groups of 4"), default: true }],
+    sample: L("TR33 0006 1005 1978 6457 8413 26\nTR330006100519786457841327\nDE89370400440532013000\nGB82WEST12345698765432", "GB82 WEST 1234 5698 7654 32\nDE89370400440532013000\nTR33 0006 1005 1978 6457 8413 26\nGB82WEST12345698765431"),
+    fn: (t, p, l) => t.split(/\r?\n/).filter((x) => x.trim()).map((line) => {
+      const r = checkIban(line);
+      const tr = l === "tr";
+      if (!r.ok) return `✗ ${line.trim()} — ${tr ? r.errTr : r.errEn}`;
+      const shown = b(p, "format") ? r.iban.replace(/(.{4})/g, "$1 ").trim() : r.iban;
+      const bank = r.iban.startsWith("TR") ? ` · ${tr ? "banka kodu" : "bank code"} ${r.iban.slice(4, 9)}` : "";
+      return `✓ ${shown} — ${r.iban.slice(0, 2)}${bank}`;
+    }).join("\n"),
+  },
+  "tc-kimlik-validator": {
+    sample: L("10000000146\n12345678901\n00000000000", "10000000146\n12345678901\n00000000000"),
+    fn: (t, _p, l) => t.split(/\r?\n/).filter((x) => x.trim()).map((line) => {
+      const err = checkTcKimlik(line.trim());
+      return err ? `✗ ${line.trim()} — ${l === "tr" ? err[0] : err[1]}` : `✓ ${line.trim()}`;
+    }).join("\n"),
+  },
+  "luhn-validator": {
+    sample: L("4111 1111 1111 1111\n5500 0000 0000 0004\n3400 0000 0000 009\n4111 1111 1111 1112", "4111 1111 1111 1111\n5500 0000 0000 0004\n3400 0000 0000 009\n4111 1111 1111 1112"),
+    fn: (t, _p, l) => t.split(/\r?\n/).filter((x) => x.trim()).map((line) => {
+      const d = line.replace(/[\s-]/g, "");
+      if (!/^\d{8,19}$/.test(d)) return `✗ ${line.trim()} — ${l === "tr" ? "8–19 rakam olmalı" : "must be 8–19 digits"}`;
+      const brand = cardBrand(d);
+      return luhn(d) ? `✓ ${line.trim()}${brand ? ` — ${brand}` : ""}` : `✗ ${line.trim()} — ${l === "tr" ? "kontrol basamağı tutmuyor" : "check digit does not match"}`;
+    }).join("\n"),
   },
 } satisfies Record<string, Op>;

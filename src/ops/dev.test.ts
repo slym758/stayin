@@ -48,3 +48,15 @@ describe("developer ops", () => {
     expect(run("git-branch-name", "Fix the Çay bug!")).toBe("feature/PROJ-142-fix-the-cay-bug");
   });
 });
+
+describe("validators", () => {
+  it("checks IBAN, TC kimlik and Luhn", () => {
+    expect(run("iban-validator", "TR33 0006 1005 1978 6457 8413 26").startsWith("✓ TR33 0006")).toBe(true);
+    expect(run("iban-validator", "TR330006100519786457841327")).toContain("✗");
+    expect(run("iban-validator", "GB82WEST12345698765432")).toContain("✓");
+    expect(run("tc-kimlik-validator", "10000000146")).toBe("✓ 10000000146");
+    expect(run("tc-kimlik-validator", "10000000147")).toContain("✗");
+    expect(run("luhn-validator", "4111 1111 1111 1111")).toBe("✓ 4111 1111 1111 1111 — Visa");
+    expect(run("luhn-validator", "4111111111111112")).toContain("✗");
+  });
+});

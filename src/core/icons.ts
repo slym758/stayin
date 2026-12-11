@@ -256,6 +256,8 @@ import {
   IndentIncrease,
   Table2,
   FileKey,
+  IdCard,
+  CreditCard,
   type LucideIcon,
 } from "lucide-react";
 
@@ -601,6 +603,9 @@ export const icons = {
   dtJsonXml: FileCode2,
   dtEnvJson: FileKey,
   dtJsonEnv: Braces,
+  vIban: Landmark,
+  vTc: IdCard,
+  vCard: CreditCard,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
