@@ -6,9 +6,11 @@ import { categories, getCategory } from "@/core/categories";
 import { toolMetas } from "@/core/catalog";
 import { alternates } from "@/core/site";
 import { categoryPath, homePath, pagePath, toolPath } from "@/core/routes";
-import { ToolCard } from "@/components/tool/ToolCard";
 import { HomeDrop } from "@/components/tool/HomeDrop";
 import { HomePersonal } from "@/components/tool/HomePersonal";
+import { ToolPreview } from "@/components/home/ToolPreview";
+import { Icon } from "@/components/ui/Icon";
+import type { ReactNode } from "react";
 import { ArrowRight, ChevronDown, CloudOff, Gift, ServerOff, UserX } from "lucide-react";
 import type { ToolMeta } from "@/core/types";
 import { CatTile, catStyle } from "@/components/ui/CatTile";
@@ -22,9 +24,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) return null;
   const t = getDictionary(lang);
-  const featured = toolMetas.filter((x) => x.featured).slice(0, 9);
   const byId = (ids: string[]) => ids.map((id) => toolMetas.find((x) => x.id === id)).filter((x): x is ToolMeta => x !== undefined);
   const quick = byId(QUICK);
+  const bento = byId(BENTO);
   const tasks = byId(TASKS);
   const showcase = (id: string, n: number) => {
     const list = toolMetas.filter((x) => x.category === id);
@@ -50,20 +52,30 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               </li>
             ))}
           </ul>
+          <dl className="border-line mt-8 grid grid-cols-3 gap-4 border-t pt-6">
+            {([[toolMetas.length, t.home.statTools], [categories.length, t.home.statCats], [0, t.home.statUploads]] as const).map(([n, l]) => (
+              <div key={l}>
+                <dt className="sr-only">{l}</dt>
+                <dd className="text-[clamp(30px,3.6vw,48px)] leading-none font-extrabold tracking-[-0.04em] tabular-nums">{n}</dd>
+                <dd className="text-graphite mt-1 text-sm">{l}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
         <HomeDrop />
       </section>
 
       <section aria-labelledby="quick">
-        <h2 id="quick" className="mb-4 text-2xl font-bold">{t.home.quick}</h2>
+        <SectionHead id="quick" title={t.home.quick} lead={t.home.quickLead} />
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {quick.map((tool) => {
             const cat = getCategory(tool.category)!;
             return (
               <li key={tool.id}>
-                <Link href={toolLink(tool)} style={catStyle(cat.color)} className="bg-chalk lift border-ink flex h-full flex-col gap-3 rounded-[20px] border p-4">
-                  <CatTile icon={tool.icon} color={cat.color} />
-                  <span className="text-sm leading-snug font-semibold">{tool.name[lang]}</span>
+                <Link href={toolLink(tool)} style={catStyle(cat.color)} className="wash lift border-ink relative flex h-full min-h-32 flex-col justify-between gap-4 overflow-hidden rounded-[22px] border p-4">
+                  <Icon name={tool.icon} size={88} className="pointer-events-none absolute -right-4 -bottom-5 text-[var(--cat-v)] opacity-[0.14]" />
+                  <CatTile icon={tool.icon} color={cat.color} size={20} className="size-11 rounded-[16px]" />
+                  <span className="relative leading-snug font-bold">{tool.name[lang]}</span>
                 </Link>
               </li>
             );
@@ -74,16 +86,41 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <HomePersonal />
 
       <section aria-labelledby="popular">
-        <h2 id="popular" className="mb-4 text-2xl font-bold">{t.home.featured}</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((tool) => (
-            <ToolCard key={tool.id} tool={tool} category={getCategory(tool.category)!} locale={lang} />
-          ))}
-        </div>
+        <SectionHead id="popular" title={t.home.featured} lead={t.home.featuredLead} />
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {bento.map((tool, i) => {
+            const cat = getCategory(tool.category)!;
+            const size = i === 0 ? "sm:col-span-2 lg:row-span-2" : i < 3 ? "sm:col-span-2" : "";
+            return (
+              <li key={tool.id} className={size}>
+                <Link href={toolLink(tool)} style={catStyle(cat.color)} className="group bg-chalk lift border-ink flex h-full flex-col overflow-hidden rounded-[28px] border">
+                  <div className={`wash relative grid flex-1 place-items-center overflow-hidden p-6 ${i === 0 ? "min-h-64" : "min-h-36"}`}>
+                    <ToolPreview id={tool.id} locale={lang} count={toolMetas.length} />
+                  </div>
+                  {i < 3 ? (
+                    <div className="flex items-start gap-3 p-5">
+                      <CatTile icon={tool.icon} color={cat.color} />
+                      <span className="min-w-0 flex-1">
+                        <span className={`block font-bold ${i === 0 ? "text-2xl tracking-tight" : "text-base"}`}>{tool.name[lang]}</span>
+                        <span className="text-graphite mt-0.5 block text-sm">{tool.summary[lang]}</span>
+                      </span>
+                      <ArrowRight size={18} className="text-graphite ease-soft mt-1 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </div>
+                  ) : (
+                    <div className="p-4">
+                      <span className="block font-bold">{tool.name[lang]}</span>
+                      <span className="text-graphite mt-0.5 line-clamp-2 text-sm">{tool.summary[lang]}</span>
+                    </div>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section aria-labelledby="tasks">
-        <h2 id="tasks" className="mb-4 text-2xl font-bold">{t.home.tasks}</h2>
+        <SectionHead id="tasks" title={t.home.tasks} lead={t.home.tasksLead} />
         <ul className="flex flex-wrap gap-2">
           {tasks.map((tool) => {
             const cat = getCategory(tool.category)!;
@@ -100,10 +137,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       <section aria-labelledby="browse">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-          <h2 id="browse" className="text-2xl font-bold">{t.home.browse}</h2>
-          <p className="text-graphite text-sm">{format(t.home.catSummary, { c: categories.length, n: toolMetas.length })}</p>
-        </div>
+        <SectionHead id="browse" title={t.home.browse} lead={t.home.browseLead} aside={format(t.home.catSummary, { c: categories.length, n: toolMetas.length })} />
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {categories.map((c) => {
             const n = toolMetas.filter((x) => x.category === c.id).length;
@@ -150,21 +184,20 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       <section aria-labelledby="by-category" className="space-y-4">
-        <h2 id="by-category" className="text-2xl font-bold">{t.home.byCategory}</h2>
+        <SectionHead id="by-category" title={t.home.byCategory} lead={t.home.byCategoryLead} />
         {categories.map((c) => {
           const list = showcase(c.id, 6);
           if (!list.length) return null;
           const n = toolMetas.filter((x) => x.category === c.id).length;
           return (
             <article key={c.id} style={catStyle(c.color)} aria-labelledby={`cat-${c.id}`} className="bg-chalk border-ink relative grid grid-cols-[minmax(0,1fr)] gap-5 overflow-hidden rounded-[28px] border p-5 sm:p-7 lg:grid-cols-[260px_minmax(0,1fr)]">
-              <span aria-hidden="true" className="pointer-events-none absolute -top-16 -left-16 size-64 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--cat)_55%,transparent),transparent_70%)] blur-2xl" />
+              <span aria-hidden="true" className="pointer-events-none absolute -top-16 -left-16 size-72 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--cat)_70%,transparent),transparent_70%)] blur-2xl" />
+              <Icon name={c.icon} size={220} className="pointer-events-none absolute -bottom-12 left-28 text-[var(--cat-v)] opacity-[0.08] lg:left-40" />
               <header className="relative flex flex-col gap-3">
                 <div className="flex items-center gap-3">
                   <CatTile icon={c.icon} size={22} className="size-12 rounded-[18px]" />
-                  <div>
-                    <h3 id={`cat-${c.id}`} className="text-2xl font-extrabold tracking-tight">{c.name[lang]}</h3>
-                    <p className="text-graphite text-sm">{n === 1 ? t.category.countOne : format(t.home.toolCount, { n })}</p>
-                  </div>
+                  <h3 id={`cat-${c.id}`} className="text-2xl font-extrabold tracking-tight">{c.name[lang]}</h3>
+                  <span className="ml-auto text-4xl font-extrabold tracking-[-0.05em] text-[var(--cat-v)] tabular-nums" aria-label={n === 1 ? t.category.countOne : format(t.home.toolCount, { n })}>{n}</span>
                 </div>
                 <p className="text-graphite">{c.description[lang]}</p>
                 <Link href={categoryPath(lang, c)} className="group mt-auto inline-flex items-center gap-1.5 text-sm font-semibold">
@@ -229,7 +262,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       <section aria-labelledby="faq">
-        <h2 id="faq" className="mb-4 text-2xl font-bold">{t.home.faqTitle}</h2>
+        <SectionHead id="faq" title={t.home.faqTitle} />
         <div className="glass divide-line divide-y rounded-[24px] px-5 sm:px-7">
           {faq.map(([q, a]) => (
             <details key={q} className="group py-1">
@@ -255,3 +288,18 @@ const TASKS = ["jpg-to-png", "png-to-jpg", "webp-to-jpg", "webp-to-png", "svg-to
 
 /** Tools listed beside the privacy promise: the ones that remove or lock away personal data. */
 const PRIVACY = ["remove-image-metadata", "pdf-remove-metadata", "redact-image", "text-redactor", "file-encrypt", "password-generator"];
+
+/** Tools in the featured bento, biggest first. Each has a drawing in ToolPreview. */
+const BENTO = ["compress-image", "merge-pdf", "json-formatter", "password-generator", "qr-generator", "color-palette", "remove-background-color"];
+
+function SectionHead({ id, title, lead, aside }: { id: string; title: string; lead?: string; aside?: ReactNode }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div>
+        <h2 id={id} className="text-[clamp(28px,3.2vw,40px)] leading-[1.05] font-extrabold tracking-[-0.04em]">{title}</h2>
+        {lead && <p className="text-graphite mt-1.5 max-w-[60ch]">{lead}</p>}
+      </div>
+      {aside && <p className="text-graphite text-sm">{aside}</p>}
+    </div>
+  );
+}
