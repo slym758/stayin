@@ -35,7 +35,7 @@ export default function VatCalculator() {
         {!r ? (
           <p role="alert" className="text-danger">{c.invalid}</p>
         ) : (
-          <dl className="bg-chalk border-ink divide-line divide-y rounded-[14px] border-[1.5px]" aria-live="polite">
+          <dl className="bg-chalk border-ink divide-line divide-y rounded-[14px] border" aria-live="polite">
             {([["net", r.net], ["tax", r.tax], ["gross", r.gross]] as const).map(([k, v]) => (
               <div key={k} className="flex items-center gap-3 p-4">
                 <dt className="flex-1 text-sm font-medium">{c[k]}{k === "tax" && ` (%${pct})`}</dt>

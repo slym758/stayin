@@ -42,7 +42,7 @@ export function TextTool({ toolId, transform, controls, sample = "", inputLabel,
     }
   }, [text, transform]);
 
-  const box = `w-full resize-y rounded-[12px] border-[1.5px] p-3 text-sm leading-relaxed ${mono ? "font-mono" : ""}`;
+  const box = `w-full resize-y rounded-[18px] border p-3 text-sm leading-relaxed ${mono ? "font-mono" : ""}`;
 
   return (
     <div className="space-y-4">

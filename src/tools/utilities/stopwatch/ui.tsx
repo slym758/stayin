@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/client";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { clockText, useTicker } from "../_lib/clock";
 
-const btn = "rounded-full border-[1.5px] border-ink px-5 py-2.5 font-medium";
+const btn = "rounded-full border border-ink px-5 py-2.5 font-medium";
 
 export default function Stopwatch() {
   const tr = useI18n().locale === "tr";
@@ -37,7 +37,7 @@ export default function Stopwatch() {
     <div className="space-y-6 text-center">
       <div className="font-display text-7xl font-bold tabular-nums sm:text-8xl" role="timer" aria-live="off">{clockText(elapsed)}</div>
       <div className="flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={toggle} className={`${btn} ${start === null ? "bg-[#FF5B1F] text-white" : "bg-ink text-paper"}`}>{start === null ? (elapsed ? (tr ? "Devam" : "Resume") : tr ? "Başlat" : "Start") : tr ? "Durdur" : "Stop"}</button>
+        <button type="button" onClick={toggle} className={`${btn} ${start === null ? "bg-ink text-[var(--paper-solid)]" : "bg-ink text-paper"}`}>{start === null ? (elapsed ? (tr ? "Devam" : "Resume") : tr ? "Başlat" : "Start") : tr ? "Durdur" : "Stop"}</button>
         <button type="button" onClick={lap} disabled={start === null} className={`${btn} disabled:opacity-40`}>{tr ? "Tur" : "Lap"}</button>
         <button type="button" onClick={reset} className={btn}>{tr ? "Sıfırla" : "Reset"}</button>
       </div>

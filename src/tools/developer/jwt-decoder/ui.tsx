@@ -37,7 +37,7 @@ export default function JwtDecoder() {
     return (
       <div>
         <div className="mb-1 flex items-center justify-between"><p className="text-sm font-medium">{title}</p><CopyButton text={json} /></div>
-        <pre className="bg-chalk border-ink overflow-auto rounded-[12px] border-[1.5px] p-3 font-mono text-sm">{json}</pre>
+        <pre className="bg-chalk border-ink overflow-auto rounded-[18px] border p-3 font-mono text-sm">{json}</pre>
       </div>
     );
   };
@@ -45,7 +45,7 @@ export default function JwtDecoder() {
     <div className="space-y-4">
       <div>
         <label htmlFor={id} className="mb-1 block text-sm font-medium">{c.token}</label>
-        <textarea id={id} spellCheck={false} value={token} onChange={(e) => setToken(e.currentTarget.value)} className="bg-paper border-ink h-28 w-full resize-y rounded-[12px] border-[1.5px] p-3 font-mono text-sm break-all" />
+        <textarea id={id} spellCheck={false} value={token} onChange={(e) => setToken(e.currentTarget.value)} className="bg-paper border-ink h-28 w-full resize-y rounded-[18px] border p-3 font-mono text-sm break-all" />
       </div>
       {!decoded ? (
         <p role="alert" className="text-danger">{c.invalid}</p>
@@ -54,7 +54,7 @@ export default function JwtDecoder() {
           {claims.length > 0 && (
             <ul className="flex flex-wrap gap-2 text-sm">
               {claims.map(({ k, label, d }) => (
-                <li key={k} className="border-ink rounded-full border-[1.5px] px-3 py-1">
+                <li key={k} className="border-ink rounded-full border px-3 py-1">
                   <span className="font-medium">{label}:</span> {fmt(d)}
                   {k === "exp" && <span className={d.getTime() < now ? "text-danger" : "text-graphite"}> · {d.getTime() < now ? c.expired : c.valid}</span>}
                 </li>

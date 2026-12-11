@@ -42,22 +42,22 @@ export default function DiceRoller() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-2">
         <label className="text-sm font-medium">{tr ? "Zar ifadesi (ör. 2d6+3)" : "Dice notation (e.g. 2d6+3)"}
-          <input value={expr} onChange={(e) => setExpr(e.currentTarget.value)} onKeyDown={(e) => e.key === "Enter" && go()} className="mt-1 block w-48 rounded-[10px] border-[1.5px] border-ink bg-paper px-3 py-2 font-mono" />
+          <input value={expr} onChange={(e) => setExpr(e.currentTarget.value)} onKeyDown={(e) => e.key === "Enter" && go()} className="mt-1 block w-48 rounded-[14px] border border-ink bg-paper px-3 py-2 font-mono" />
         </label>
-        <button type="button" disabled={!p} onClick={() => go()} className="rounded-full bg-[#FF5B1F] px-6 py-2.5 font-medium text-white disabled:opacity-40">{tr ? "Zar at" : "Roll"}</button>
+        <button type="button" disabled={!p} onClick={() => go()} className="rounded-full bg-ink shadow-[0_10px_24px_-12px_rgba(0,0,0,.6)] px-6 py-2.5 font-semibold text-[var(--paper-solid)] disabled:opacity-40">{tr ? "Zar at" : "Roll"}</button>
       </div>
-      <div className="flex flex-wrap gap-1.5">{PRESETS.map((x) => <button key={x} type="button" onClick={() => { setExpr(x); go(x); }} className="rounded-full border-[1.5px] border-ink px-3 py-1 font-mono text-sm">{x}</button>)}</div>
+      <div className="flex flex-wrap gap-1.5">{PRESETS.map((x) => <button key={x} type="button" onClick={() => { setExpr(x); go(x); }} className="rounded-full border border-ink px-3 py-1 font-mono text-sm">{x}</button>)}</div>
       {!p && <ErrorNote>{tr ? "Biçim: [adet]d[yüz][+/-ek], en fazla 100 zar ve 1000 yüz." : "Format: [count]d[sides][+/-mod], up to 100 dice and 1000 sides."}</ErrorNote>}
       {roll && (
-        <section className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-5 text-center" aria-live="polite">
+        <section className="rounded-[18px] border border-ink bg-chalk p-5 text-center" aria-live="polite">
           <div className="flex flex-wrap justify-center gap-3">{roll.vals.slice(0, 30).map((v, i) => <Die key={i} v={v} sides={roll.sides} />)}</div>
           {roll.vals.length > 30 && <p className="text-graphite mt-2 text-sm">+{roll.vals.length - 30}</p>}
           <p className="mt-4 text-graphite text-sm">{roll.expr}{roll.mod ? ` (${roll.mod > 0 ? "+" : ""}${roll.mod})` : ""}</p>
           <p className="font-display text-6xl font-bold">{roll.total}</p>
         </section>
       )}
-      <div className="flex flex-wrap items-center gap-4 rounded-[12px] border-[1.5px] border-ink p-4">
-        <button type="button" onClick={flip} className="rounded-full border-[1.5px] border-ink px-5 py-2 font-medium">🪙 {tr ? "Yazı tura at" : "Flip a coin"}</button>
+      <div className="flex flex-wrap items-center gap-4 rounded-[18px] border border-ink p-4">
+        <button type="button" onClick={flip} className="rounded-full border border-ink px-5 py-2 font-medium">🪙 {tr ? "Yazı tura at" : "Flip a coin"}</button>
         {coin && <span className="font-display text-3xl font-bold" aria-live="polite">{coin}</span>}
       </div>
       {hist.length > 1 && (

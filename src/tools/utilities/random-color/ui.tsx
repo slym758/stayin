@@ -36,14 +36,14 @@ export default function RandomColor() {
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <Choice label={tr ? "Tarz" : "Style"} value={style} onChange={setStyle} options={[{ value: "any", label: tr ? "Hepsi" : "Any" }, { value: "pastel", label: "Pastel" }, { value: "vivid", label: tr ? "Canlı" : "Vivid" }, { value: "dark", label: tr ? "Koyu" : "Dark" }, { value: "gray", label: tr ? "Gri tonları" : "Grays" }]} />
         <Choice label={tr ? "Adet" : "Count"} value={n} onChange={setN} options={[1, 3, 6, 12, 24].map((v) => ({ value: v, label: String(v) }))} />
-        <button type="button" onClick={() => setSeed((s) => s + 1)} className="rounded-full bg-[#FF5B1F] px-6 py-2.5 font-medium text-white">{tr ? "Yeni renkler" : "New colors"}</button>
+        <button type="button" onClick={() => setSeed((s) => s + 1)} className="rounded-full bg-ink shadow-[0_10px_24px_-12px_rgba(0,0,0,.6)] px-6 py-2.5 font-semibold text-[var(--paper-solid)]">{tr ? "Yeni renkler" : "New colors"}</button>
         <CopyButton text={colors.map((c) => c.hex).join(", ")} />
       </div>
       <ul className={`grid gap-3 ${n === 1 ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-3"}`}>
         {colors.map((c, i) => {
           const [r, g, b] = hexRgb(c.hex), fg = lum(c.hex) > 0.4 ? "#1A1915" : "#FFFFFF";
           return (
-            <li key={i} className="overflow-hidden rounded-[12px] border-[1.5px] border-ink">
+            <li key={i} className="overflow-hidden rounded-[18px] border border-ink">
               <div className={`flex items-end p-3 ${n === 1 ? "h-64" : "h-32"}`} style={{ background: c.hex, color: fg }}><span className="font-display text-xl font-bold uppercase">{c.hex}</span></div>
               <dl className="space-y-0.5 bg-paper p-3 font-mono text-xs">
                 {[["HEX", c.hex.toUpperCase()], ["RGB", `rgb(${r}, ${g}, ${b})`], ["HSL", `hsl(${c.h}, ${c.s}%, ${c.l}%)`]].map(([k, v]) => (

@@ -57,13 +57,13 @@ export default function BarcodeGenerator() {
       </div>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <Toggle label={tr ? "Altında yazısı" : "Show text"} checked={text} onChange={setText} />
-        <label className="text-sm font-medium">{tr ? "Renk" : "Color"}<input type="color" value={fg} onChange={(e) => setFg(e.currentTarget.value)} className="mt-1 block size-10 rounded-[10px] border-[1.5px] border-ink" /></label>
-        <label className="text-sm font-medium">{tr ? "Arka plan" : "Background"}<input type="color" value={bg} onChange={(e) => setBg(e.currentTarget.value)} className="mt-1 block size-10 rounded-[10px] border-[1.5px] border-ink" /></label>
+        <label className="text-sm font-medium">{tr ? "Renk" : "Color"}<input type="color" value={fg} onChange={(e) => setFg(e.currentTarget.value)} className="mt-1 block size-10 rounded-[14px] border border-ink" /></label>
+        <label className="text-sm font-medium">{tr ? "Arka plan" : "Background"}<input type="color" value={bg} onChange={(e) => setBg(e.currentTarget.value)} className="mt-1 block size-10 rounded-[14px] border border-ink" /></label>
       </div>
       {r.error ? <ErrorNote>{r.error}</ErrorNote> : (
         <>
           {/* SVG built locally from the user's own input by our encoder. */}
-          <div className="overflow-auto rounded-[14px] border-[1.5px] border-ink bg-white p-4 text-center [&>svg]:inline-block [&>svg]:max-w-full [&>svg]:h-auto" dangerouslySetInnerHTML={{ __html: r.svg! }} />
+          <div className="overflow-auto rounded-[14px] border border-ink bg-white p-4 text-center [&>svg]:inline-block [&>svg]:max-w-full [&>svg]:h-auto" dangerouslySetInnerHTML={{ __html: r.svg! }} />
           {r.e!.text !== value.replace(/\s|-/g, "") && <p className="text-sm">{tr ? "Kontrol basamağı eklendi: " : "Check digit added: "}<b className="font-mono">{r.e!.text}</b></p>}
           <div className="flex gap-2">
             <Button variant="primary" onClick={() => void png()}>PNG</Button>

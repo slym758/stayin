@@ -29,6 +29,7 @@
   --blob3: #c9b0ff;
   --blob4: #8ff0e4;
   --spot: rgba(255, 255, 255, 0.75);
+  --hl-mix: 38%;
   /* Accent of the category in view; pages set it from the category's pastel. */
   --cat: #f8c79e;
   color-scheme: light;
@@ -56,6 +57,7 @@
     --blob3: #a3164f;
     --blob4: #0b7a61;
     --spot: color-mix(in oklab, var(--cat) 40%, transparent);
+    --hl-mix: 22%;
     color-scheme: dark;
   }
 }
@@ -81,6 +83,7 @@
   --blob3: #a3164f;
   --blob4: #0b7a61;
   --spot: color-mix(in oklab, var(--cat) 40%, transparent);
+  --hl-mix: 22%;
   color-scheme: dark;
 }
 
@@ -306,4 +309,17 @@ body::before {
   .cat-tile {
     background: oklch(from var(--cat) calc(l - 0.17) calc(c * 2.6 + 0.04) h);
   }
+}
+
+/*
+ * Highlighted result (the main answer of a tool): a glass panel tinted with
+ * the category colour. Lighter tint in dark mode so light text stays legible.
+ */
+.hl {
+  background: color-mix(in oklab, var(--cat, #c7bff3) var(--hl-mix), var(--chalk));
+  color: var(--ink);
+  border-color: color-mix(in oklab, var(--cat, #c7bff3) 55%, var(--edge));
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
 }

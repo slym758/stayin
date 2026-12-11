@@ -29,7 +29,7 @@ export default function WordCounter() {
     <div className="space-y-4">
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-live="polite">
         {stats.map(([label, value]) => (
-          <div key={label} className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-3">
+          <div key={label} className="rounded-[18px] border border-ink bg-chalk p-3">
             <dt className="text-graphite text-sm">{label}</dt>
             <dd className="font-display text-2xl font-bold">{value}</dd>
           </div>
@@ -41,7 +41,7 @@ export default function WordCounter() {
         value={text}
         placeholder={c.placeholder}
         onChange={(e) => setText(e.currentTarget.value)}
-        className="min-h-80 w-full resize-y rounded-[12px] border-[1.5px] border-ink bg-paper p-4 text-base leading-relaxed"
+        className="min-h-80 w-full resize-y rounded-[18px] border border-ink bg-paper p-4 text-base leading-relaxed"
       />
     </div>
   );

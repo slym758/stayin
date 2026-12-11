@@ -59,7 +59,7 @@ export function ToolLayout({ children, aside, onReset }: { children: ReactNode; 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="order-2 min-w-0 space-y-6 lg:order-1">{children}</div>
-      <aside className="order-1 space-y-5 self-start rounded-[12px] border-[1.5px] border-ink bg-chalk p-4 lg:order-2">
+      <aside className="order-1 space-y-5 self-start rounded-[18px] border border-ink bg-chalk p-4 lg:order-2">
         {aside}
         <Button className="w-full" onClick={onReset}>
           {t.result.reset}
@@ -85,7 +85,7 @@ export function ToolLink({ id, children }: { id: string; children: ReactNode }) 
 
 export function Panel({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) {
   return (
-    <section className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-4">
+    <section className="rounded-[18px] border border-ink bg-chalk p-4">
       {(title || actions) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="font-semibold">{title}</h2>}

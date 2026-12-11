@@ -93,14 +93,14 @@ export default function ImageMetadata({ toolId }: ToolUiProps) {
     <ToolLayout onReset={() => setFiles([])} aside={ready && state.meta ? <Button className="w-full" variant="primary" onClick={() => downloadFile(new Blob([JSON.stringify(state.meta, null, 2)], { type: "application/json" }), renameFor(file.name, "application/json", "-metadata"))}>{c.json}</Button> : null}>
       {url && (
         // eslint-disable-next-line @next/next/no-img-element -- local blob preview
-        <img src={url} alt="" className="mx-auto max-h-72 rounded-[10px] border-[1.5px] border-ink" />
+        <img src={url} alt="" className="mx-auto max-h-72 rounded-[14px] border border-ink" />
       )}
       {!ready ? (
         <p aria-live="polite">{c.reading}</p>
       ) : (
         <>
           {lat !== undefined && lon !== undefined && (
-            <p role="status" className="rounded-[12px] border-[1.5px] border-ink bg-[#F5B7A5] p-4 text-sm text-[#1A1915]">
+            <p role="status" className="rounded-[18px] border border-ink hl p-4 text-sm">
               {c.gpsWarn} <ToolLink id="remove-image-metadata">{c.remover}</ToolLink>
             </p>
           )}
@@ -125,7 +125,7 @@ export default function ImageMetadata({ toolId }: ToolUiProps) {
                   </a>
                 </Panel>
               )}
-              <details className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-4">
+              <details className="rounded-[18px] border border-ink bg-chalk p-4">
                 <summary className="cursor-pointer font-semibold">{c.all} ({Object.keys(m).length})</summary>
                 <div className="mt-3">
                   <Rows rows={Object.entries(m).map(([k, v]) => [k, show(v, locale)])} />

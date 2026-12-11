@@ -38,7 +38,7 @@ export default function ThreadSplitter() {
           </div>
           <ol className="space-y-3">
             {posts.map((p, i) => (
-              <li key={i} className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-4">
+              <li key={i} className="rounded-[18px] border border-ink bg-chalk p-4">
                 <p className="text-sm leading-relaxed whitespace-pre-wrap">{p}</p>
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <span className="text-graphite font-mono text-xs">{[...p].length} / {limit}</span>

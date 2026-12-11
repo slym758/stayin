@@ -23,7 +23,7 @@ export default function FolderInspector() {
   const date = (t: number) => new Date(t).toLocaleString(locale === "tr" ? "tr-TR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
   return (
     <div className="space-y-4">
-      <label className="bg-orange inline-flex min-h-11 cursor-pointer items-center rounded-[10px] border-[1.5px] border-ink px-5 font-bold text-white">
+      <label className="bg-ink inline-flex min-h-11 cursor-pointer items-center rounded-full px-5 font-semibold text-[var(--paper-solid)]">
         {c.pick}
         <input type="file" className="sr-only" multiple {...{ webkitdirectory: "" }} onChange={(e) => setFiles([...(e.currentTarget.files ?? [])])} />
       </label>

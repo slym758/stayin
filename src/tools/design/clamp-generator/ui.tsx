@@ -35,7 +35,7 @@ export default function ClampGenerator() {
     >
       <div className="w-full space-y-4">
         <Slider label={c.view} value={o.view} min={280} max={1600} display={(v) => `${v}px → ${c.at}: ${num(at, 1)}px`} onChange={set("view")} />
-        <div className="mx-auto overflow-hidden border-[1.5px] border-dashed border-ink/40 p-4" style={{ width: `min(100%, ${o.view}px)` }}>
+        <div className="mx-auto overflow-hidden border border-dashed border-ink/40 p-4" style={{ width: `min(100%, ${o.view}px)` }}>
           <p className="font-display leading-tight font-black" style={{ fontSize: at }}>{c.sample}</p>
         </div>
       </div>

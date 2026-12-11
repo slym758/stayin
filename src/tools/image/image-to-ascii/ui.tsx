@@ -48,7 +48,7 @@ export default function ImageToAscii({ toolId }: ToolUiProps) {
       }
     >
       <Panel actions={<CopyButton text={art} />}>
-        <div className={`overflow-auto rounded-[10px] border-[1.5px] border-ink p-3 ${invert ? "bg-[#1A1915] text-[#F3EEE4]" : "bg-white text-[#1A1915]"}`}>
+        <div className={`overflow-auto rounded-[14px] border border-ink p-3 ${invert ? "bg-[#1A1915] text-[#F3EEE4]" : "bg-white text-[#1A1915]"}`}>
           <pre className="font-mono leading-[1.05]" style={{ fontSize: `${Math.max(4, Math.min(12, 900 / cols))}px` }}>{art}</pre>
         </div>
       </Panel>

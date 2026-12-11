@@ -39,7 +39,7 @@ export default function ComparePdf() {
         {([[c.a, a, setA], [c.b, b, setB]] as const).map(([label, f, set]) => (
           <div key={label}>
             <p className="mb-1 text-sm font-medium">{label}</p>
-            {f ? <p className="rounded-[10px] border-[1.5px] border-ink p-3 font-mono text-sm break-all">{f.name} · {formatBytes(f.size, locale)}</p> : <Dropzone compact accepts={["application/pdf"]} onFiles={(x) => set(x[0])} />}
+            {f ? <p className="rounded-[14px] border border-ink p-3 font-mono text-sm break-all">{f.name} · {formatBytes(f.size, locale)}</p> : <Dropzone compact accepts={["application/pdf"]} onFiles={(x) => set(x[0])} />}
           </div>
         ))}
       </div>

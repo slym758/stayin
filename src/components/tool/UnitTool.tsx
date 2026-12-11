@@ -6,7 +6,7 @@ import { useI18n } from "@/i18n/client";
 import { convert, nice, QUANTITIES } from "@/calc/units";
 import { CopyButton } from "@/components/ui/CopyButton";
 
-const sel = "mt-1 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-3 py-2 text-base";
+const sel = "mt-1 w-full rounded-[14px] border border-ink bg-paper px-3 py-2 text-base";
 
 /** Two-way unit converter for one quantity, or all of them when `quantity` is omitted. */
 export function UnitTool({ quantity }: { quantity?: string }) {
@@ -27,7 +27,7 @@ export function UnitTool({ quantity }: { quantity?: string }) {
       {!quantity && (
         <div className="flex flex-wrap gap-1.5">
           {Object.values(QUANTITIES).map((qq) => (
-            <button key={qq.id} type="button" aria-pressed={qid === qq.id} onClick={() => pick(qq.id)} className={`rounded-full border-[1.5px] border-ink px-3 py-1 text-sm ${qid === qq.id ? "bg-ink text-paper" : ""}`}>{qq[locale]}</button>
+            <button key={qq.id} type="button" aria-pressed={qid === qq.id} onClick={() => pick(qq.id)} className={`rounded-full border border-ink px-3 py-1 text-sm ${qid === qq.id ? "bg-ink text-paper" : ""}`}>{qq[locale]}</button>
           ))}
         </div>
       )}
@@ -40,10 +40,10 @@ export function UnitTool({ quantity }: { quantity?: string }) {
             <select value={from} onChange={(e) => setFrom(e.currentTarget.value)} className={sel}>{q.units.map((u) => <option key={u.id} value={u.id}>{name(u.id)}</option>)}</select>
           </label>
         </div>
-        <button type="button" aria-label={tr ? "Birimleri değiştir" : "Swap units"} onClick={() => { setFrom(to); setTo(from); }} className="mx-auto mb-1 rounded-full border-[1.5px] border-ink p-2.5 hover:bg-ink/5"><ArrowLeftRight className="size-5" aria-hidden /></button>
+        <button type="button" aria-label={tr ? "Birimleri değiştir" : "Swap units"} onClick={() => { setFrom(to); setTo(from); }} className="mx-auto mb-1 rounded-full border border-ink p-2.5 hover:bg-ink/5"><ArrowLeftRight className="size-5" aria-hidden /></button>
         <div className="space-y-2">
           <div className="text-sm font-medium">{tr ? "Sonuç" : "Result"}
-            <div className="mt-1 flex items-center justify-between gap-2 rounded-[10px] border-[1.5px] border-ink bg-[#FCE3D6] px-3 py-2 text-[#1A1915]" aria-live="polite">
+            <div className="mt-1 flex items-center justify-between gap-2 rounded-[14px] border border-ink hl px-3 py-2" aria-live="polite">
               <span className="font-display text-2xl font-bold break-all">{result}</span>
               <CopyButton compact text={result} />
             </div>
@@ -54,7 +54,7 @@ export function UnitTool({ quantity }: { quantity?: string }) {
         </div>
       </div>
       {Number.isFinite(x) && (
-        <section className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-4">
+        <section className="rounded-[18px] border border-ink bg-chalk p-4">
           <h2 className="font-display mb-2 text-lg font-bold">{tr ? `${nice(x, locale)} ${q.units.find((u) => u.id === from)!.sym} eşittir` : `${nice(x, locale)} ${q.units.find((u) => u.id === from)!.sym} equals`}</h2>
           <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
             {q.units.filter((u) => u.id !== from).map((u) => (

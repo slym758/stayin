@@ -7,7 +7,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { ErrorNote } from "@/components/tool/Panels";
 import { Choice, Toggle } from "@/components/tool/controls";
 
-const inp = "mt-1 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-3 py-2 font-mono";
+const inp = "mt-1 w-full rounded-[14px] border border-ink bg-paper px-3 py-2 font-mono";
 
 export default function RandomNumber() {
   const tr = useI18n().locale === "tr";
@@ -54,9 +54,9 @@ export default function RandomNumber() {
         {kind === "int" && <Toggle label={tr ? "Tekrarsız" : "No repeats"} checked={unique} onChange={setUnique} />}
         <Toggle label={tr ? "Sırala" : "Sort"} checked={sorted} onChange={setSorted} />
       </div>
-      <button type="button" onClick={() => setSeed((s) => s + 1)} className="rounded-full bg-[#FF5B1F] px-6 py-2.5 font-medium text-white">{tr ? "Yeniden üret" : "Generate again"}</button>
+      <button type="button" onClick={() => setSeed((s) => s + 1)} className="rounded-full bg-ink shadow-[0_10px_24px_-12px_rgba(0,0,0,.6)] px-6 py-2.5 font-semibold text-[var(--paper-solid)]">{tr ? "Yeniden üret" : "Generate again"}</button>
       {res.error ? <ErrorNote>{res.error}</ErrorNote> : (
-        <section className="rounded-[12px] border-[1.5px] border-ink bg-[#FCE3D6] p-4 text-[#1A1915]" aria-live="polite">
+        <section className="rounded-[18px] border border-ink hl p-4" aria-live="polite">
           <div className="mb-2 flex justify-end"><CopyButton text={text} compact /></div>
           <p className={`font-display font-bold break-words tabular-nums ${res.out!.length === 1 ? "text-center text-6xl" : "text-xl leading-relaxed"}`}>{text}</p>
         </section>

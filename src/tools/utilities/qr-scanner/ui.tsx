@@ -88,7 +88,7 @@ export default function QrScanner() {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <div className="space-y-3">
-        <div className="relative grid aspect-square place-items-center overflow-hidden rounded-[14px] border-[1.5px] border-ink bg-ink/5">
+        <div className="relative grid aspect-square place-items-center overflow-hidden rounded-[14px] border border-ink bg-ink/5">
           <video ref={video} muted playsInline className={`size-full object-cover ${cam ? "" : "hidden"}`} />
           {cam && <div className="pointer-events-none absolute inset-[18%] rounded-[18px] border-4 border-white/90 shadow-[0_0_0_999px_rgba(0,0,0,0.35)]" aria-hidden />}
           {!cam && <p className="text-graphite p-6 text-center text-sm">{tr ? "Kamerayı aç, görsel yükle ya da ekran görüntüsünü Ctrl+V ile yapıştır." : "Open the camera, upload an image or paste a screenshot with Ctrl+V."}</p>}
@@ -96,8 +96,8 @@ export default function QrScanner() {
         <canvas ref={canvas} className="hidden" />
         <div className="flex flex-wrap gap-2">
           {cam ? <button type="button" onClick={stop} className="rounded-full bg-ink px-5 py-2.5 font-medium text-paper">{tr ? "Kamerayı kapat" : "Stop camera"}</button>
-            : <button type="button" onClick={() => void start()} className="rounded-full bg-[#FF5B1F] px-5 py-2.5 font-medium text-white">📷 {tr ? "Kamerayla tara" : "Scan with camera"}</button>}
-          <label className="cursor-pointer rounded-full border-[1.5px] border-ink px-5 py-2.5 font-medium">{tr ? "Görsel seç" : "Choose image"}
+            : <button type="button" onClick={() => void start()} className="rounded-full bg-ink shadow-[0_10px_24px_-12px_rgba(0,0,0,.6)] px-5 py-2.5 font-semibold text-[var(--paper-solid)]">📷 {tr ? "Kamerayla tara" : "Scan with camera"}</button>}
+          <label className="cursor-pointer rounded-full border border-ink px-5 py-2.5 font-medium">{tr ? "Görsel seç" : "Choose image"}
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.currentTarget.files?.[0]; if (f) void fromFile(f); e.currentTarget.value = ""; }} />
           </label>
         </div>
@@ -106,13 +106,13 @@ export default function QrScanner() {
       <div aria-live="polite" className="space-y-3">
         {res && info ? (
           <>
-            <section className="rounded-[12px] border-[1.5px] border-ink bg-[#FCE3D6] p-4 text-[#1A1915]">
+            <section className="rounded-[18px] border border-ink hl p-4">
               <div className="mb-1 flex items-center justify-between gap-2"><span className="text-sm font-semibold">{info.kind} · {res.format.replace(/_/g, " ").toUpperCase()}</span><CopyButton text={res.text} compact /></div>
               <pre className="font-mono text-sm break-all whitespace-pre-wrap">{res.text}</pre>
             </section>
             {info.rows.length > 0 && <ResultRows rows={info.rows} />}
             {info.url && (
-              <p className="text-sm">{tr ? "Bağlantı: " : "Link: "}<a href={info.url} target="_blank" rel="noopener noreferrer nofollow" className="font-mono break-all text-[#FF5B1F] underline">{info.url}</a><br /><span className="text-graphite">{tr ? "Açmadan önce adresi kontrol et; QR kodlar sahte sitelere yönlendirebilir." : "Check the address before opening; QR codes can point to fake sites."}</span></p>
+              <p className="text-sm">{tr ? "Bağlantı: " : "Link: "}<a href={info.url} target="_blank" rel="noopener noreferrer nofollow" className="font-mono break-all underline">{info.url}</a><br /><span className="text-graphite">{tr ? "Açmadan önce adresi kontrol et; QR kodlar sahte sitelere yönlendirebilir." : "Check the address before opening; QR codes can point to fake sites."}</span></p>
             )}
           </>
         ) : <p className="text-graphite text-sm">{tr ? "Okunan içerik burada görünür. Görsel ve kamera görüntüsü cihazından çıkmaz." : "The decoded content shows here. Images and camera frames never leave your device."}</p>}

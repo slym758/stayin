@@ -47,15 +47,15 @@ export default function MockData() {
           <ul className="space-y-2">
             {fields.map((f, i) => (
               <li key={i} className="flex gap-2">
-                <input aria-label={tr ? "Alan adı" : "Field name"} value={f.name} onChange={(e) => set(i, { name: e.currentTarget.value })} className="min-w-0 flex-1 rounded-[10px] border-[1.5px] border-ink bg-paper px-2 py-1.5 font-mono text-sm" />
-                <select aria-label={tr ? "Veri türü" : "Data type"} value={f.kind} onChange={(e) => set(i, { kind: e.currentTarget.value as Kind })} className="rounded-[10px] border-[1.5px] border-ink bg-paper px-2 py-1.5 text-sm">
+                <input aria-label={tr ? "Alan adı" : "Field name"} value={f.name} onChange={(e) => set(i, { name: e.currentTarget.value })} className="min-w-0 flex-1 rounded-[14px] border border-ink bg-paper px-2 py-1.5 font-mono text-sm" />
+                <select aria-label={tr ? "Veri türü" : "Data type"} value={f.kind} onChange={(e) => set(i, { kind: e.currentTarget.value as Kind })} className="rounded-[14px] border border-ink bg-paper px-2 py-1.5 text-sm">
                   {KINDS.map((k) => <option key={k} value={k}>{LABELS[k][tr ? 0 : 1]}</option>)}
                 </select>
-                <button type="button" aria-label={tr ? "Alanı sil" : "Remove field"} onClick={() => setFields((fs) => fs.filter((_, j) => j !== i))} className="rounded-[10px] border-[1.5px] border-ink px-2.5">×</button>
+                <button type="button" aria-label={tr ? "Alanı sil" : "Remove field"} onClick={() => setFields((fs) => fs.filter((_, j) => j !== i))} className="rounded-[14px] border border-ink px-2.5">×</button>
               </li>
             ))}
           </ul>
-          <button type="button" onClick={() => setFields((fs) => [...fs, { name: `alan_${fs.length + 1}`, kind: "word" }])} className="mt-3 rounded-full border-[1.5px] border-ink px-3 py-1 text-sm">+ {tr ? "Alan ekle" : "Add field"}</button>
+          <button type="button" onClick={() => setFields((fs) => [...fs, { name: `alan_${fs.length + 1}`, kind: "word" }])} className="mt-3 rounded-full border border-ink px-3 py-1 text-sm">+ {tr ? "Alan ekle" : "Add field"}</button>
         </Box>
         <div className="grid grid-cols-2 gap-3">
           <NumberField label={tr ? "Satır sayısı" : "Rows"} value={count} min={1} max={10000} onChange={setCount} />

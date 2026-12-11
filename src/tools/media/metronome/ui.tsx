@@ -67,12 +67,12 @@ export default function Metronome() {
         </>
       }
     >
-      <div className="flex flex-col items-center gap-6 rounded-[12px] border-[1.5px] border-ink bg-chalk p-8">
+      <div className="flex flex-col items-center gap-6 rounded-[18px] border border-ink bg-chalk p-8">
         <p className="font-display text-6xl font-black">{bpm}</p>
         <p className="text-graphite">{tempoName(bpm, c.tempo)}</p>
         <div className="flex gap-3">
           {Array.from({ length: beats }, (_, i) => (
-            <span key={i} className={`size-6 rounded-full border-[1.5px] border-ink transition-colors ${beat === i ? (i === 0 && accent ? "bg-orange" : "bg-ink") : ""}`} />
+            <span key={i} className={`size-6 rounded-full border border-ink transition-colors ${beat === i ? (i === 0 && accent ? "bg-orange" : "bg-ink") : ""}`} />
           ))}
         </div>
         <Button variant="primary" onClick={() => setRunning((r) => !r)}>{running ? <><Square className="size-4" />{c.stop}</> : <><Play className="size-4" />{c.start}</>}</Button>

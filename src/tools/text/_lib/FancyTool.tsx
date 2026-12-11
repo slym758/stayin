@@ -14,13 +14,13 @@ export function FancyTool() {
     <div className="space-y-4">
       <label className="block text-sm font-medium">
         {locale === "tr" ? "Yazın" : "Your text"}
-        <input value={text} onChange={(e) => setText(e.currentTarget.value)} className="mt-1 w-full rounded-[12px] border-[1.5px] border-ink bg-paper p-3 text-lg" />
+        <input value={text} onChange={(e) => setText(e.currentTarget.value)} className="mt-1 w-full rounded-[18px] border border-ink bg-paper p-3 text-lg" />
       </label>
       <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {Object.entries(FANCY).map(([k, s]) => {
           const out = fancy(d || "Aa", k);
           return (
-            <li key={k} className="flex items-center gap-3 rounded-[12px] border-[1.5px] border-ink bg-chalk p-3">
+            <li key={k} className="flex items-center gap-3 rounded-[18px] border border-ink bg-chalk p-3">
               <div className="min-w-0 flex-1">
                 <p className="text-graphite text-xs">{s.name[locale]}</p>
                 <p className="truncate text-lg" lang="und">{out}</p>

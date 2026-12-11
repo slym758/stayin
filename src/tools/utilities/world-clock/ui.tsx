@@ -39,7 +39,7 @@ export default function WorldClock() {
         {zones.map((z) => {
           const diff = (offsetMinutes(z, now) - mine) / 60;
           return (
-            <li key={z} className="relative flex flex-col items-center gap-1 rounded-[12px] border-[1.5px] border-ink bg-chalk p-4 text-center">
+            <li key={z} className="relative flex flex-col items-center gap-1 rounded-[18px] border border-ink bg-chalk p-4 text-center">
               <button type="button" aria-label={tr ? `${name(z)} kaldır` : `Remove ${name(z)}`} onClick={() => setZones((x) => x.filter((y) => y !== z))} className="text-graphite absolute end-2 top-1 px-1">×</button>
               <Face date={now} zone={z} />
               <div className="font-semibold">{name(z)}</div>
@@ -52,7 +52,7 @@ export default function WorldClock() {
       </ul>
       <div className="flex flex-wrap items-end gap-2">
         <label className="min-w-0 flex-1 text-sm font-medium">{tr ? "Şehir ekle" : "Add a city"}
-          <select value={add} onChange={(e) => setAdd(e.currentTarget.value)} className="mt-1 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-3 py-2">
+          <select value={add} onChange={(e) => setAdd(e.currentTarget.value)} className="mt-1 w-full rounded-[14px] border border-ink bg-paper px-3 py-2">
             {(() => { try { return Intl.supportedValuesOf("timeZone"); } catch { return CITIES.map((c) => c[0]); } })().map((z) => <option key={z} value={z}>{z}</option>)}
           </select>
         </label>

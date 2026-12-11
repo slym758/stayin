@@ -51,11 +51,11 @@ export default function RandomStringTool() {
       </div>
       <Stats items={[[tr ? "Entropi" : "Entropy", `${Math.round(bits)} bit`], [tr ? "Karakter" : "Characters", String(list[0]?.length ?? 0)]]} />
       <div className="flex gap-2">
-        <button type="button" onClick={() => setSeed((s) => s + 1)} className="rounded-full bg-[#FF5B1F] px-6 py-2.5 font-medium text-white">{tr ? "Yeniden üret" : "Regenerate"}</button>
+        <button type="button" onClick={() => setSeed((s) => s + 1)} className="rounded-full bg-ink shadow-[0_10px_24px_-12px_rgba(0,0,0,.6)] px-6 py-2.5 font-semibold text-[var(--paper-solid)]">{tr ? "Yeniden üret" : "Regenerate"}</button>
         <CopyButton text={list.join("\n")} />
       </div>
       <ul className="space-y-1.5">
-        {list.map((s, i) => <li key={i} className="flex items-center gap-2 rounded-[10px] border-[1.5px] border-ink bg-chalk px-3 py-2"><code className="min-w-0 flex-1 font-mono text-sm break-all">{s}</code><CopyButton text={s} compact /></li>)}
+        {list.map((s, i) => <li key={i} className="flex items-center gap-2 rounded-[14px] border border-ink bg-chalk px-3 py-2"><code className="min-w-0 flex-1 font-mono text-sm break-all">{s}</code><CopyButton text={s} compact /></li>)}
       </ul>
       <p className="text-graphite text-sm">{tr ? "Değerler tarayıcının kriptografik rastgele üreteciyle (crypto.getRandomValues) üretilir ve hiçbir yere gönderilmez. API anahtarı ya da oturum sırrı için en az 128 bit önerilir." : "Values come from the browser's cryptographic generator (crypto.getRandomValues) and are never sent anywhere. Use at least 128 bits for API keys or session secrets."}</p>
     </div>

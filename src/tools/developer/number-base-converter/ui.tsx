@@ -51,7 +51,7 @@ export default function NumberBaseConverter() {
           spellCheck={false}
           aria-invalid={(value.base === base && n === null) || undefined}
           onChange={(e) => setValue({ text: e.currentTarget.value, base })}
-          className="mt-1 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-3 py-2 font-mono text-base"
+          className="mt-1 w-full rounded-[14px] border border-ink bg-paper px-3 py-2 font-mono text-base"
         />
         {grp && n !== null && value.base !== base && <span className="text-graphite mt-0.5 block font-mono text-xs break-all">{group(toBase(n, base), grp)}</span>}
       </label>

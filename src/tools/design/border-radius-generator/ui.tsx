@@ -35,7 +35,7 @@ export default function BorderRadius() {
         </>
       }
     >
-      <div className="border-[1.5px] border-ink" style={{ width: w, height: h, background: o.color, borderRadius: value }} />
+      <div className="border border-ink" style={{ width: w, height: h, background: o.color, borderRadius: value }} />
     </CssStudio>
   );
 }

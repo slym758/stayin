@@ -92,7 +92,7 @@ export default function RegexTester() {
           <p className="mb-1 text-sm font-medium" aria-live="polite">
             {res.ok ? (tr ? `${res.matches.length} eşleşme` : `${res.matches.length} match${res.matches.length === 1 ? "" : "es"}`) : "—"}
           </p>
-          <div className="min-h-48 rounded-[12px] border-[1.5px] border-ink bg-chalk p-3 text-sm leading-relaxed whitespace-pre-wrap break-words">{highlighted}</div>
+          <div className="min-h-48 rounded-[18px] border border-ink bg-chalk p-3 text-sm leading-relaxed whitespace-pre-wrap break-words">{highlighted}</div>
         </div>
       </div>
       {res.ok && res.matches.length > 0 && (

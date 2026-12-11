@@ -27,7 +27,7 @@ export default function ColorConverter() {
           <div className="flex-1"><TextField label={c.input} hint={c.hint} mono value={text} onChange={setText} /></div>
           <label className="mb-5 block">
             <span className="sr-only">{c.pick}</span>
-            <input type="color" value={f ? f.hex.slice(0, 7).toLowerCase() : "#000000"} onChange={(e) => setText(e.currentTarget.value.toUpperCase())} className="border-ink size-10 cursor-pointer rounded-[10px] border-[1.5px] bg-transparent" />
+            <input type="color" value={f ? f.hex.slice(0, 7).toLowerCase() : "#000000"} onChange={(e) => setText(e.currentTarget.value.toUpperCase())} className="border-ink size-10 cursor-pointer rounded-[14px] border bg-transparent" />
           </label>
         </div>
         {!f ? (
@@ -35,7 +35,7 @@ export default function ColorConverter() {
         ) : (
           <ul className="space-y-2">
             {(["hex", "rgb", "hsl"] as const).map((k) => (
-              <li key={k} className="bg-chalk border-ink flex items-center gap-3 rounded-[12px] border-[1.5px] p-3">
+              <li key={k} className="bg-chalk border-ink flex items-center gap-3 rounded-[18px] border p-3">
                 <span className="w-12 text-sm font-semibold uppercase">{k}</span>
                 <code className="flex-1 font-mono text-sm">{f[k]}</code>
                 <CopyButton text={f[k]} />
@@ -46,12 +46,12 @@ export default function ColorConverter() {
       </div>
       {color && f && (
         <div className="space-y-3">
-          <div className="border-ink h-32 rounded-[14px] border-[1.5px]" style={{ background: f.rgb }} />
+          <div className="border-ink h-32 rounded-[14px] border" style={{ background: f.rgb }} />
           <p className="text-sm font-medium">{c.contrast}</p>
           {([[WHITE, c.white], [BLACK, c.black]] as const).map(([fg, label]) => {
             const r = contrast(color, fg);
             return (
-              <div key={label} className="border-ink flex items-center justify-between rounded-[12px] border-[1.5px] p-3" style={{ background: f.hex.slice(0, 7), color: fg === WHITE ? "#fff" : "#000" }}>
+              <div key={label} className="border-ink flex items-center justify-between rounded-[18px] border p-3" style={{ background: f.hex.slice(0, 7), color: fg === WHITE ? "#fff" : "#000" }}>
                 <span className="font-semibold">{label}</span>
                 <span className="font-mono text-sm">{r}:1 · {grade(r)}</span>
               </div>

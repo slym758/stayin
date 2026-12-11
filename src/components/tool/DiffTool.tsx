@@ -35,8 +35,8 @@ export function DiffTool({ sampleA = "", sampleB = "", mono = true, defaultBy = 
   const da = useDeferredValue(a), db = useDeferredValue(b);
   const parts = useMemo(() => diffText(da, db, by, { ignoreCase, ignoreSpace }), [da, db, by, ignoreCase, ignoreSpace]);
   const stats = diffStats(parts, by);
-  const box = `w-full resize-y rounded-[12px] border-[1.5px] border-ink bg-paper p-3 text-sm leading-relaxed h-56 ${mono ? "font-mono" : ""}`;
-  const out = `min-h-24 overflow-auto rounded-[12px] border-[1.5px] border-ink bg-chalk p-3 text-sm leading-relaxed whitespace-pre-wrap break-words ${mono ? "font-mono" : ""}`;
+  const box = `w-full resize-y rounded-[18px] border border-ink bg-paper p-3 text-sm leading-relaxed h-56 ${mono ? "font-mono" : ""}`;
+  const out = `min-h-24 overflow-auto rounded-[18px] border border-ink bg-chalk p-3 text-sm leading-relaxed whitespace-pre-wrap break-words ${mono ? "font-mono" : ""}`;
   const changed = stats.added + stats.removed > 0;
 
   return (
@@ -62,7 +62,7 @@ export function DiffTool({ sampleA = "", sampleB = "", mono = true, defaultBy = 
         </span>
       </div>
       {!changed ? (
-        <p className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-3 text-sm">{c.same}</p>
+        <p className="rounded-[18px] border border-ink bg-chalk p-3 text-sm">{c.same}</p>
       ) : view === "inline" ? (
         <div className={out}><Render parts={parts} show="both" /></div>
       ) : (

@@ -38,10 +38,10 @@ export default function JwtGenerator() {
         <Choice<Alg> label={tr ? "Algoritma" : "Algorithm"} value={alg} onChange={setAlg} options={[{ value: "HS256", label: "HS256" }, { value: "HS384", label: "HS384" }, { value: "HS512", label: "HS512" }]} />
         <TextArea label={tr ? "Yük (payload, JSON)" : "Payload (JSON)"} value={payload} onChange={setPayload} rows={10} />
         <div className="flex flex-wrap gap-2 text-sm">
-          <button type="button" className="rounded-full border-[1.5px] border-ink px-3 py-1" onClick={() => addClaim("iat", now())}>iat = {tr ? "şimdi" : "now"}</button>
-          <button type="button" className="rounded-full border-[1.5px] border-ink px-3 py-1" onClick={() => addClaim("exp", now() + 3600)}>exp = +1 {tr ? "saat" : "hour"}</button>
-          <button type="button" className="rounded-full border-[1.5px] border-ink px-3 py-1" onClick={() => addClaim("exp", now() + 86400)}>exp = +1 {tr ? "gün" : "day"}</button>
-          <button type="button" className="rounded-full border-[1.5px] border-ink px-3 py-1" onClick={() => addClaim("nbf", now())}>nbf = {tr ? "şimdi" : "now"}</button>
+          <button type="button" className="rounded-full border border-ink px-3 py-1" onClick={() => addClaim("iat", now())}>iat = {tr ? "şimdi" : "now"}</button>
+          <button type="button" className="rounded-full border border-ink px-3 py-1" onClick={() => addClaim("exp", now() + 3600)}>exp = +1 {tr ? "saat" : "hour"}</button>
+          <button type="button" className="rounded-full border border-ink px-3 py-1" onClick={() => addClaim("exp", now() + 86400)}>exp = +1 {tr ? "gün" : "day"}</button>
+          <button type="button" className="rounded-full border border-ink px-3 py-1" onClick={() => addClaim("nbf", now())}>nbf = {tr ? "şimdi" : "now"}</button>
         </div>
         <TextInput label={tr ? "Gizli anahtar" : "Secret"} value={secret} onChange={setSecret} />
         {weak && <p className="text-graphite text-sm">{tr ? `Uyarı: ${alg} için anahtar en az ${{ HS256: 32, HS384: 48, HS512: 64 }[alg]} bayt olmalı; kısa anahtarlar kaba kuvvetle kırılabilir.` : `Warning: ${alg} needs a secret of at least ${{ HS256: 32, HS384: 48, HS512: 64 }[alg]} bytes; short secrets can be brute-forced.`}</p>}

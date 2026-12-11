@@ -94,7 +94,7 @@ export default function ImageViewer({ toolId }: ToolUiProps) {
     >
       <div
         ref={box}
-        className={`relative h-[70vh] cursor-grab touch-none overflow-hidden rounded-[12px] border-[1.5px] border-ink active:cursor-grabbing ${bgClass}`}
+        className={`relative h-[70vh] cursor-grab touch-none overflow-hidden rounded-[18px] border border-ink active:cursor-grabbing ${bgClass}`}
         onWheel={(e) => zoomTo(scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15))}
         onPointerDown={(e) => {
           const sx = e.clientX - pan.x;
@@ -121,9 +121,9 @@ export default function ImageViewer({ toolId }: ToolUiProps) {
         )}
         {files.length > 1 && (
           <>
-            <button type="button" aria-label={c.prev} onClick={() => go(-1)} onPointerDown={(e) => e.stopPropagation()} className="bg-paper absolute top-1/2 left-2 grid size-10 -translate-y-1/2 place-items-center rounded-full border-[1.5px] border-ink"><ChevronLeft size={18} aria-hidden="true" /></button>
-            <button type="button" aria-label={c.next} onClick={() => go(1)} onPointerDown={(e) => e.stopPropagation()} className="bg-paper absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-full border-[1.5px] border-ink"><ChevronRight size={18} aria-hidden="true" /></button>
-            <span className="bg-paper absolute bottom-2 left-1/2 -translate-x-1/2 rounded-md border-[1.5px] border-ink px-2 py-0.5 font-mono text-xs">{index + 1} / {files.length}</span>
+            <button type="button" aria-label={c.prev} onClick={() => go(-1)} onPointerDown={(e) => e.stopPropagation()} className="bg-paper absolute top-1/2 left-2 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-ink"><ChevronLeft size={18} aria-hidden="true" /></button>
+            <button type="button" aria-label={c.next} onClick={() => go(1)} onPointerDown={(e) => e.stopPropagation()} className="bg-paper absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-ink"><ChevronRight size={18} aria-hidden="true" /></button>
+            <span className="bg-paper absolute bottom-2 left-1/2 -translate-x-1/2 rounded-md border border-ink px-2 py-0.5 font-mono text-xs">{index + 1} / {files.length}</span>
           </>
         )}
       </div>

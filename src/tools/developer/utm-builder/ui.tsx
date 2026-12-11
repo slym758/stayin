@@ -47,13 +47,13 @@ export default function UtmBuilder() {
     <div className="space-y-4">
       <TextInput label={tr ? "Hedef adres" : "Destination URL"} value={url} onChange={setUrl} />
       <div className="flex flex-wrap gap-2">
-        {PRESETS.map(([n, p]) => <button key={n} type="button" onClick={() => setVals((v) => ({ ...v, ...p }))} className="rounded-full border-[1.5px] border-ink px-3 py-1 text-sm hover:bg-ink/5">{n}</button>)}
+        {PRESETS.map(([n, p]) => <button key={n} type="button" onClick={() => setVals((v) => ({ ...v, ...p }))} className="rounded-full border border-ink px-3 py-1 text-sm hover:bg-ink/5">{n}</button>)}
       </div>
       <Box>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {FIELDS.map(([k, l]) => <TextInput key={k} label={l[locale]} value={vals[k]} onChange={(v) => setVals((x) => ({ ...x, [k]: v }))} />)}
         </div>
-        <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[#FF5B1F]" checked={lower} onChange={(e) => setLower(e.currentTarget.checked)} />{tr ? "Küçük harfe çevir, boşlukları tire yap (raporlarda tekrar olmasın)" : "Lowercase and dash spaces (avoids duplicate rows in reports)"}</label>
+        <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[var(--ink)]" checked={lower} onChange={(e) => setLower(e.currentTarget.checked)} />{tr ? "Küçük harfe çevir, boşlukları tire yap (raporlarda tekrar olmasın)" : "Lowercase and dash spaces (avoids duplicate rows in reports)"}</label>
       </Box>
       {err ? <ErrorNote>{err}</ErrorNote> : <Output label={tr ? "Kampanya linki" : "Campaign URL"} value={out} rows={3} />}
     </div>

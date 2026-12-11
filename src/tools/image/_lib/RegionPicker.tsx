@@ -51,7 +51,7 @@ export function RegionPicker({ file, regions, onChange, removeLabel, hint }: Pro
   const style = (r: Rect) => ({ left: `${r.x * 100}%`, top: `${r.y * 100}%`, width: `${r.w * 100}%`, height: `${r.h * 100}%` });
 
   return (
-    <div className="mat rounded-[12px] border-[1.5px] border-ink bg-chalk p-4">
+    <div className="rounded-[18px] border border-ink bg-chalk p-4">
       <p className="text-graphite mb-3 text-center text-sm">{hint}</p>
       <div className="flex justify-center">
         <div ref={frame} onPointerDown={down} className="relative cursor-crosshair touch-none select-none">
@@ -64,7 +64,7 @@ export function RegionPicker({ file, regions, onChange, removeLabel, hint }: Pro
                 aria-label={`${removeLabel} ${i + 1}`}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => onChange(regions.filter((_, j) => j !== i))}
-                className="bg-paper absolute -top-3 -right-3 grid size-6 place-items-center rounded-full border-[1.5px] border-ink text-xs font-bold"
+                className="bg-paper absolute -top-3 -right-3 grid size-6 place-items-center rounded-full border border-ink text-xs font-bold"
               >
                 ×
               </button>

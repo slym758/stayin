@@ -60,7 +60,7 @@ export default function GradientGenerator() {
             <legend className="mb-1 text-sm font-medium">{c.presets}</legend>
             <div className="flex flex-wrap gap-2">
               {PRESETS.map((p) => (
-                <button key={p.join()} type="button" aria-label={p.join(" → ")} onClick={() => setColors(p)} className="size-9 rounded-[8px] border-[1.5px] border-ink" style={{ background: `linear-gradient(135deg, ${p.join(", ")})` }} />
+                <button key={p.join()} type="button" aria-label={p.join(" → ")} onClick={() => setColors(p)} className="size-9 rounded-[10px] border border-ink" style={{ background: `linear-gradient(135deg, ${p.join(", ")})` }} />
               ))}
             </div>
           </fieldset>

@@ -32,7 +32,7 @@ export default function UuidGenerator() {
         <Toggle label={c.upper} checked={upper} onChange={setUpper} />
         <Toggle label={c.hyphens} checked={hyphens} onChange={setHyphens} />
       </div>
-      <textarea readOnly suppressHydrationWarning aria-label="UUID" value={shown} className="bg-chalk border-ink h-64 w-full resize-y rounded-[12px] border-[1.5px] p-3 font-mono text-sm" />
+      <textarea readOnly suppressHydrationWarning aria-label="UUID" value={shown} className="bg-chalk border-ink h-64 w-full resize-y rounded-[18px] border p-3 font-mono text-sm" />
       <div className="flex gap-2">
         <Button variant="primary" onClick={() => regen()}><RefreshCw size={16} aria-hidden="true" />{t.common.generate}</Button>
         <CopyButton text={shown} />

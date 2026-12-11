@@ -57,7 +57,7 @@ export function CropBox({ file, rect, onChange, aspect, onNatural, label }: Prop
   };
 
   return (
-    <div className="mat flex justify-center rounded-[12px] border-[1.5px] border-ink bg-chalk p-4">
+    <div className="flex justify-center rounded-[18px] border border-ink bg-chalk p-4">
       <div ref={frame} className="relative touch-none select-none overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

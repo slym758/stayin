@@ -44,7 +44,7 @@ export default function HashGenerator() {
       {source === "text" ? (
         <div>
           <label htmlFor={id} className="mb-1 block text-sm font-medium">{c.input}</label>
-          <textarea id={id} value={text} onChange={(e) => setText(e.currentTarget.value)} className="bg-paper border-ink h-32 w-full resize-y rounded-[12px] border-[1.5px] p-3 font-mono text-sm" />
+          <textarea id={id} value={text} onChange={(e) => setText(e.currentTarget.value)} className="bg-paper border-ink h-32 w-full resize-y rounded-[18px] border p-3 font-mono text-sm" />
         </div>
       ) : file ? (
         <p className="text-sm">
@@ -58,7 +58,7 @@ export default function HashGenerator() {
         <>
           <ul className="space-y-2">
             {ALGORITHMS.map((a) => (
-              <li key={a} className={`bg-chalk flex items-center gap-3 rounded-[12px] border-[1.5px] p-3 ${matched === a ? "border-ok" : "border-ink"}`}>
+              <li key={a} className={`bg-chalk flex items-center gap-3 rounded-[18px] border p-3 ${matched === a ? "border-ok" : "border-ink"}`}>
                 <span className="w-20 shrink-0 text-sm font-semibold">{a}</span>
                 <code className="min-w-0 flex-1 font-mono text-sm break-all">{hashes ? hashes[a] : c.working}</code>
                 <CopyButton text={hashes?.[a] ?? ""} />

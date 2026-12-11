@@ -78,8 +78,8 @@ export default function HttpStatus() {
             <h2 className="font-display mb-2 text-lg font-bold">{label[locale]}</h2>
             <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {items.map(([c, n, t, e]) => (
-                <li key={c} className="flex gap-3 rounded-[12px] border-[1.5px] border-ink bg-chalk p-3">
-                  <span className={`h-fit rounded-[8px] border-[1.5px] border-ink px-2 py-0.5 font-mono font-bold text-[#1A1915] ${color}`}>{c}</span>
+                <li key={c} className="flex gap-3 rounded-[18px] border border-ink bg-chalk p-3">
+                  <span className={`h-fit rounded-[10px] border border-ink px-2 py-0.5 font-mono font-bold text-[#1A1915] ${color}`}>{c}</span>
                   <div><div className="font-semibold">{n}</div><p className="text-graphite text-sm">{tr ? t : e}</p></div>
                 </li>
               ))}

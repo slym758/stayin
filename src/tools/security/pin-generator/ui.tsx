@@ -27,11 +27,11 @@ export default function PinGenerator() {
         <Toggle label={tr ? "Tahmin edilebilir PIN'leri ele" : "Skip guessable PINs"} checked={avoid} onChange={setAvoid} />
       </div>
       <div className="flex gap-2">
-        <button type="button" onClick={() => setSeed((s) => s + 1)} className="rounded-full bg-[#FF5B1F] px-6 py-2.5 font-medium text-white">{tr ? "Yeniden üret" : "Regenerate"}</button>
+        <button type="button" onClick={() => setSeed((s) => s + 1)} className="rounded-full bg-ink shadow-[0_10px_24px_-12px_rgba(0,0,0,.6)] px-6 py-2.5 font-semibold text-[var(--paper-solid)]">{tr ? "Yeniden üret" : "Regenerate"}</button>
         <CopyButton text={pins.join("\n")} />
       </div>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-live="polite">
-        {pins.map((p, i) => <li key={i} className="flex items-center justify-between rounded-[10px] border-[1.5px] border-ink bg-chalk px-3 py-2"><span className="font-display text-2xl font-bold tracking-[0.2em] tabular-nums">{p}</span><CopyButton text={p} compact /></li>)}
+        {pins.map((p, i) => <li key={i} className="flex items-center justify-between rounded-[14px] border border-ink bg-chalk px-3 py-2"><span className="font-display text-2xl font-bold tracking-[0.2em] tabular-nums">{p}</span><CopyButton text={p} compact /></li>)}
       </ul>
       <p className="text-graphite text-sm">{tr ? `${len} haneli bir PIN için ${(10 ** len).toLocaleString("tr-TR")} olasılık vardır. Eleme açıkken 1111, 1234, 1987, 1212 ve 1221 gibi ilk denenen kalıplar üretilmez.` : `A ${len}-digit PIN has ${(10 ** len).toLocaleString("en-US")} possibilities. With skipping on, patterns tried first, like 1111, 1234, 1987, 1212 and 1221, are never produced.`}</p>
     </div>

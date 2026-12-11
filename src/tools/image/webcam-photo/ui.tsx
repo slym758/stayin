@@ -80,7 +80,7 @@ export default function WebcamPhoto({ toolId }: ToolUiProps) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="order-2 min-w-0 space-y-6 lg:order-1">
-        <div className="relative overflow-hidden rounded-[12px] border-[1.5px] border-ink bg-[#1A1915]">
+        <div className="relative overflow-hidden rounded-[18px] border border-ink bg-[#1A1915]">
           <video ref={video} playsInline muted className={`aspect-video w-full object-contain ${mirror ? "-scale-x-100" : ""} ${on ? "" : "hidden"}`} />
           {!on && (
             <div className="grid aspect-video place-items-center p-6 text-center text-[#F3EEE4]">
@@ -96,7 +96,7 @@ export default function WebcamPhoto({ toolId }: ToolUiProps) {
         </div>
         {shots.length > 0 && <ResultFiles toolId={toolId} inputs={[]} outputs={shots} />}
       </div>
-      <aside className="order-1 space-y-5 self-start rounded-[12px] border-[1.5px] border-ink bg-chalk p-4 lg:order-2">
+      <aside className="order-1 space-y-5 self-start rounded-[18px] border border-ink bg-chalk p-4 lg:order-2">
         <Button className="w-full" variant="primary" disabled={!on || count > 0} onClick={shoot}>
           <Camera size={18} aria-hidden="true" /> {c.shoot}
         </Button>

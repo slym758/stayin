@@ -57,9 +57,9 @@ export default function ImageToBase64({ toolId }: ToolUiProps) {
       <Panel actions={<CopyButton text={out} />}>
         {uri && (
           // eslint-disable-next-line @next/next/no-img-element -- local data preview
-          <img src={uri} alt="" className="mb-3 max-h-40 rounded-[8px] border-[1.5px] border-ink" />
+          <img src={uri} alt="" className="mb-3 max-h-40 rounded-[10px] border border-ink" />
         )}
-        <textarea readOnly value={out || c.working} spellCheck={false} className="bg-paper h-64 w-full resize-y rounded-[10px] border-[1.5px] border-ink p-3 font-mono text-xs break-all" />
+        <textarea readOnly value={out || c.working} spellCheck={false} className="bg-paper h-64 w-full resize-y rounded-[14px] border border-ink p-3 font-mono text-xs break-all" />
       </Panel>
     </ToolLayout>
   );

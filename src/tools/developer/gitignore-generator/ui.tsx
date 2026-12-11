@@ -59,13 +59,13 @@ export default function GitignoreGenerator() {
             <legend className="mb-1 text-sm font-medium">{GROUPS[g][tr ? 0 : 1]}</legend>
             <div className="flex flex-wrap gap-1.5">
               {Object.keys(T).filter((n) => T[n].group === g && n.toLowerCase().includes(q.toLowerCase())).map((n) => (
-                <button key={n} type="button" aria-pressed={sel.includes(n)} onClick={() => toggle(n)} className={`rounded-full border-[1.5px] border-ink px-3 py-1 text-sm ${sel.includes(n) ? "bg-ink text-paper" : ""}`}>{n === "Ortam (.env)" && !tr ? "Environment (.env)" : n}</button>
+                <button key={n} type="button" aria-pressed={sel.includes(n)} onClick={() => toggle(n)} className={`rounded-full border border-ink px-3 py-1 text-sm ${sel.includes(n) ? "bg-ink text-paper" : ""}`}>{n === "Ortam (.env)" && !tr ? "Environment (.env)" : n}</button>
               ))}
             </div>
           </fieldset>
         ))}
         <label className="block text-sm font-medium">{tr ? "Ek satırlar" : "Extra lines"}
-          <textarea rows={3} value={extra} onChange={(e) => setExtra(e.currentTarget.value)} className="mt-1 w-full rounded-[12px] border-[1.5px] border-ink bg-paper p-3 font-mono text-sm" />
+          <textarea rows={3} value={extra} onChange={(e) => setExtra(e.currentTarget.value)} className="mt-1 w-full rounded-[18px] border border-ink bg-paper p-3 font-mono text-sm" />
         </label>
       </div>
       <Output label=".gitignore" value={blocks.join("\n\n") + "\n"} rows={24} />

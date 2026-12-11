@@ -34,7 +34,7 @@ export function LoremTool() {
         <Toggle label={c.classic} checked={classic} onChange={setClassic} />
         <Toggle label={c.html} checked={html} onChange={setHtml} />
       </div>
-      <textarea readOnly value={text} aria-label="Lorem ipsum" className="h-80 w-full resize-y rounded-[12px] border-[1.5px] border-ink bg-chalk p-4 leading-relaxed" />
+      <textarea readOnly value={text} aria-label="Lorem ipsum" className="h-80 w-full resize-y rounded-[18px] border border-ink bg-chalk p-4 leading-relaxed" />
       <div className="flex flex-wrap gap-2">
         <CopyButton text={text} />
         <Button onClick={() => setSeed((s) => s + 1)}><RefreshCw size={16} aria-hidden="true" />{c.again}</Button>

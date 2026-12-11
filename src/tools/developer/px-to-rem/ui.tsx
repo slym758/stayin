@@ -24,10 +24,10 @@ export default function PxToRem() {
       <div className="max-w-xs"><NumberField label={tr ? "Kök yazı boyutu (px)" : "Root font size (px)"} value={root} min={1} max={100} onChange={setRoot} /></div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="text-sm font-medium">px
-          <input inputMode="decimal" value={px} onChange={(e) => { setPx(e.currentTarget.value); const n = Number(e.currentTarget.value); if (Number.isFinite(n)) setRem(round(n / root)); }} className="mt-1 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-3 py-2 font-mono text-2xl" />
+          <input inputMode="decimal" value={px} onChange={(e) => { setPx(e.currentTarget.value); const n = Number(e.currentTarget.value); if (Number.isFinite(n)) setRem(round(n / root)); }} className="mt-1 w-full rounded-[14px] border border-ink bg-paper px-3 py-2 font-mono text-2xl" />
         </label>
         <label className="text-sm font-medium">rem / em
-          <input inputMode="decimal" value={rem} onChange={(e) => { setRem(e.currentTarget.value); const n = Number(e.currentTarget.value); if (Number.isFinite(n)) setPx(round(n * root)); }} className="mt-1 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-3 py-2 font-mono text-2xl" />
+          <input inputMode="decimal" value={rem} onChange={(e) => { setRem(e.currentTarget.value); const n = Number(e.currentTarget.value); if (Number.isFinite(n)) setPx(round(n * root)); }} className="mt-1 w-full rounded-[14px] border border-ink bg-paper px-3 py-2 font-mono text-2xl" />
         </label>
       </div>
       <Box title={tr ? "Hızlı tablo" : "Quick table"}>
@@ -36,7 +36,7 @@ export default function PxToRem() {
         </div>
       </Box>
       <Box title={tr ? "CSS içindeki bütün px değerlerini çevir" : "Convert every px value in CSS"}>
-        <label className="mb-3 flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[#FF5B1F]" checked={skip1} onChange={(e) => setSkip1(e.currentTarget.checked)} />{tr ? "1px ve altını (kenarlıklar) olduğu gibi bırak" : "Leave 1px and below (borders) as px"}</label>
+        <label className="mb-3 flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[var(--ink)]" checked={skip1} onChange={(e) => setSkip1(e.currentTarget.checked)} />{tr ? "1px ve altını (kenarlıklar) olduğu gibi bırak" : "Leave 1px and below (borders) as px"}</label>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <TextArea label="CSS" value={css} onChange={setCss} rows={8} />
           <Output label={tr ? "Sonuç" : "Result"} value={converted} rows={8} />

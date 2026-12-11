@@ -58,7 +58,7 @@ export function FileTool<O extends Record<string, unknown>>({ toolId, options, c
           </div>
         )}
         {state.status === "error" && (
-          <p role="alert" className="text-danger rounded-[12px] border-[1.5px] border-current p-4">
+          <p role="alert" className="text-danger rounded-[18px] border border-current p-4">
             {t.errors[state.message] ?? format(t.result.failed, { reason: state.message })}
           </p>
         )}

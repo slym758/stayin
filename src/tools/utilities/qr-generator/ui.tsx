@@ -35,7 +35,7 @@ export default function QrGenerator() {
       {kind === "text" && (
         <div>
           <label htmlFor={areaId} className="mb-1 block text-sm font-medium">{c.content}</label>
-          <textarea id={areaId} value={text} onChange={(e) => setText(e.currentTarget.value)} className="bg-paper border-ink h-28 w-full resize-y rounded-[12px] border-[1.5px] p-3 text-sm" />
+          <textarea id={areaId} value={text} onChange={(e) => setText(e.currentTarget.value)} className="bg-paper border-ink h-28 w-full resize-y rounded-[18px] border p-3 text-sm" />
         </div>
       )}
       {kind === "wifi" && <WifiFields {...wifi} />}

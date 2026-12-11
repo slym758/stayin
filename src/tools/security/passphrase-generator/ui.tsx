@@ -47,10 +47,10 @@ export default function PassphraseGenerator() {
       </div>
       <Stats items={[[tr ? "Entropi" : "Entropy", `≈ ${Math.round(bits)} bit`], [tr ? "Güç" : "Strength", level], [tr ? "Kelime havuzu" : "Word pool", String(list.length)]]} />
       <div className="flex gap-2">
-        <button type="button" onClick={() => setSeed((s) => s + 1)} className="rounded-full bg-[#FF5B1F] px-6 py-2.5 font-medium text-white">{tr ? "Yeniden üret" : "Regenerate"}</button>
+        <button type="button" onClick={() => setSeed((s) => s + 1)} className="rounded-full bg-ink shadow-[0_10px_24px_-12px_rgba(0,0,0,.6)] px-6 py-2.5 font-semibold text-[var(--paper-solid)]">{tr ? "Yeniden üret" : "Regenerate"}</button>
       </div>
       <ul className="space-y-2" aria-live="polite">
-        {phrases.map((p, i) => <li key={i} className={`flex items-center gap-2 rounded-[10px] border-[1.5px] border-ink px-3 py-2.5 ${i === 0 ? "bg-[#FCE3D6] text-[#1A1915]" : "bg-chalk"}`}><code className={`min-w-0 flex-1 font-mono break-all ${i === 0 ? "text-lg font-semibold" : "text-sm"}`}>{p}</code><CopyButton text={p} compact /></li>)}
+        {phrases.map((p, i) => <li key={i} className={`flex items-center gap-2 rounded-[14px] border border-ink px-3 py-2.5 ${i === 0 ? "hl" : "bg-chalk"}`}><code className={`min-w-0 flex-1 font-mono break-all ${i === 0 ? "text-lg font-semibold" : "text-sm"}`}>{p}</code><CopyButton text={p} compact /></li>)}
       </ul>
       <p className="text-graphite text-sm">{tr ? "Kelimeler kriptografik rastgele üreteçle seçilir. Güç, saldırganın kelime listesini bildiği varsayımıyla hesaplanır; ana parola için 6 ya da daha fazla kelime önerilir." : "Words are chosen with the cryptographic random generator. Strength assumes the attacker knows the word list; use 6 or more words for a master password."}</p>
     </div>

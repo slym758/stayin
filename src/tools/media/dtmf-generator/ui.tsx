@@ -40,7 +40,7 @@ export default function DtmfGenerator() {
     >
       <div className="grid max-w-72 grid-cols-4 gap-2">
         {KEYS.map((k) => (
-          <button key={k} type="button" title={`${DTMF[k][0]} + ${DTMF[k][1]} Hz`} onClick={() => press(k)} className="hover:bg-hover font-display min-h-14 rounded-[10px] border-[1.5px] border-ink text-xl font-bold">{k}</button>
+          <button key={k} type="button" title={`${DTMF[k][0]} + ${DTMF[k][1]} Hz`} onClick={() => press(k)} className="hover:bg-hover font-display min-h-14 rounded-[14px] border border-ink text-xl font-bold">{k}</button>
         ))}
       </div>
     </SynthTool>

@@ -47,7 +47,7 @@ export default function JsonDiff() {
                 <div className="mb-2 flex justify-end"><CopyButton text={report} /></div>
                 <ul className="space-y-1.5 font-mono text-sm">
                   {changes.slice(0, 2000).map((c, i) => (
-                    <li key={i} className={`rounded-[8px] border-s-4 px-3 py-1.5 ${STYLE[c.kind]}`}>
+                    <li key={i} className={`rounded-[10px] border-s-4 px-3 py-1.5 ${STYLE[c.kind]}`}>
                       <span className="font-sans text-xs font-semibold uppercase">{label[c.kind]}</span> <span className="font-semibold">{c.path}</span>
                       <div className="break-all">{c.kind === "changed" ? <><span className="line-through opacity-70">{show(c.from)}</span> → {show(c.to)}</> : show(c.kind === "added" ? c.to : c.from)}</div>
                     </li>

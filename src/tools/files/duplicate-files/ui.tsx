@@ -40,7 +40,7 @@ export default function DuplicateFiles() {
   if (!files.length) return (
     <div className="space-y-3">
       <Dropzone accepts={["*/*"]} multiple onFiles={setFiles} />
-      <label className="hover:bg-hover inline-flex min-h-10 cursor-pointer items-center rounded-[10px] border-[1.5px] border-ink px-4 text-sm font-medium">
+      <label className="hover:bg-hover inline-flex min-h-10 cursor-pointer items-center rounded-[14px] border border-ink px-4 text-sm font-medium">
         {c.folder}
         <input type="file" className="sr-only" multiple {...{ webkitdirectory: "" }} onChange={(e) => setFiles([...(e.currentTarget.files ?? [])])} />
       </label>

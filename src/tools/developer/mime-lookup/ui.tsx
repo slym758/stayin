@@ -41,7 +41,7 @@ export default function MimeLookup() {
   return (
     <div className="space-y-4">
       <TextInput label={tr ? "Uzantı, dosya adı ya da MIME türü (.webp, rapor.xlsx, video/…)" : "Extension, file name or MIME type (.webp, report.xlsx, video/…)"} value={q} onChange={setQ} />
-      <div className="overflow-x-auto rounded-[12px] border-[1.5px] border-ink bg-chalk">
+      <div className="overflow-x-auto rounded-[18px] border border-ink bg-chalk">
         <table className="w-full text-left text-sm">
           <thead className="text-graphite"><tr><th className="px-3 py-2">{tr ? "Uzantı" : "Extension"}</th><th className="px-3 py-2">MIME</th><th className="px-3 py-2">{tr ? "Açıklama" : "Description"}</th><th /></tr></thead>
           <tbody>

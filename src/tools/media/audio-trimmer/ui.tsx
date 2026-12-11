@@ -76,7 +76,7 @@ export default function AudioTrimmer({ toolId }: ToolUiProps) {
 
   return (
     <div className="space-y-5">
-      <svg viewBox="0 0 300 60" preserveAspectRatio="none" className="bg-chalk border-ink h-28 w-full rounded-[12px] border-[1.5px]" aria-hidden="true">
+      <svg viewBox="0 0 300 60" preserveAspectRatio="none" className="bg-chalk border-ink h-28 w-full rounded-[18px] border" aria-hidden="true">
         <rect x={(a / d) * 300} width={((b - a) / d) * 300} height="60" className="fill-orange/20" />
         {wave.map((p, i) => <rect key={i} x={i} y={30 - p * 28} width="0.7" height={Math.max(0.5, p * 56)} className={i / 300 >= a / d && i / 300 <= b / d ? "fill-ink" : "fill-graphite/40"} />)}
       </svg>

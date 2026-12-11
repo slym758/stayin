@@ -52,11 +52,11 @@ export default function RandomName() {
         <Choice label={tr ? "Adet" : "Count"} value={n} onChange={setN} options={[1, 5, 10, 25, 50].map((v) => ({ value: v, label: String(v) }))} />
       </div>
       <div className="flex gap-2">
-        <button type="button" onClick={() => setSeed((s) => s + 1)} className="rounded-full bg-[#FF5B1F] px-6 py-2.5 font-medium text-white">{tr ? "Yeni isimler" : "New names"}</button>
+        <button type="button" onClick={() => setSeed((s) => s + 1)} className="rounded-full bg-ink shadow-[0_10px_24px_-12px_rgba(0,0,0,.6)] px-6 py-2.5 font-semibold text-[var(--paper-solid)]">{tr ? "Yeni isimler" : "New names"}</button>
         <CopyButton text={names.join("\n")} />
       </div>
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
-        {names.map((x, i) => <li key={i} className="flex items-center justify-between rounded-[10px] border-[1.5px] border-ink bg-chalk px-3 py-2"><span className="font-medium">{x}</span><CopyButton text={x} compact /></li>)}
+        {names.map((x, i) => <li key={i} className="flex items-center justify-between rounded-[14px] border border-ink bg-chalk px-3 py-2"><span className="font-medium">{x}</span><CopyButton text={x} compact /></li>)}
       </ul>
       <p className="text-graphite text-sm">{tr ? "İsimler rastgele birleştirilir; gerçek bir kişiyle eşleşmesi tesadüftür. Test verisi, karakter adı ya da örnek içerik için." : "Names are combined at random; any match with a real person is coincidence. For test data, characters or sample content."}</p>
     </div>

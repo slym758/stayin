@@ -88,12 +88,12 @@ export function Generator({ draw, width, height, controls, name, below, formats 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="order-2 min-w-0 space-y-6 lg:order-1">
-        <figure className="flex justify-center rounded-[12px] border-[1.5px] border-ink bg-[repeating-conic-gradient(var(--line)_0_25%,transparent_0_50%)] bg-[length:16px_16px] p-4">
+        <figure className="flex justify-center rounded-[18px] border border-ink bg-[repeating-conic-gradient(var(--line)_0_25%,transparent_0_50%)] bg-[length:16px_16px] p-4">
           <canvas ref={ref} aria-label={c.preview} className="max-h-[65vh] max-w-full rounded-[4px] shadow-[0_2px_12px_rgba(0,0,0,.12)]" style={{ aspectRatio: `${w} / ${h}` }} />
         </figure>
         {below}
       </div>
-      <aside className="order-1 space-y-5 self-start rounded-[12px] border-[1.5px] border-ink bg-chalk p-4 lg:order-2">
+      <aside className="order-1 space-y-5 self-start rounded-[18px] border border-ink bg-chalk p-4 lg:order-2">
         {controls}
         {formats.length > 1 && (
           <Choice<Fmt> label={c.format} value={fmt} onChange={setFmt} options={formats.map((f) => ({ value: f, label: f.split("/")[1].replace("jpeg", "JPG").toUpperCase() }))} />

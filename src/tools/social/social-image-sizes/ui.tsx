@@ -53,7 +53,7 @@ export default function SocialImageSizes() {
                   <td className="py-2 pr-3">{tr ? a : b}</td>
                   <td className="py-2 pr-3"><span className="inline-flex items-center gap-2 font-mono">{w} × {h}<CopyButton compact text={`${w}x${h}`} /></span></td>
                   <td className="py-2 pr-3 font-mono">{w / g > 50 ? (w / h).toFixed(2) + ":1" : `${w / g}:${h / g}`}</td>
-                  <td className="py-2"><span className="block rounded-[3px] border-[1.5px] border-ink bg-[#ff8a5b]/60" style={{ width: sw, height: sh }} /></td>
+                  <td className="py-2"><span className="block rounded-[3px] border border-ink bg-[#ff8a5b]/60" style={{ width: sw, height: sh }} /></td>
                 </tr>
               );
             })}

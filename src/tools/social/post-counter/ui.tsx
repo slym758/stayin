@@ -21,7 +21,7 @@ export default function PostCounter() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="space-y-2">
         <label htmlFor={id} className="block text-sm font-medium">{c.text}</label>
-        <textarea id={id} value={text} onChange={(e) => setText(e.currentTarget.value)} className="bg-paper border-ink h-72 w-full resize-y rounded-[12px] border-[1.5px] p-3 text-sm leading-relaxed" />
+        <textarea id={id} value={text} onChange={(e) => setText(e.currentTarget.value)} className="bg-paper border-ink h-72 w-full resize-y rounded-[18px] border p-3 text-sm leading-relaxed" />
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span>{graphemes(text)} · {c.words}: {words} · {c.tags}: {tags.length}</span>
           <span className="ml-auto"><CopyButton text={text} /></span>
@@ -33,7 +33,7 @@ export default function PostCounter() {
           const over = n > p.limit;
           const pct = Math.min(100, (n / p.limit) * 100);
           return (
-            <li key={p.id} className="bg-chalk border-ink rounded-[12px] border-[1.5px] px-3 py-2">
+            <li key={p.id} className="bg-chalk border-ink rounded-[18px] border px-3 py-2">
               <div className="flex items-baseline justify-between gap-2 text-sm">
                 <span className="font-semibold">{c.names[p.id] ?? p.name}</span>
                 <span className={`font-mono ${over ? "text-danger font-semibold" : ""}`}>

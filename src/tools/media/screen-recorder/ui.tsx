@@ -92,13 +92,13 @@ export default function ScreenRecorder({ toolId }: ToolUiProps) {
   return (
     <div className="space-y-4">
       {state === "idle" && (
-        <div className="bg-chalk border-ink space-y-4 rounded-[14px] border-[1.5px] p-6 text-center">
+        <div className="bg-chalk border-ink space-y-4 rounded-[14px] border p-6 text-center">
           <Button variant="primary" onClick={() => void start()}><Circle size={16} className="fill-current" aria-hidden="true" />{c.start}</Button>
           <div className="flex justify-center"><Toggle label={c.mic} checked={mic} onChange={setMic} /></div>
         </div>
       )}
       {state === "recording" && (
-        <div className="bg-chalk border-ink flex flex-wrap items-center justify-center gap-4 rounded-[14px] border-[1.5px] p-6" aria-live="polite">
+        <div className="bg-chalk border-ink flex flex-wrap items-center justify-center gap-4 rounded-[14px] border p-6" aria-live="polite">
           <span className="text-danger flex items-center gap-2 font-semibold"><Circle size={12} className="animate-pulse fill-current" aria-hidden="true" />{c.recording}</span>
           <span className="font-mono">{mmss} · {formatBytes(size, locale)}</span>
           <Button variant="primary" onClick={() => rec.current?.stop()}><Square size={16} className="fill-current" aria-hidden="true" />{c.stop}</Button>
@@ -107,7 +107,7 @@ export default function ScreenRecorder({ toolId }: ToolUiProps) {
       {error && <p role="alert" className="text-danger">{error}</p>}
       {state === "done" && result && (
         <>
-          <video src={preview} controls className="border-ink max-h-[60vh] w-full rounded-[12px] border-[1.5px] bg-black" />
+          <video src={preview} controls className="border-ink max-h-[60vh] w-full rounded-[18px] border bg-black" />
           <ResultFiles toolId={toolId} inputs={[]} outputs={[result]} />
           <Button onClick={() => { setResult(null); setState("idle"); }}>{c.again}</Button>
         </>

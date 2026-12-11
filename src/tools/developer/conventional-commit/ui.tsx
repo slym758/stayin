@@ -40,7 +40,7 @@ export default function ConventionalCommit() {
           <legend className="mb-1 text-sm font-medium">{tr ? "Tür" : "Type"}</legend>
           <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
             {TYPES.map(([t, a, b]) => (
-              <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)} className={`rounded-[10px] border-[1.5px] border-ink px-3 py-1.5 text-start text-sm ${type === t ? "bg-ink text-paper" : ""}`}>
+              <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)} className={`rounded-[14px] border border-ink px-3 py-1.5 text-start text-sm ${type === t ? "bg-ink text-paper" : ""}`}>
                 <span className="font-mono font-semibold">{t}</span> · {tr ? a : b}
               </button>
             ))}

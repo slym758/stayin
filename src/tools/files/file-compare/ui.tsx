@@ -41,14 +41,14 @@ export default function FileCompare() {
         {([[c.a, a, setA], [c.b, b, setB]] as const).map(([label, f, set]) => (
           <div key={label}>
             <p className="mb-1 text-sm font-medium">{label}</p>
-            {f ? <p className="rounded-[10px] border-[1.5px] border-ink p-3 font-mono text-sm break-all">{f.name} · {formatBytes(f.size, locale)}</p> : <Dropzone compact accepts={["*/*"]} onFiles={(x) => set(x[0])} />}
+            {f ? <p className="rounded-[14px] border border-ink p-3 font-mono text-sm break-all">{f.name} · {formatBytes(f.size, locale)}</p> : <Dropzone compact accepts={["*/*"]} onFiles={(x) => set(x[0])} />}
           </div>
         ))}
       </div>
       {(a || b) && <Button onClick={() => { setA(null); setB(null); }}>{c.other}</Button>}
       {r && (
         <>
-          <p className={`rounded-[12px] border-[1.5px] border-ink p-4 font-display text-xl font-bold ${r.first < 0 ? "bg-[#aee0c8]" : "bg-[#f3b3c5]"} text-[#1a1915]`}>{r.first < 0 ? c.same : c.differ}</p>
+          <p className={`rounded-[18px] border border-ink p-4 font-display text-xl font-bold ${r.first < 0 ? "bg-[#aee0c8]" : "bg-[#f3b3c5]"} text-[#1a1915]`}>{r.first < 0 ? c.same : c.differ}</p>
           <Box>
             <ResultRows rows={[[`SHA-256 · ${c.a}`, r.hashA], [`SHA-256 · ${c.b}`, r.hashB], [c.size, `${r.a.length} / ${r.b.length}`], [c.first, r.first >= 0 ? `0x${r.first.toString(16)} (${r.first})` : null], [c.diff, r.first >= 0 ? String(r.diff) : null]]} />
           </Box>

@@ -74,12 +74,12 @@ export default function FileInspector() {
   return (
     <div className="space-y-4">
       {(mismatch || exe) && (
-        <p role="alert" className="text-danger flex items-start gap-2 rounded-[12px] border-[1.5px] border-current p-3 text-sm font-medium">
+        <p role="alert" className="text-danger flex items-start gap-2 rounded-[18px] border border-current p-3 text-sm font-medium">
           <AlertTriangle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
           {exe ? c.exe : c.mismatch.replace("{real}", info!.sniffed!.label)}
         </p>
       )}
-      <dl className="bg-chalk border-ink divide-line divide-y rounded-[12px] border-[1.5px]">
+      <dl className="bg-chalk border-ink divide-line divide-y rounded-[18px] border">
         {rows.filter(([, v]) => v).map(([k, v]) => (
           <div key={k} className="grid gap-1 p-3 sm:grid-cols-[200px_1fr]">
             <dt className="text-graphite text-sm">{k}</dt>

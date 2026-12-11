@@ -48,13 +48,13 @@ export default function TimestampConverter() {
           <span className="text-graphite text-sm">{tr ? "Şu an (Unix saniye)" : "Now (Unix seconds)"}</span>
           <span className="font-display text-3xl font-bold tabular-nums">{Math.floor(now / 1000)}</span>
           <CopyButton compact text={String(Math.floor(now / 1000))} />
-          <button type="button" className="rounded-full border-[1.5px] border-ink px-3 py-1 text-sm" onClick={() => setInput(String(Math.floor(Date.now() / 1000)))}>{tr ? "Bunu kullan" : "Use it"}</button>
+          <button type="button" className="rounded-full border border-ink px-3 py-1 text-sm" onClick={() => setInput(String(Math.floor(Date.now() / 1000)))}>{tr ? "Bunu kullan" : "Use it"}</button>
         </div>
       </Box>
       <TextInput label={tr ? "Zaman damgası ya da tarih (1767225600, 2026-01-01T09:30, …)" : "Timestamp or date (1767225600, 2026-01-01T09:30, …)"} value={input} onChange={setInput} invalid={!valid} />
       <label className="block max-w-sm text-sm font-medium">
         {tr ? "Saat dilimi" : "Time zone"}
-        <select value={tz} onChange={(e) => setTz(e.currentTarget.value)} className="mt-1 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-3 py-2">
+        <select value={tz} onChange={(e) => setTz(e.currentTarget.value)} className="mt-1 w-full rounded-[14px] border border-ink bg-paper px-3 py-2">
           {zones.map((z) => <option key={z}>{z}</option>)}
         </select>
       </label>

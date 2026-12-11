@@ -71,7 +71,7 @@ export default function ImageCompare({ toolId }: ToolUiProps) {
         {[0, 1].map((i) => (
           <div key={i}>
             <p className="mb-2 font-semibold">{i ? c.second : c.first}</p>
-            {files[i] ? <p className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-4 font-mono text-sm">{files[i].name} · {formatBytes(files[i].size, locale)}</p> : <Dropzone compact accepts={IMAGE_TYPES} onFiles={add(i as 0 | 1)} />}
+            {files[i] ? <p className="rounded-[18px] border border-ink bg-chalk p-4 font-mono text-sm">{files[i].name} · {formatBytes(files[i].size, locale)}</p> : <Dropzone compact accepts={IMAGE_TYPES} onFiles={add(i as 0 | 1)} />}
           </div>
         ))}
       </div>

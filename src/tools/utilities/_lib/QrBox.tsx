@@ -45,16 +45,16 @@ export function QrBox({ payload, empty, file = "qr", children }: { payload: stri
         {children}
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <Choice label={c.level} value={level} onChange={setLevel} options={(["L", "M", "Q", "H"] as const).map((v) => ({ value: v, label: v }))} />
-          <label className="text-sm font-medium">{c.fg}<input type="color" value={fg} onChange={(e) => setFg(e.currentTarget.value)} className="border-ink mt-1 block size-10 rounded-[10px] border-[1.5px]" /></label>
-          <label className="text-sm font-medium">{c.bg}<input type="color" value={bg} onChange={(e) => setBg(e.currentTarget.value)} className="border-ink mt-1 block size-10 rounded-[10px] border-[1.5px]" /></label>
+          <label className="text-sm font-medium">{c.fg}<input type="color" value={fg} onChange={(e) => setFg(e.currentTarget.value)} className="border-ink mt-1 block size-10 rounded-[14px] border" /></label>
+          <label className="text-sm font-medium">{c.bg}<input type="color" value={bg} onChange={(e) => setBg(e.currentTarget.value)} className="border-ink mt-1 block size-10 rounded-[14px] border" /></label>
         </div>
         <Slider label={c.size} value={size} min={128} max={2048} step={64} display={(v) => `${v} px`} onChange={setSize} />
         {payload && (
-          <details className="text-sm"><summary className="text-graphite cursor-pointer">{c.payload}</summary><pre className="mt-1 overflow-auto rounded-[10px] border-[1.5px] border-ink/30 bg-chalk p-3 font-mono text-xs whitespace-pre-wrap">{payload}</pre></details>
+          <details className="text-sm"><summary className="text-graphite cursor-pointer">{c.payload}</summary><pre className="mt-1 overflow-auto rounded-[14px] border border-ink/30 bg-chalk p-3 font-mono text-xs whitespace-pre-wrap">{payload}</pre></details>
         )}
       </div>
       <div className="space-y-3">
-        <div className="border-ink grid aspect-square place-items-center overflow-hidden rounded-[14px] border-[1.5px] bg-white">
+        <div className="border-ink grid aspect-square place-items-center overflow-hidden rounded-[14px] border bg-white">
           {!payload ? <p className="text-graphite p-4 text-center text-sm">{empty}</p>
             : error ? <p role="alert" className="text-danger p-4 text-center text-sm">{error}</p>
             // The SVG is generated locally by the qrcode library from the user's own input.

@@ -47,7 +47,7 @@ export default function ChmodCalculator() {
     <div className="space-y-4">
       <TextInput label={tr ? "Sayısal (755) ya da sembolik (rwxr-xr-x) izin" : "Numeric (755) or symbolic (rwxr-xr-x)"} value={text} invalid={parseInput(text) === null} onChange={(v) => { setText(v); const m = parseInput(v); if (m !== null) setMode(m); }} />
       <div className="flex flex-wrap gap-2">
-        {PRESETS.map((p) => <button key={p} type="button" onClick={() => set(parseInt(p, 8))} className="rounded-full border-[1.5px] border-ink px-3 py-1 font-mono text-sm hover:bg-ink/5">{p}</button>)}
+        {PRESETS.map((p) => <button key={p} type="button" onClick={() => set(parseInt(p, 8))} className="rounded-full border border-ink px-3 py-1 font-mono text-sm hover:bg-ink/5">{p}</button>)}
       </div>
       <Box>
         <table className="w-full text-center text-sm">
@@ -58,7 +58,7 @@ export default function ChmodCalculator() {
                 <th className="py-2 text-start font-medium">{p[locale]}</th>
                 {[6, 3, 0].map((sh) => {
                   const bit = p.bit << sh;
-                  return <td key={sh}><input type="checkbox" className="size-5 accent-[#FF5B1F]" aria-label={`${WHO[[6, 3, 0].indexOf(sh)][locale]} ${p[locale]}`} checked={!!(mode & bit)} onChange={() => set(mode ^ bit)} /></td>;
+                  return <td key={sh}><input type="checkbox" className="size-5 accent-[var(--ink)]" aria-label={`${WHO[[6, 3, 0].indexOf(sh)][locale]} ${p[locale]}`} checked={!!(mode & bit)} onChange={() => set(mode ^ bit)} /></td>;
                 })}
               </tr>
             ))}
@@ -66,7 +66,7 @@ export default function ChmodCalculator() {
         </table>
         <div className="mt-3 flex flex-wrap gap-4 text-sm">
           {SPECIAL.map((s) => (
-            <label key={s.bit} className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-[#FF5B1F]" checked={!!(mode & (s.bit << 9))} onChange={() => set(mode ^ (s.bit << 9))} />{s[locale]}</label>
+            <label key={s.bit} className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-[var(--ink)]" checked={!!(mode & (s.bit << 9))} onChange={() => set(mode ^ (s.bit << 9))} />{s[locale]}</label>
           ))}
         </div>
       </Box>

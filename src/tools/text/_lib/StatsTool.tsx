@@ -40,7 +40,7 @@ export function StatsTool({ toolId, focus }: { toolId: string; focus: Key[] }) {
     <div className="space-y-4">
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-live="polite">
         {focus.map((k) => (
-          <div key={k} className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-3">
+          <div key={k} className="rounded-[18px] border border-ink bg-chalk p-3">
             <dt className="text-graphite text-sm">{LABELS[k][locale]}</dt>
             <dd className="font-display text-2xl font-bold">{fmt(k)}</dd>
           </div>
@@ -52,9 +52,9 @@ export function StatsTool({ toolId, focus }: { toolId: string; focus: Key[] }) {
         value={text}
         placeholder={locale === "tr" ? "Metni buraya yaz ya da yapıştır" : "Type or paste your text here"}
         onChange={(e) => setText(e.currentTarget.value)}
-        className="min-h-72 w-full resize-y rounded-[12px] border-[1.5px] border-ink bg-paper p-4 text-base leading-relaxed"
+        className="min-h-72 w-full resize-y rounded-[18px] border border-ink bg-paper p-4 text-base leading-relaxed"
       />
-      <details className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-3">
+      <details className="rounded-[18px] border border-ink bg-chalk p-3">
         <summary className="cursor-pointer text-sm font-medium">{locale === "tr" ? "Bütün istatistikler" : "All statistics"}</summary>
         <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
           {rest.map((k) => (

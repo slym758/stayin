@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/client";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { allZones, CITIES, offsetMinutes, offsetText, zonedToInstant } from "../_lib/zones";
 
-const sel = "mt-1 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-3 py-2";
+const sel = "mt-1 w-full rounded-[14px] border border-ink bg-paper px-3 py-2";
 
 export default function TimezoneConverter() {
   const { locale } = useI18n();
@@ -32,14 +32,14 @@ export default function TimezoneConverter() {
         {[from, ...targets].map((z, i) => {
           const h = hour(z), night = h < 7 || h >= 22, work = h >= 9 && h < 18;
           return (
-            <li key={z + i} className={`flex items-center gap-3 rounded-[12px] border-[1.5px] border-ink p-3 ${i === 0 ? "bg-[#FCE3D6] text-[#1A1915]" : "bg-chalk"}`}>
+            <li key={z + i} className={`flex items-center gap-3 rounded-[18px] border border-ink p-3 ${i === 0 ? "hl" : "bg-chalk"}`}>
               <span aria-hidden className="text-xl">{night ? "🌙" : work ? "💼" : "☀️"}</span>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">{city(z)} <span className="text-sm font-normal opacity-70">{instant ? offsetText(offsetMinutes(z, instant)) : ""}</span></div>
                 <div className="text-sm opacity-70">{z}</div>
               </div>
               <div className="font-display text-xl font-bold tabular-nums">{fmt(z)}</div>
-              {i > 0 && <button type="button" aria-label={tr ? "Kaldır" : "Remove"} onClick={() => setTargets((t) => t.filter((x) => x !== z))} className="rounded-full border-[1.5px] border-ink px-2.5 py-0.5">×</button>}
+              {i > 0 && <button type="button" aria-label={tr ? "Kaldır" : "Remove"} onClick={() => setTargets((t) => t.filter((x) => x !== z))} className="rounded-full border border-ink px-2.5 py-0.5">×</button>}
             </li>
           );
         })}

@@ -27,7 +27,7 @@ export default function PasswordGenerator() {
   const color = { weak: "bg-danger", fair: "bg-orange", strong: "bg-ok", great: "bg-ok" }[level];
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div className="bg-chalk border-ink rounded-[14px] border-[1.5px] p-4">
+      <div className="bg-chalk border-ink rounded-[14px] border p-4">
         <output suppressHydrationWarning aria-live="polite" className="block font-mono text-xl break-all sm:text-2xl">{pw}</output>
         <div className="mt-3 flex items-center gap-3 text-sm">
           <div className="bg-line h-2 flex-1 overflow-hidden rounded-full"><div className={`${color} h-full`} style={{ width: `${Math.min(100, (bits / 128) * 100)}%` }} /></div>

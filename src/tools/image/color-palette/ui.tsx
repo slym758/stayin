@@ -82,18 +82,18 @@ export default function ColorPalette({ toolId }: ToolUiProps) {
     >
       {url && (
         // eslint-disable-next-line @next/next/no-img-element -- local blob preview
-        <img src={url} alt="" className="mx-auto max-h-80 rounded-[10px] border-[1.5px] border-ink" />
+        <img src={url} alt="" className="mx-auto max-h-80 rounded-[14px] border border-ink" />
       )}
       {!list ? (
         <p aria-live="polite">{c.working}</p>
       ) : (
         <Panel actions={<CopyButton text={list.map((s) => fmt(s, f)).join("\n")} />}>
-          <div className="flex h-16 overflow-hidden rounded-[10px] border-[1.5px] border-ink" aria-hidden="true">
+          <div className="flex h-16 overflow-hidden rounded-[14px] border border-ink" aria-hidden="true">
             {list.map((s) => <div key={s.hex} style={{ background: s.hex, flexGrow: s.share }} />)}
           </div>
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {list.map((s) => (
-              <li key={s.hex} className="overflow-hidden rounded-[10px] border-[1.5px] border-ink">
+              <li key={s.hex} className="overflow-hidden rounded-[14px] border border-ink">
                 <div className="flex h-20 items-end p-2 font-mono text-xs" style={{ background: s.hex, color: ink(s) }}>%{Math.round(s.share * 100)} {c.share}</div>
                 <div className="bg-paper flex items-center justify-between gap-2 p-2">
                   <span className="truncate font-mono text-xs">{fmt(s, f)}</span>

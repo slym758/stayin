@@ -18,7 +18,7 @@ export default function ContrastChecker() {
   const ratio = contrast(parseColor(o.fg)!, parseColor(o.bg)!);
   const w = wcag(ratio);
   const badge = (ok: boolean, label: string) => (
-    <span className={`rounded-full border-[1.5px] border-ink px-2.5 py-0.5 text-xs font-bold text-[#1a1915] ${ok ? "bg-[#aee0c8]" : "bg-[#f3b3c5]"}`}>{label} {ok ? c.pass : c.fail}</span>
+    <span className={`rounded-full border border-ink px-2.5 py-0.5 text-xs font-bold text-[#1a1915] ${ok ? "bg-[#aee0c8]" : "bg-[#f3b3c5]"}`}>{label} {ok ? c.pass : c.fail}</span>
   );
   const aa = fixContrast(o.fg, o.bg, 4.5), aaa = fixContrast(o.fg, o.bg, 7);
   return (
@@ -31,7 +31,7 @@ export default function ContrastChecker() {
         </>
       }
     >
-      <div className="rounded-[12px] border-[1.5px] border-ink p-6" style={{ background: o.bg, color: o.fg }}>
+      <div className="rounded-[18px] border border-ink p-6" style={{ background: o.bg, color: o.fg }}>
         <p className="font-display text-3xl font-black">{c.sampleH}</p>
         <p className="mt-2 max-w-prose">{c.sampleP}</p>
       </div>
@@ -50,7 +50,7 @@ export default function ContrastChecker() {
               <span className="w-44 font-medium">{label}</span>
               {col ? (
                 <>
-                  <span className="size-7 rounded-[6px] border-[1.5px] border-ink" style={{ background: col }} />
+                  <span className="size-7 rounded-[6px] border border-ink" style={{ background: col }} />
                   <code className="font-mono">{col}</code>
                   <Button onClick={() => set("fg")(col.toLowerCase())}>{c.use}</Button>
                 </>

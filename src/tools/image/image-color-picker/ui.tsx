@@ -76,14 +76,14 @@ export default function ImageColorPicker({ toolId }: ToolUiProps) {
           {hover && (
             <div>
               <p className="mb-2 text-sm font-medium">{c.hover}</p>
-              <div className="mb-2 h-12 rounded-[10px] border-[1.5px] border-ink" style={{ background: toHex(hover) }} />
+              <div className="mb-2 h-12 rounded-[14px] border border-ink" style={{ background: toHex(hover) }} />
               <Values rgb={hover} />
             </div>
           )}
         </>
       }
     >
-      <div className="mat flex justify-center rounded-[12px] border-[1.5px] border-ink bg-chalk p-4">
+      <div className="flex justify-center rounded-[18px] border border-ink bg-chalk p-4">
         <canvas
           ref={canvas}
           className="max-h-[60vh] max-w-full cursor-crosshair"
@@ -100,8 +100,8 @@ export default function ImageColorPicker({ toolId }: ToolUiProps) {
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {picked.map((rgb) => (
-              <li key={toHex(rgb)} className="flex gap-3 rounded-[10px] border-[1.5px] border-ink bg-paper p-2">
-                <div className="w-14 shrink-0 rounded-[8px] border-[1.5px] border-ink" style={{ background: toHex(rgb) }} />
+              <li key={toHex(rgb)} className="flex gap-3 rounded-[14px] border border-ink bg-paper p-2">
+                <div className="w-14 shrink-0 rounded-[10px] border border-ink" style={{ background: toHex(rgb) }} />
                 <div className="min-w-0 flex-1"><Values rgb={rgb} /></div>
               </li>
             ))}

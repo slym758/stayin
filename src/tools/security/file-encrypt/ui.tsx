@@ -53,7 +53,7 @@ export default function FileEncrypt() {
 
   return (
     <div className="space-y-4">
-      <label className="grid cursor-pointer place-items-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-ink/50 bg-chalk p-8 text-center hover:bg-hover"
+      <label className="grid cursor-pointer place-items-center gap-2 rounded-[14px] border border-dashed border-ink/50 bg-chalk p-8 text-center hover:bg-hover"
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void pick(f); }}>
         {file ? (file.enc ? <FileKey2 size={36} aria-hidden /> : <FileLock2 size={36} aria-hidden />) : <FileLock2 size={36} aria-hidden className="opacity-50" />}
         <span className="font-medium">{file ? `${file.f.name} · ${formatBytes(file.f.size, locale)}` : (tr ? "Dosyayı bırak ya da seç" : "Drop or choose a file")}</span>
@@ -63,11 +63,11 @@ export default function FileEncrypt() {
       {file && (
         <>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-sm font-medium">{tr ? "Parola" : "Password"}<input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.currentTarget.value)} className="mt-1 h-10 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-3" /></label>
-            {!file.enc && <label className="text-sm font-medium">{tr ? "Parola (tekrar)" : "Confirm password"}<input type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.currentTarget.value)} className="mt-1 h-10 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-3" /></label>}
+            <label className="text-sm font-medium">{tr ? "Parola" : "Password"}<input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.currentTarget.value)} className="mt-1 h-10 w-full rounded-[14px] border border-ink bg-paper px-3" /></label>
+            {!file.enc && <label className="text-sm font-medium">{tr ? "Parola (tekrar)" : "Confirm password"}<input type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.currentTarget.value)} className="mt-1 h-10 w-full rounded-[14px] border border-ink bg-paper px-3" /></label>}
           </div>
           {mismatch && <p className="text-danger text-sm">{tr ? "Parolalar eşleşmiyor." : "Passwords don't match."}</p>}
-          <button type="button" disabled={!pw || busy || !!mismatch || (!file.enc && !pw2)} onClick={() => void run()} className="rounded-full bg-[#FF5B1F] px-6 py-2.5 font-medium text-white disabled:opacity-40">{busy ? "…" : file.enc ? (tr ? "Çöz ve indir" : "Decrypt & download") : (tr ? "Şifrele ve indir" : "Encrypt & download")}</button>
+          <button type="button" disabled={!pw || busy || !!mismatch || (!file.enc && !pw2)} onClick={() => void run()} className="rounded-full bg-ink shadow-[0_10px_24px_-12px_rgba(0,0,0,.6)] px-6 py-2.5 font-semibold text-[var(--paper-solid)] disabled:opacity-40">{busy ? "…" : file.enc ? (tr ? "Çöz ve indir" : "Decrypt & download") : (tr ? "Şifrele ve indir" : "Encrypt & download")}</button>
         </>
       )}
       {err && <ErrorNote>{err}</ErrorNote>}

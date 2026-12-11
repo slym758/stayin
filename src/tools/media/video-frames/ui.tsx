@@ -60,7 +60,7 @@ export default function VideoFrames({ toolId }: ToolUiProps) {
       {failed ? (
         <p role="alert" className="text-danger">{c.failed}</p>
       ) : (
-        <video ref={video} src={src?.url} controls playsInline onError={() => setFailed(true)} className="border-ink max-h-[60vh] w-full rounded-[12px] border-[1.5px] bg-black" />
+        <video ref={video} src={src?.url} controls playsInline onError={() => setFailed(true)} className="border-ink max-h-[60vh] w-full rounded-[18px] border bg-black" />
       )}
       <div className="flex flex-wrap items-end gap-3">
         <Button aria-label={c.back} onClick={() => step(-FRAME)}><ChevronLeft size={16} aria-hidden="true" /></Button>

@@ -86,9 +86,9 @@ export default function OrganizePdf({ toolId }: ToolUiProps) {
             onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
             onDrop={(e) => { e.preventDefault(); if (dragging !== null) move(dragging, i); setDragging(null); }}
             onDragEnd={() => setDragging(null)}
-            className={`bg-chalk border-ink cursor-grab rounded-[12px] border-[1.5px] p-2 active:cursor-grabbing ${dragging === i ? "opacity-40" : ""}`}
+            className={`bg-chalk border-ink cursor-grab rounded-[18px] border p-2 active:cursor-grabbing ${dragging === i ? "opacity-40" : ""}`}
           >
-            <div className="grid aspect-[3/4] place-items-center overflow-hidden rounded-[8px] bg-white">
+            <div className="grid aspect-[3/4] place-items-center overflow-hidden rounded-[10px] bg-white">
               {thumbs.images[p.index] ? (
                 // eslint-disable-next-line @next/next/no-img-element -- rendered page preview
                 <img src={thumbs.images[p.index]} alt={c.page.replace("{n}", String(p.index + 1))} draggable={false} className="max-h-full max-w-full shadow-sm transition-transform" style={{ transform: `rotate(${p.rotate}deg)` }} />

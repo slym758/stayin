@@ -29,11 +29,11 @@ export default function TextRedactor() {
     <div className="space-y-4">
       <fieldset className="flex flex-wrap gap-1.5">
         <legend className="mb-1 text-sm font-medium">{tr ? "Gizlenecekler" : "What to hide"}</legend>
-        {KINDS.map(([k, t, e]) => <button key={k} type="button" aria-pressed={kinds.includes(k)} onClick={() => toggle(k)} className={`rounded-full border-[1.5px] border-ink px-3 py-1 text-sm ${kinds.includes(k) ? "bg-ink text-paper" : ""}`}>{tr ? t : e}</button>)}
+        {KINDS.map(([k, t, e]) => <button key={k} type="button" aria-pressed={kinds.includes(k)} onClick={() => toggle(k)} className={`rounded-full border border-ink px-3 py-1 text-sm ${kinds.includes(k) ? "bg-ink text-paper" : ""}`}>{tr ? t : e}</button>)}
       </fieldset>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <Choice label={tr ? "Gizleme biçimi" : "Style"} value={style} onChange={setStyle} options={[{ value: "label", label: tr ? "[ETİKET]" : "[LABEL]" }, { value: "block", label: "█████" }, { value: "partial", label: tr ? "Kısmi (son 4)" : "Partial (last 4)" }]} />
-        <label className="min-w-60 flex-1 text-sm font-medium">{tr ? "Ayrıca gizle (virgülle: isim, şirket…)" : "Also hide (comma-separated: names, companies…)"}<input value={custom} onChange={(e) => setCustom(e.currentTarget.value)} placeholder={tr ? "Ayşe Yılmaz, Anadolu A.Ş." : "Alice Smith, Acme Ltd"} className="mt-1 h-10 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-3" /></label>
+        <label className="min-w-60 flex-1 text-sm font-medium">{tr ? "Ayrıca gizle (virgülle: isim, şirket…)" : "Also hide (comma-separated: names, companies…)"}<input value={custom} onChange={(e) => setCustom(e.currentTarget.value)} placeholder={tr ? "Ayşe Yılmaz, Anadolu A.Ş." : "Alice Smith, Acme Ltd"} className="mt-1 h-10 w-full rounded-[14px] border border-ink bg-paper px-3" /></label>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <TextArea label={tr ? "Metin" : "Text"} value={text} onChange={setText} rows={10} mono={false} />

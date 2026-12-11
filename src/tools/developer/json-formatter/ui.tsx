@@ -52,7 +52,7 @@ export default function JsonFormatter({ toolId }: ToolUiProps) {
           ]}
         />
         <label className="flex min-h-9 items-center gap-2 text-sm font-medium">
-          <input type="checkbox" className="accent-orange size-4" checked={sortKeys} onChange={(e) => setSortKeys(e.currentTarget.checked)} />
+          <input type="checkbox" className="accent-[var(--ink)] size-4" checked={sortKeys} onChange={(e) => setSortKeys(e.currentTarget.checked)} />
           {c.sort}
         </label>
       </div>
@@ -64,7 +64,7 @@ export default function JsonFormatter({ toolId }: ToolUiProps) {
             spellCheck={false}
             value={text}
             onChange={(e) => setText(e.currentTarget.value)}
-            className="h-80 w-full resize-y rounded-[12px] border-[1.5px] border-ink bg-paper p-3 font-mono text-sm"
+            className="h-80 w-full resize-y rounded-[18px] border border-ink bg-paper p-3 font-mono text-sm"
           />
           <div className="mt-2">
             <Dropzone compact accepts={["application/json", "text/plain"]} onFiles={(f) => void f[0].text().then(setText)} />
@@ -75,7 +75,7 @@ export default function JsonFormatter({ toolId }: ToolUiProps) {
             <span className="font-medium">{c.output}</span>
             <span className={result.ok ? "text-ok" : "text-danger"} role="status">{result.ok ? c.valid : ""}</span>
           </div>
-          <pre className={`h-80 overflow-auto rounded-[12px] border-[1.5px] p-3 font-mono text-sm whitespace-pre-wrap ${result.ok ? "border-ink bg-chalk" : "border-danger text-danger bg-chalk"}`}>
+          <pre className={`h-80 overflow-auto rounded-[18px] border p-3 font-mono text-sm whitespace-pre-wrap ${result.ok ? "border-ink bg-chalk" : "border-danger text-danger bg-chalk"}`}>
             {result.text}
           </pre>
           <div className="mt-2 flex gap-2">

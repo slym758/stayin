@@ -19,7 +19,7 @@ function Swatch({ hex, label }: { hex: string; label?: string }) {
   const c = parseColor(hex)!;
   const ink = contrast(c, { r: 0, g: 0, b: 0, a: 1 }) > contrast(c, { r: 255, g: 255, b: 255, a: 1 }) ? "#1a1915" : "#ffffff";
   return (
-    <button type="button" onClick={() => void navigator.clipboard.writeText(hex)} className="flex min-h-24 flex-1 flex-col justify-end rounded-[10px] border-[1.5px] border-ink p-2 text-left font-mono text-xs" style={{ background: hex, color: ink }} title={hex}>
+    <button type="button" onClick={() => void navigator.clipboard.writeText(hex)} className="flex min-h-24 flex-1 flex-col justify-end rounded-[14px] border border-ink p-2 text-left font-mono text-xs" style={{ background: hex, color: ink }} title={hex}>
       {label && <span className="opacity-80">{label}</span>}
       <span className="font-bold">{hex}</span>
     </button>

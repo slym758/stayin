@@ -45,12 +45,12 @@ export default function KeyboardTester() {
   return (
     <div className="space-y-4">
       <p className="text-graphite text-sm">{tr ? "Tuşlara bas: basılı olanlar turuncu, test edilmiş olanlar yeşil görünür. Aynı anda kaç tuşun algılandığı (ghosting) da görülür." : "Press keys: held keys turn orange, tested keys green. You can also see how many keys register at once (ghosting)."}</p>
-      <div className="overflow-x-auto rounded-[12px] border-[1.5px] border-ink bg-chalk p-3">
+      <div className="overflow-x-auto rounded-[18px] border border-ink bg-chalk p-3">
         <div className="inline-block min-w-max space-y-1.5">
           {ROWS.map((row, i) => (
             <div key={i} className="flex gap-1.5">
               {row.map((code) => (
-                <div key={code} className={`flex h-11 items-center justify-center rounded-[8px] border-[1.5px] border-ink px-1 font-mono text-xs transition-colors ${WIDE[code] ?? "w-11"} ${down.has(code) ? "bg-[#FF5B1F] text-white" : seen.has(code) ? "bg-[#aee0c8] text-[#1A1915]" : "bg-paper"}`}>{short(code)}</div>
+                <div key={code} className={`flex h-11 items-center justify-center rounded-[10px] border border-ink px-1 font-mono text-xs transition-colors ${WIDE[code] ?? "w-11"} ${down.has(code) ? "bg-ink text-[var(--paper-solid)]" : seen.has(code) ? "bg-[#aee0c8] text-[#1A1915]" : "bg-paper"}`}>{short(code)}</div>
               ))}
             </div>
           ))}
@@ -59,7 +59,7 @@ export default function KeyboardTester() {
       <div className="flex flex-wrap items-center gap-4 text-sm">
         <span>{tr ? `Test edilen: ${tested}/${total}` : `Tested: ${tested}/${total}`}</span>
         <span>{tr ? `Şu an basılı: ${down.size}` : `Held now: ${down.size}`}</span>
-        <button type="button" onClick={() => { setSeen(new Set()); setLog([]); setLast(null); }} className="rounded-full border-[1.5px] border-ink px-3 py-1">{tr ? "Sıfırla" : "Reset"}</button>
+        <button type="button" onClick={() => { setSeen(new Set()); setLog([]); setLast(null); }} className="rounded-full border border-ink px-3 py-1">{tr ? "Sıfırla" : "Reset"}</button>
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Box title={tr ? "Son tuş" : "Last key"}>

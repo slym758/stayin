@@ -47,17 +47,17 @@ export default function ScientificCalculator() {
     else setSrc((s) => (shown !== null && !s && k.kind === "op" && k.ins !== "(" ? "ans" : s) + k.ins);
     input.current?.focus({ preventScroll: true });
   };
-  const cls = (k: Key) => `rounded-[10px] border-[1.5px] border-ink py-3 font-medium transition-colors active:translate-y-px ${k.kind === "eq" ? "col-span-2 bg-[#FF5B1F] text-white" : k.kind === "op" ? "bg-chalk hover:bg-ink/10" : k.kind === "fn" ? "bg-paper text-sm hover:bg-ink/10" : "bg-paper text-lg hover:bg-ink/10"}`;
+  const cls = (k: Key) => `rounded-[14px] border border-ink py-3 font-medium transition-colors active:translate-y-px ${k.kind === "eq" ? "col-span-2 bg-ink text-[var(--paper-solid)]" : k.kind === "op" ? "bg-chalk hover:bg-ink/10" : k.kind === "fn" ? "bg-paper text-sm hover:bg-ink/10" : "bg-paper text-lg hover:bg-ink/10"}`;
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="space-y-3">
-        <div className="rounded-[14px] border-[1.5px] border-ink bg-[#FCE3D6] p-4 text-end text-[#1A1915]">
-          <input ref={input} value={src} onChange={(e) => { setShown(null); setSrc(e.currentTarget.value); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === "=") { e.preventDefault(); run(); } if (e.key === "Escape") setSrc(""); }} aria-label={tr ? "İfade" : "Expression"} placeholder="sin(30) + 2^3" className="w-full bg-transparent text-end font-mono text-xl outline-none placeholder:text-[#1A1915]/40" />
+        <div className="rounded-[14px] border border-ink hl p-4 text-end">
+          <input ref={input} value={src} onChange={(e) => { setShown(null); setSrc(e.currentTarget.value); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === "=") { e.preventDefault(); run(); } if (e.key === "Escape") setSrc(""); }} aria-label={tr ? "İfade" : "Expression"} placeholder="sin(30) + 2^3" className="w-full bg-transparent text-end font-mono text-xl outline-none placeholder:text-graphite" />
           <div className="font-display mt-1 min-h-12 text-4xl font-bold break-all tabular-nums" aria-live="polite">{shown ?? (preview ? <span className="opacity-50">{preview}</span> : "0")}</div>
         </div>
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex overflow-hidden rounded-full border-[1.5px] border-ink text-sm" role="group" aria-label={tr ? "Açı birimi" : "Angle unit"}>
+          <div className="inline-flex overflow-hidden rounded-full border border-ink text-sm" role="group" aria-label={tr ? "Açı birimi" : "Angle unit"}>
             {(["deg", "rad"] as Angle[]).map((a) => <button key={a} type="button" aria-pressed={angle === a} onClick={() => setAngle(a)} className={`px-4 py-1.5 ${angle === a ? "bg-ink text-paper" : ""}`}>{a === "deg" ? (tr ? "Derece" : "Deg") : "Rad"}</button>)}
           </div>
           {shown && <CopyButton text={shown} />}
@@ -69,7 +69,7 @@ export default function ScientificCalculator() {
         <div className="flex items-center justify-between"><h2 className="font-bold">{tr ? "Geçmiş" : "History"}</h2>{hist.length > 0 && <button type="button" onClick={() => setHist([])} className="text-graphite text-sm underline">{tr ? "Temizle" : "Clear"}</button>}</div>
         {hist.length === 0 ? <p className="text-graphite text-sm">{tr ? "Hesapların burada listelenir; birine tıklayınca ifade geri gelir." : "Your calculations appear here; click one to reuse the expression."}</p> : (
           <ul className="max-h-[480px] space-y-1 overflow-auto">
-            {hist.map((h, i) => <li key={i}><button type="button" onClick={() => { setSrc(h.e); setShown(null); }} className="w-full rounded-[8px] px-2 py-1.5 text-end hover:bg-ink/5"><div className="text-graphite font-mono text-xs break-all">{h.e}</div><div className="font-mono font-semibold">{h.r}</div></button></li>)}
+            {hist.map((h, i) => <li key={i}><button type="button" onClick={() => { setSrc(h.e); setShown(null); }} className="w-full rounded-[10px] px-2 py-1.5 text-end hover:bg-ink/5"><div className="text-graphite font-mono text-xs break-all">{h.e}</div><div className="font-mono font-semibold">{h.r}</div></button></li>)}
           </ul>
         )}
         <p className="text-graphite pt-2 text-xs">{tr ? "Klavyeyle de yazabilirsin: 2(3+4), sin30, 5!, √2, 15% , 2^10, ans. Enter hesaplar, Esc temizler." : "Type with your keyboard too: 2(3+4), sin30, 5!, √2, 15%, 2^10, ans. Enter evaluates, Esc clears."}</p>

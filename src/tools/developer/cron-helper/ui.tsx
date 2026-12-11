@@ -42,14 +42,14 @@ export default function CronHelper() {
       <TextInput label={tr ? "Cron ifadesi" : "Cron expression"} value={expr} onChange={setExpr} invalid={!res.ok} />
       <div className="flex flex-wrap gap-2">
         {PRESETS.map(([e, l]) => (
-          <button key={e} type="button" onClick={() => setExpr(e)} className="rounded-full border-[1.5px] border-ink px-3 py-1 text-sm hover:bg-ink/5">{l[locale]}</button>
+          <button key={e} type="button" onClick={() => setExpr(e)} className="rounded-full border border-ink px-3 py-1 text-sm hover:bg-ink/5">{l[locale]}</button>
         ))}
       </div>
       {!res.ok && <ErrorNote>{tr ? "Geçersiz ifade: " : "Invalid expression: "}{res.error}</ErrorNote>}
       {res.ok && <p className="font-display text-2xl font-bold" aria-live="polite">{res.text}</p>}
       <div className="grid grid-cols-5 gap-2 text-center">
         {FIELDS.map((f, i) => (
-          <div key={i} className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-2">
+          <div key={i} className="rounded-[18px] border border-ink bg-chalk p-2">
             <div className="font-mono text-lg break-all">{fields[i] ?? "·"}</div>
             <div className="text-sm">{f[locale]}</div>
             <div className="text-graphite text-xs">{f.range}</div>

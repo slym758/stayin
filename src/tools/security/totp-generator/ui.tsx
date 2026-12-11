@@ -52,7 +52,7 @@ export default function TotpGenerator() {
       <div className="space-y-4">
         <div className="flex items-end gap-2">
           <div className="flex-1"><TextInput label={tr ? "Gizli anahtar (Base32)" : "Secret key (Base32)"} value={secret} onChange={setSecret} invalid={!key} /></div>
-          <button type="button" onClick={() => setSecret(randomSecret())} className="rounded-full border-[1.5px] border-ink px-3 py-2 text-sm">{tr ? "Yeni anahtar" : "New secret"}</button>
+          <button type="button" onClick={() => setSecret(randomSecret())} className="rounded-full border border-ink px-3 py-2 text-sm">{tr ? "Yeni anahtar" : "New secret"}</button>
         </div>
         {!key && <ErrorNote>{tr ? "Anahtar yalnızca A–Z ve 2–7 karakterlerinden oluşmalı." : "The secret may only contain A–Z and 2–7."}</ErrorNote>}
         <div className="grid grid-cols-2 gap-3">
@@ -70,12 +70,12 @@ export default function TotpGenerator() {
             <span className="font-display text-5xl font-bold tabular-nums" aria-live="polite">{key && codes ? fmt(codes.cur) : "— — —"}</span>
             {codes && <CopyButton compact text={codes.cur} />}
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full border border-ink"><div className="h-full bg-[#FF5B1F] transition-[width] duration-200" style={{ width: `${(left / period) * 100}%` }} /></div>
+          <div className="mt-3 h-2 overflow-hidden rounded-full border border-ink"><div className="h-full bg-ink transition-[width] duration-200" style={{ width: `${(left / period) * 100}%` }} /></div>
           <p className="text-graphite mt-1 text-sm">{tr ? `${left} saniye kaldı` : `${left} s left`}{codes && ` · ${tr ? "önceki" : "previous"} ${fmt(codes.prev)} · ${tr ? "sonraki" : "next"} ${fmt(codes.next)}`}</p>
         </Box>
         <Box title={tr ? "Doğrulama uygulamasına ekle" : "Add to an authenticator app"}>
           {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
-          {qr && <img src={qr} alt={tr ? "otpauth QR kodu" : "otpauth QR code"} width={220} height={220} className="rounded-[8px] border-[1.5px] border-ink bg-white" />}
+          {qr && <img src={qr} alt={tr ? "otpauth QR kodu" : "otpauth QR code"} width={220} height={220} className="rounded-[10px] border border-ink bg-white" />}
           <ResultRows rows={[["otpauth URI", uri]]} />
         </Box>
         <p className="text-graphite text-sm">{tr ? "Kodlar cihazında hesaplanır; anahtar hiçbir yere gönderilmez. Yine de gerçek hesaplarının anahtarlarını paylaşılan bilgisayarlarda kullanma." : "Codes are computed on your device and the secret is never sent anywhere. Still, avoid entering real account secrets on shared computers."}</p>

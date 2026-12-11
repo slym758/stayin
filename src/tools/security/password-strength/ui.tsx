@@ -23,13 +23,13 @@ export default function PasswordStrength() {
     <div className="space-y-5">
       <label className="block">
         <span className="mb-1 block text-sm font-medium">{tr ? "Parola" : "Password"}</span>
-        <input type={show ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="off" spellCheck={false} className="w-full rounded-[10px] border-[1.5px] border-ink bg-chalk px-3 py-2.5 font-mono text-lg" placeholder={tr ? "Denemek istediğin parolayı yaz" : "Type a password to test"} />
+        <input type={show ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="off" spellCheck={false} className="w-full rounded-[14px] border border-ink bg-chalk px-3 py-2.5 font-mono text-lg" placeholder={tr ? "Denemek istediğin parolayı yaz" : "Type a password to test"} />
       </label>
       <Toggle label={tr ? "Parolayı göster" : "Show password"} checked={show} onChange={setShow} />
       {pw && (
         <>
           <div className="flex gap-1.5" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <span key={i} className="h-2.5 flex-1 rounded-full border border-ink/30" style={{ background: i <= r.score ? COLORS[r.score] : "transparent" }} />)}</div>
-          <p className="rounded-[12px] border-[1.5px] border-ink p-4 font-display text-2xl font-bold text-[#1a1915]" style={{ background: COLORS[r.score] }}>{LABELS[locale][r.score]}</p>
+          <p className="rounded-[18px] border border-ink p-4 font-display text-2xl font-bold text-[#1a1915]" style={{ background: COLORS[r.score] }}>{LABELS[locale][r.score]}</p>
           <Box>
             <ResultRows mono={false} rows={[
               [tr ? "Tahmini entropi" : "Estimated entropy", `${Math.round(r.bits)} bit`],

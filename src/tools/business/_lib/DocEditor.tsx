@@ -90,7 +90,7 @@ export function DocEditor({ kind }: { kind: keyof typeof DOCS }) {
         <p className="text-graphite text-sm">{c.saved}</p>
       </div>
 
-      <article className="print-area bg-paper border-ink mx-auto max-w-4xl space-y-8 rounded-[14px] border-[1.5px] p-4 text-sm sm:p-10">
+      <article className="print-area bg-paper border-ink mx-auto max-w-4xl space-y-8 rounded-[14px] border p-4 text-sm sm:p-10">
         <header className="flex flex-wrap items-start justify-between gap-6">
           <div className="space-y-3">
             {logo ? (

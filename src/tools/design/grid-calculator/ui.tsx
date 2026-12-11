@@ -35,7 +35,7 @@ export default function GridCalculator() {
       <div className="space-y-4">
         <dl className="grid grid-cols-3 gap-2">
           {([[c.col, col > 0 ? `${num(col, 2)}px` : "—"], [c.content, `${content}px`], [c.colPct, `${num((col / content) * 100, 3)}%`]] as const).map(([k, v]) => (
-            <div key={k} className="rounded-[10px] border-[1.5px] border-[#1a1915] bg-white p-3">
+            <div key={k} className="rounded-[14px] border border-[#1a1915] bg-white p-3">
               <dt className="text-xs opacity-70">{k}</dt>
               <dd className="font-display text-xl font-bold">{v}</dd>
             </div>

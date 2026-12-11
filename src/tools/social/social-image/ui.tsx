@@ -29,7 +29,7 @@ export default function SocialImage({ toolId }: ToolUiProps) {
           {mode === "contain" && (
             <div className="flex items-end gap-3">
               <Choice label={c.bg} value={background.startsWith("#") && !["#ffffff", "#000000"].includes(background) ? "custom" : background} onChange={(v) => setBackground(v === "custom" ? "#ff5b1f" : v)} options={[{ value: "blur", label: c.blur }, { value: "#ffffff", label: c.white }, { value: "#000000", label: c.black }, { value: "custom", label: c.custom }]} />
-              {background.startsWith("#") && <input type="color" aria-label={c.custom} value={background} onChange={(e) => setBackground(e.currentTarget.value)} className="border-ink size-9 rounded-[10px] border-[1.5px]" />}
+              {background.startsWith("#") && <input type="color" aria-label={c.custom} value={background} onChange={(e) => setBackground(e.currentTarget.value)} className="border-ink size-9 rounded-[14px] border" />}
             </div>
           )}
         </>

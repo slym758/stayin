@@ -62,7 +62,7 @@ export function ResultFiles({ toolId, inputs, outputs, compareSizes }: Props) {
   return (
     <div className="space-y-4">
       {single && <BeforeAfter before={inputs[0]} after={outputs[0]} />}
-      <ul className="divide-line divide-y rounded-[12px] border-[1.5px] border-ink bg-chalk">
+      <ul className="divide-line divide-y rounded-[18px] border border-ink bg-chalk">
         {outputs.map((file, i) => {
           const before = compareSizes ? inputs[i]?.size : undefined;
           const smaller = before !== undefined && file.size < before;
@@ -101,7 +101,7 @@ export function ResultFiles({ toolId, inputs, outputs, compareSizes }: Props) {
               key={tool.id}
               href={toolPath(locale, cat, tool)}
               onClick={() => handOff(tool.id, outputs)}
-              className="hover:bg-hover inline-flex min-h-9 items-center gap-1 rounded-full border-[1.5px] border-ink px-3 text-sm font-medium"
+              className="hover:bg-hover inline-flex min-h-9 items-center gap-1 rounded-full border border-ink px-3 text-sm font-medium"
             >
               {tool.name} <ArrowRight size={14} aria-hidden="true" />
             </Link>
@@ -122,7 +122,7 @@ function Thumb({ file, label }: { file: File; label: string }) {
   const url = useMemo(() => URL.createObjectURL(file), [file]);
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
   return (
-    <a href={url} target="_blank" rel="noopener" title={label} className="border-line block size-14 shrink-0 overflow-hidden rounded-[8px] border bg-[repeating-conic-gradient(var(--line)_0_25%,transparent_0_50%)] bg-[length:12px_12px]">
+    <a href={url} target="_blank" rel="noopener" title={label} className="border-line block size-14 shrink-0 overflow-hidden rounded-[10px] border bg-[repeating-conic-gradient(var(--line)_0_25%,transparent_0_50%)] bg-[length:12px_12px]">
       {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
       <img src={url} alt="" className="size-full object-contain" />
     </a>

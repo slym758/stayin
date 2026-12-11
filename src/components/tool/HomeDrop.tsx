@@ -76,7 +76,7 @@ export function HomeDrop() {
                 onClick={() => handOff(tool.id, files)}
                 className={`flex min-h-12 items-center gap-3 rounded-[16px] border px-3 py-2.5 ${i === 0 ? "bg-ink text-paper border-transparent" : "bg-paper border-ink hover:bg-chalk"}`}
               >
-                <CatTile icon={tool.icon} color={cat.color} size={15} className="size-8 rounded-[10px]" />
+                <CatTile icon={tool.icon} color={cat.color} size={15} className="size-8 rounded-[14px]" />
                 <span className="min-w-0">
                   <span className="block font-semibold">{tool.name}</span>
                   <span className={`block truncate text-sm ${i === 0 ? "opacity-75" : "text-graphite"}`}>{tool.summary}</span>

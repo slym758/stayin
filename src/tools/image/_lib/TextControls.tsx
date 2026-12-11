@@ -22,7 +22,7 @@ export function TextArea({ label, value, onChange, rows = 3 }: { label?: string;
   return (
     <div>
       <label htmlFor={id} className="mb-1 block text-sm font-medium">{label ?? c.text}</label>
-      <textarea id={id} rows={rows} value={value} onChange={(e) => onChange(e.currentTarget.value)} className="bg-paper w-full resize-y rounded-[10px] border-[1.5px] border-ink px-3 py-2 text-sm" />
+      <textarea id={id} rows={rows} value={value} onChange={(e) => onChange(e.currentTarget.value)} className="bg-paper w-full resize-y rounded-[14px] border border-ink px-3 py-2 text-sm" />
     </div>
   );
 }
@@ -70,7 +70,7 @@ export function AnchorPicker({ value, onChange, label }: { value: Anchor9; onCha
             aria-pressed={value === a}
             aria-label={a}
             onClick={() => onChange(a)}
-            className={`grid h-9 place-items-center rounded-[8px] border-[1.5px] border-ink text-sm ${value === a ? "bg-cat text-[#1A1915]" : "bg-paper"}`}
+            className={`grid h-9 place-items-center rounded-[10px] border border-ink text-sm ${value === a ? "bg-ink text-[var(--paper-solid)]" : "bg-paper"}`}
           >
             {ARROWS[a]}
           </button>

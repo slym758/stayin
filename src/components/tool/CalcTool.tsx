@@ -8,7 +8,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { ErrorNote } from "./Panels";
 
 const lab = (x: L | string, locale: "tr" | "en") => (typeof x === "string" ? x : x[locale]);
-const input = "mt-1 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-3 py-2";
+const input = "mt-1 w-full rounded-[14px] border border-ink bg-paper px-3 py-2";
 
 /** Renders any declarative calculator: inputs on the left, live results on the right. */
 export function CalcTool({ calc }: { calc: Calc }) {
@@ -27,7 +27,7 @@ export function CalcTool({ calc }: { calc: Calc }) {
           if (f.kind === "toggle")
             return (
               <label key={f.key} className="flex items-center gap-2 text-sm font-medium">
-                <input type="checkbox" className="size-4 accent-[#FF5B1F]" checked={!!v[f.key]} onChange={(e) => set(f.key, e.currentTarget.checked)} />
+                <input type="checkbox" className="size-4 accent-[var(--ink)]" checked={!!v[f.key]} onChange={(e) => set(f.key, e.currentTarget.checked)} />
                 {f.label[locale]}
               </label>
             );
@@ -37,7 +37,7 @@ export function CalcTool({ calc }: { calc: Calc }) {
                 <legend className="mb-1 text-sm font-medium">{f.label[locale]}</legend>
                 <div className="flex flex-wrap gap-1.5">
                   {f.options.map((o) => (
-                    <button key={o.value} type="button" aria-pressed={v[f.key] === o.value} onClick={() => set(f.key, o.value)} className={`rounded-full border-[1.5px] border-ink px-3 py-1 text-sm ${v[f.key] === o.value ? "bg-ink text-paper" : ""}`}>
+                    <button key={o.value} type="button" aria-pressed={v[f.key] === o.value} onClick={() => set(f.key, o.value)} className={`rounded-full border border-ink px-3 py-1 text-sm ${v[f.key] === o.value ? "bg-ink text-paper" : ""}`}>
                       {lab(o.label, locale)}
                     </button>
                   ))}
@@ -70,7 +70,7 @@ export function CalcTool({ calc }: { calc: Calc }) {
             {res.main && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {res.main.map(([k, x], i) => (
-                  <div key={i} className={`rounded-[12px] border-[1.5px] border-ink p-4 ${i === 0 ? "bg-[#FCE3D6] text-[#1A1915] [&_.text-graphite]:text-[#1A1915]/70" : "bg-chalk"}`}>
+                  <div key={i} className={`rounded-[18px] border border-ink p-4 ${i === 0 ? "hl" : "bg-chalk"}`}>
                     <div className="text-graphite text-sm">{k}</div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-display text-3xl font-bold break-all">{x}</span>
@@ -81,7 +81,7 @@ export function CalcTool({ calc }: { calc: Calc }) {
               </div>
             )}
             {res.rows && res.rows.length > 0 && (
-              <dl className="divide-y divide-ink/15 rounded-[12px] border-[1.5px] border-ink bg-chalk px-4 py-1">
+              <dl className="divide-y divide-ink/15 rounded-[18px] border border-ink bg-chalk px-4 py-1">
                 {res.rows.map(([k, x], i) => (
                   <div key={i} className="flex items-center justify-between gap-3 py-2 text-sm">
                     <dt className="text-graphite">{k}</dt>
@@ -91,7 +91,7 @@ export function CalcTool({ calc }: { calc: Calc }) {
               </dl>
             )}
             {res.table && (
-              <div className="max-h-96 overflow-auto rounded-[12px] border-[1.5px] border-ink bg-chalk">
+              <div className="max-h-96 overflow-auto rounded-[18px] border border-ink bg-chalk">
                 <table className="w-full text-end text-sm tabular-nums">
                   <thead className="text-graphite sticky top-0 bg-chalk"><tr>{res.table.head.map((h, i) => <th key={i} className={`px-3 py-2 ${i === 0 ? "text-start" : ""}`}>{h}</th>)}</tr></thead>
                   <tbody>{res.table.rows.map((r, i) => <tr key={i} className="border-t border-ink/15">{r.map((c, j) => <td key={j} className={`px-3 py-1.5 ${j === 0 ? "text-start" : ""}`}>{c}</td>)}</tr>)}</tbody>

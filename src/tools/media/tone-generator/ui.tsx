@@ -26,7 +26,7 @@ export default function ToneGenerator() {
       controls={
         <>
           <Slider label={c.freq} value={toPos(o.hz)} min={0} max={1000} display={() => `${o.hz} Hz`} onChange={(p) => set("hz")(toHz(p))} />
-          <div className="flex flex-wrap gap-1.5">{[50, 100, 261.63, 440, 1000, 5000, 10000].map((f) => <button key={f} type="button" onClick={() => set("hz")(Math.round(f))} className="hover:bg-hover min-h-8 rounded-full border-[1.5px] border-ink px-2.5 text-xs">{f < 1000 ? f : `${f / 1000}k`} Hz</button>)}</div>
+          <div className="flex flex-wrap gap-1.5">{[50, 100, 261.63, 440, 1000, 5000, 10000].map((f) => <button key={f} type="button" onClick={() => set("hz")(Math.round(f))} className="hover:bg-hover min-h-8 rounded-full border border-ink px-2.5 text-xs">{f < 1000 ? f : `${f / 1000}k`} Hz</button>)}</div>
           <Choice<Wave> label={c.wave} value={o.wave} onChange={set("wave")} options={(["sine", "square", "triangle", "sawtooth"] as const).map((v) => ({ value: v, label: c[v] }))} />
           <Slider label={c.dur} value={o.dur} min={1} max={30} display={(v) => `${v} s`} onChange={set("dur")} />
           <Slider label={c.vol} value={o.vol} min={0.05} max={1} step={0.05} display={(v) => `${Math.round(v * 100)}%`} onChange={set("vol")} />

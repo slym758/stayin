@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/client";
 import { beep, clockText, notify, useTicker } from "../_lib/clock";
 
 type Phase = "work" | "short" | "long";
-const btn = "rounded-full border-[1.5px] border-ink px-5 py-2.5 font-medium";
+const btn = "rounded-full border border-ink px-5 py-2.5 font-medium";
 const COLORS: Record<Phase, string> = { work: "#FF5B1F", short: "#2e9e5b", long: "#1e8fb5" };
 
 export default function Pomodoro() {
@@ -54,7 +54,7 @@ export default function Pomodoro() {
   return (
     <div className="space-y-6 text-center">
       <div className="flex flex-wrap justify-center gap-1.5">
-        {(["work", "short", "long"] as Phase[]).map((p) => <button key={p} type="button" aria-pressed={phase === p} onClick={() => go(p)} className={`rounded-full border-[1.5px] border-ink px-4 py-1.5 text-sm ${phase === p ? "bg-ink text-paper" : ""}`}>{label[p]}</button>)}
+        {(["work", "short", "long"] as Phase[]).map((p) => <button key={p} type="button" aria-pressed={phase === p} onClick={() => go(p)} className={`rounded-full border border-ink px-4 py-1.5 text-sm ${phase === p ? "bg-ink text-paper" : ""}`}>{label[p]}</button>)}
       </div>
       <div className="relative mx-auto size-64 sm:size-72">
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
@@ -71,13 +71,13 @@ export default function Pomodoro() {
         <button type="button" onClick={() => go(phase)} className={btn}>{tr ? "Sıfırla" : "Reset"}</button>
       </div>
       <p className="font-medium" aria-live="polite">{tr ? `Tamamlanan pomodoro: ${done}` : `Pomodoros done: ${done}`} {"🍅".repeat(Math.min(done, 12))}</p>
-      <details className="mx-auto max-w-md rounded-[12px] border-[1.5px] border-ink bg-chalk p-4 text-start">
+      <details className="mx-auto max-w-md rounded-[18px] border border-ink bg-chalk p-4 text-start">
         <summary className="cursor-pointer font-medium">{tr ? "Ayarlar" : "Settings"}</summary>
         <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
           {([["work", tr ? "Odak (dk)" : "Focus (min)"], ["short", tr ? "Kısa mola (dk)" : "Short break (min)"], ["long", tr ? "Uzun mola (dk)" : "Long break (min)"], ["every", tr ? "Uzun mola her" : "Long break every"]] as [keyof typeof len, string][]).map(([k, l]) => (
-            <label key={k} className="font-medium">{l}<input type="number" min={1} value={len[k]} onChange={(e) => set(k, Number(e.currentTarget.value))} className="mt-1 w-full rounded-[10px] border-[1.5px] border-ink bg-paper px-2 py-1.5" /></label>
+            <label key={k} className="font-medium">{l}<input type="number" min={1} value={len[k]} onChange={(e) => set(k, Number(e.currentTarget.value))} className="mt-1 w-full rounded-[14px] border border-ink bg-paper px-2 py-1.5" /></label>
           ))}
-          <label className="col-span-2 flex items-center gap-2"><input type="checkbox" className="accent-[#FF5B1F]" checked={auto} onChange={(e) => setAuto(e.currentTarget.checked)} />{tr ? "Sonraki aşamayı otomatik başlat" : "Start the next phase automatically"}</label>
+          <label className="col-span-2 flex items-center gap-2"><input type="checkbox" className="accent-[var(--ink)]" checked={auto} onChange={(e) => setAuto(e.currentTarget.checked)} />{tr ? "Sonraki aşamayı otomatik başlat" : "Start the next phase automatically"}</label>
         </div>
       </details>
     </div>

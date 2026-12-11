@@ -52,7 +52,7 @@ export default function HexViewer() {
         <span className="font-mono text-sm">{c.offset} 0x{(page * PAGE).toString(16)} · {page + 1}/{pages}</span>
         <Button disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>{c.next}</Button>
       </div>
-      <pre className="overflow-x-auto rounded-[12px] border-[1.5px] border-ink bg-chalk p-3 font-mono text-xs leading-5">{bytes ? hexDump(bytes.subarray(page * PAGE, (page + 1) * PAGE), page * PAGE) : "…"}</pre>
+      <pre className="overflow-x-auto rounded-[18px] border border-ink bg-chalk p-3 font-mono text-xs leading-5">{bytes ? hexDump(bytes.subarray(page * PAGE, (page + 1) * PAGE), page * PAGE) : "…"}</pre>
     </SplitLayout>
   );
 }

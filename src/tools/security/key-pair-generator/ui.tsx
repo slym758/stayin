@@ -33,7 +33,7 @@ export default function KeyPairGenerator() {
       ]} />
       {algo.startsWith("rsa") && <Choice label={tr ? "Kullanım" : "Use"} value={use} onChange={setUse} options={[{ value: "sign", label: tr ? "İmza / SSH" : "Signing / SSH" }, { value: "encrypt", label: tr ? "Şifreleme (OAEP)" : "Encryption (OAEP)" }]} />}
       <TextField label={tr ? "SSH yorumu (isteğe bağlı)" : "SSH comment (optional)"} value={comment} onChange={setComment} placeholder="ad@bilgisayar" />
-      <button type="button" onClick={() => void run()} disabled={busy} className="rounded-full bg-[#FF5B1F] px-6 py-2.5 font-medium text-white disabled:opacity-40">{busy ? (tr ? "Üretiliyor…" : "Generating…") : (tr ? "Anahtar çifti üret" : "Generate key pair")}</button>
+      <button type="button" onClick={() => void run()} disabled={busy} className="rounded-full bg-ink shadow-[0_10px_24px_-12px_rgba(0,0,0,.6)] px-6 py-2.5 font-semibold text-[var(--paper-solid)] disabled:opacity-40">{busy ? (tr ? "Üretiliyor…" : "Generating…") : (tr ? "Anahtar çifti üret" : "Generate key pair")}</button>
       {err && <ErrorNote>{err}</ErrorNote>}
       {kp && (
         <div className="space-y-4" aria-live="polite">
