@@ -43,3 +43,21 @@ describe("dsp", () => {
     expect(noteName(261.63)).toBe("C4");
   });
 });
+
+describe("effects", async () => {
+  const { echo, swapChannels, loop, filter } = await import("./dsp");
+  it("echo extends and repeats", () => {
+    const imp = new Float32Array(100); imp[0] = 1;
+    const [e] = echo([imp], 100, 0.1, 0.5, 3);
+    expect(e.length).toBe(130);
+    expect(e[10]).toBeCloseTo(0.5); expect(e[20]).toBeCloseTo(0.25);
+  });
+  it("swaps, loops and filters", () => {
+    const l = new Float32Array([1]), r = new Float32Array([2]);
+    expect(swapChannels([l, r])[0][0]).toBe(2);
+    expect(loop([new Float32Array([1, 2])], 3)[0]).toEqual(new Float32Array([1, 2, 1, 2, 1, 2]));
+    const sig = tone("sine", 3000, 3000, 0.5, R);
+    const low = filter([sig], R, "low", 200)[0];
+    expect(rms([low.subarray(400)])).toBeLessThan(rms([sig]) * 0.1);
+  });
+});

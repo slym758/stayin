@@ -187,3 +187,46 @@ export function noteName(f: number): string {
   const m = Math.round(12 * Math.log2(f / 440) + 69);
   return `${NOTE_NAMES[((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`;
 }
+
+/** Feedback echo: each repeat is `delayS` later and `decay` times quieter; output is extended so the tail isn't cut. */
+export function echo(ch: Channels, rate: number, delayS: number, decay: number, repeats = 6): Channels {
+  const d = Math.max(1, Math.round(delayS * rate));
+  return ch.map((c) => {
+    const out = new Float32Array(c.length + d * repeats);
+    out.set(c);
+    for (let i = d; i < out.length; i++) out[i] += out[i - d] * decay * (i - d < c.length + d * (repeats - 1) ? 1 : 0);
+    let m = 0;
+    for (const v of out) m = Math.max(m, Math.abs(v));
+    if (m > 1) for (let i = 0; i < out.length; i++) out[i] /= m;
+    return out;
+  });
+}
+
+/** Swap left and right (stereo only; mono is returned unchanged). */
+export const swapChannels = (ch: Channels): Channels => (ch.length >= 2 ? [ch[1], ch[0], ...ch.slice(2)] : ch);
+
+/** Repeat the clip `times` times back to back. */
+export function loop(ch: Channels, times: number): Channels {
+  const n = Math.max(1, Math.round(times));
+  return ch.map((c) => {
+    const out = new Float32Array(c.length * n);
+    for (let i = 0; i < n; i++) out.set(c, i * c.length);
+    return out;
+  });
+}
+
+/** Two-pole (biquad, Q≈0.707) low- or high-pass filter, RBJ cookbook. */
+export function filter(ch: Channels, rate: number, kind: "low" | "high", cutoff: number): Channels {
+  const w = (2 * Math.PI * Math.min(cutoff, rate * 0.45)) / rate, cw = Math.cos(w), a = Math.sin(w) / (2 * Math.SQRT1_2);
+  const b0 = kind === "low" ? (1 - cw) / 2 : (1 + cw) / 2, b1 = kind === "low" ? 1 - cw : -(1 + cw), b2 = b0;
+  const a0 = 1 + a, a1 = -2 * cw, a2 = 1 - a;
+  return ch.map((c) => {
+    const out = new Float32Array(c.length);
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < c.length; i++) {
+      const x = c[i], y = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+      out[i] = y; x2 = x1; x1 = x; y2 = y1; y1 = y;
+    }
+    return out;
+  });
+}

@@ -268,6 +268,7 @@ import {
   Rotate3d,
   ArrowUpDown,
   GitCompareArrows,
+  Repeat2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -632,6 +633,10 @@ export const icons = {
   dtCsvSort: ArrowUpDown,
   dtCsvCols: Columns3,
   pdfCompare: GitCompareArrows,
+  mdEcho: AudioWaveform,
+  mdSwap: ArrowLeftRight,
+  mdLoop: Repeat2,
+  mdFilter: SlidersHorizontal,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
