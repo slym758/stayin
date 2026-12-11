@@ -6,12 +6,12 @@ import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { format } from "@/i18n";
-import { useCatalog } from "@/components/CatalogProvider";
+import { loadToolDetails, useCatalog } from "@/components/CatalogProvider";
 import { createToolSearch, fold } from "@/core/search";
 import { useStore } from "@/core/storage";
 import { categoryPath, toolPath } from "@/core/routes";
 import { CatTile } from "@/components/ui/CatTile";
-import type { CatalogTool, SearchIndex } from "@/core/catalog";
+import type { CatalogTool } from "@/core/catalog";
 
 /** Bold the part of the name that matches the query (accent-free, so "sik" marks "sık"). */
 function highlight(name: string, query: string): ReactNode {
@@ -36,51 +36,16 @@ function highlight(name: string, query: string): ReactNode {
  * result count is announced to screen readers. No match leads to categories,
  * never a dead end. Works on accent-free input and keyword synonyms.
  */
-const indexes = new Map<string, Promise<SearchIndex>>();
-
-function useSearchIndex(locale: string) {
-  const [index, setIndex] = useState<{
-    locale: string;
-    data: SearchIndex;
-  } | null>(null);
-  useEffect(() => {
-    let live = true;
-    let p = indexes.get(locale);
-    if (!p) {
-      p = fetch(`/search-index/${locale}.json`).then((r) => {
-        if (!r.ok) throw new Error(String(r.status));
-        return r.json() as Promise<SearchIndex>;
-      });
-      p.catch(() => indexes.delete(locale));
-      indexes.set(locale, p);
-    }
-    p.then((data) => live && setIndex({ locale, data })).catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [locale]);
-  return index?.locale === locale ? index.data : null;
-}
-
 export function CommandPalette({ onClose }: { onClose: () => void }) {
   const { t, locale } = useI18n();
   const catalog = useCatalog();
   const router = useRouter();
   const recent = useStore("recent");
-  // Keywords and synonyms arrive in a small file of their own, fetched once.
-  const keywords = useSearchIndex(locale);
+  // Search words arrive with the tool details (CatalogProvider); until then
+  // names match, and the index rebuilds once they are in.
   const search = useMemo(
-    () =>
-      createToolSearch(
-        keywords
-          ? catalog.tools.map((x) => ({
-              ...x,
-              keywords: keywords[x.id]?.[0],
-              altKeywords: keywords[x.id]?.[1],
-            }))
-          : catalog.tools,
-      ),
-    [catalog.tools, keywords],
+    () => createToolSearch(catalog.tools),
+    [catalog.tools],
   );
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -107,6 +72,11 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
+
+  // Search words and summaries: usually loaded already; if not, now.
+  useEffect(() => {
+    void loadToolDetails(locale).catch(() => {});
+  }, [locale]);
 
   useEffect(() => {
     list.current

@@ -18,7 +18,8 @@ export interface CatalogTool {
   icon: IconName;
   slug: Localized;
   name: string;
-  summary: string;
+  /** Loaded with the search words after the page is up (see CatalogProvider). */
+  summary?: string;
   /**
    * Search-only text. Left out of the catalog every page carries (it was a
    * third of it); the search box loads it from /search-index/<locale>.json.
@@ -49,14 +50,15 @@ export interface Catalog {
   categories: CatalogCategory[];
 }
 
-/** Search keywords per tool id: [keywords, altKeywords]. Served as a static file. */
-export type SearchIndex = Record<string, [string[], string[]]>;
+/** Per tool id: [summary, keywords, altKeywords]. Served as a static file, loaded after the page. */
+export type SearchIndex = Record<string, [string, string[], string[]]>;
 
 export function buildSearchIndex(locale: Locale): SearchIndex {
   return Object.fromEntries(
     toolMetas.map((t) => [
       t.id,
       [
+        t.summary[locale],
         t.keywords[locale],
         locales
           .filter((l) => l !== locale)
@@ -74,7 +76,6 @@ export function buildCatalog(locale: Locale): Catalog {
       icon: t.icon,
       slug: t.slug,
       name: t.name[locale],
-      summary: t.summary[locale],
       accepts: t.io.accepts,
       produces: t.io.produces,
       chainable: t.chainable,

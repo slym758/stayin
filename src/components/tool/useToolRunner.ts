@@ -17,7 +17,7 @@ type State =
  * ahead of the encoded file (see core/imaging).
  */
 export function useToolRunner(toolId: string) {
-  const meta = useTool(toolId);
+  const { id: metaId, worker } = useTool(toolId);
   const [state, setState] = useState<State>({ status: "idle" });
   const [frame, setFrame] = useState<ImageBitmap | null>(null);
   const runId = useRef(0);
@@ -33,7 +33,7 @@ export function useToolRunner(toolId: string) {
       let settled = false;
       try {
         const outputs = await runTool(
-          meta,
+          { id: metaId, worker },
           files,
           options,
           (p) => {
@@ -59,7 +59,8 @@ export function useToolRunner(toolId: string) {
           });
       }
     },
-    [meta],
+    // Stable across catalog updates (summaries load later), so no extra runs.
+    [metaId, worker],
   );
 
   const reset = useCallback(() => {
