@@ -12,7 +12,7 @@ const VIVID: Record<string, string> = {
   "#F2DC96": "#e5489c", // text
   "#F8C79E": "#f5a400", // design
   "#F3B3C5": "#0ea5e9", // media
-  "#CCDCAA": "#7d8597", // files
+  "#CCDCAA": "#6b7fa8", // files: slate blue, so its glow reads as colour and not white
   "#E4D1AE": "#22a55a", // utilities
   "#A6DAD6": "#b07a3c", // business
   "#BFC9F6": "#06b6d4", // social

@@ -208,7 +208,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <ul className="relative grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
                 {list.map((tool, i) => (
                   <li key={tool.id} className={i >= 4 ? "hidden sm:block" : undefined}>
-                    <Link href={toolLink(tool)} className="bg-paper hover:bg-hover border-ink flex h-full gap-3 rounded-[18px] border p-3">
+                    <Link href={toolLink(tool)} className="bg-paper lift border-ink flex h-full gap-3 rounded-[18px] border p-3">
                       <CatTile icon={tool.icon} color={c.color} size={15} className="size-9 rounded-[14px]" />
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold">{tool.name[lang]}</span>
