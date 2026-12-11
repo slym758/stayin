@@ -606,7 +606,7 @@ export const OPS = {
     out: { name: "data.csv", type: "text/csv" },
   },
   "csv-select-columns": {
-    params: [{ key: "cols", kind: "text", label: L("Sütunlar, istenen sırayla (ad ya da numara)", "Columns in the order you want (name or number)"), default: "şehir, ad", mono: true }, { key: "drop", kind: "toggle", label: L("Bunun yerine bu sütunları çıkar", "Remove these columns instead"), default: false }],
+    params: [{ key: "cols", kind: "text", label: L("Sütunlar, istenen sırayla (ad ya da numara)", "Columns in the order you want (name or number)"), default: "2, 1", mono: true }, { key: "drop", kind: "toggle", label: L("Bunun yerine bu sütunları çıkar", "Remove these columns instead"), default: false }],
     sample: CSV_SAMPLE,
     fn: (t, p, l) => {
       if (!t.trim()) return "";
