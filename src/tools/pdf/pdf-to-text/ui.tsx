@@ -7,31 +7,12 @@ import { ErrorNote, Output, SplitLayout, Stats } from "@/components/tool/Panels"
 import { Toggle } from "@/components/tool/controls";
 import { Button } from "@/components/ui/Button";
 import { usePdfInput } from "../_lib/PdfPicker";
-import { openPdf } from "../_lib/render";
+import { extract } from "../_lib/text";
 
 const copy = {
   tr: { text: "Metin", pages: "Sayfa", words: "Kelime", chars: "Karakter", marks: "Sayfa ayraçları ekle", download: ".txt indir", other: "Başka PDF", reading: "Okunuyor… {p}", empty: "Bu PDF'te seçilebilir metin yok; büyük ihtimalle taranmış bir belge. Metni almak için önce OCR gerekir.", error: "Bu PDF okunamadı ya da parolayla korunuyor.", page: "Sayfa" },
   en: { text: "Text", pages: "Pages", words: "Words", chars: "Characters", marks: "Add page markers", download: "Download .txt", other: "Another PDF", reading: "Reading… {p}", empty: "This PDF has no selectable text; it is probably a scan. It needs OCR first.", error: "This PDF could not be read or is password-protected.", page: "Page" },
 };
-
-async function extract(file: File, onPage: (p: number, n: number) => void): Promise<string[]> {
-  const doc = await openPdf(file);
-  const pages: string[] = [];
-  for (let i = 1; i <= doc.numPages; i++) {
-    const page = await doc.getPage(i);
-    const content = await page.getTextContent();
-    let s = "";
-    for (const item of content.items) {
-      if (!("str" in item)) continue;
-      s += item.str + (item.hasEOL ? "\n" : "");
-    }
-    pages.push(s.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim());
-    page.cleanup();
-    onPage(i, doc.numPages);
-  }
-  void doc.cleanup();
-  return pages;
-}
 
 export default function PdfToText({ toolId }: { toolId: string }) {
   const c = copy[useI18n().locale];
