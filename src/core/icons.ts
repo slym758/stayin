@@ -261,6 +261,7 @@ import {
   FileType2,
   CornerDownLeft,
   ArrowRightToLine,
+  ListVideo,
   type LucideIcon,
 } from "lucide-react";
 
@@ -615,6 +616,8 @@ export const icons = {
   dvTabs: ArrowRightToLine,
   scStrength: ShieldCheck,
   scHmac: KeySquare,
+  soChapters: ListVideo,
+  soSizes: Ruler,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

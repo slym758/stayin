@@ -564,4 +564,38 @@ export const OPS = {
     sample: L("1. Elma\n2) Armut\n- Kiraz\n• Muz\n* Çilek\na) İncir\n[ ] Görev\n[x] Biten görev", "1. Apple\n2) Pear\n- Cherry\n• Banana\n* Strawberry\na) Fig\n[ ] Task\n[x] Done task"),
     fn: (t) => lines(t).map((l) => l.replace(/^(\s*)(?:[-*+•·▪◦‣–—]\s+|\d+[.)]\s+|[a-zA-Z][.)]\s+|\[[ xX]\]\s+)+/, "$1")).join("\n"),
   },
+  "youtube-chapters": {
+    params: [{ key: "fix", kind: "toggle", label: L("Sorunları düzelt (00:00 ekle, sırala, biçimle)", "Fix problems (add 00:00, sort, format)"), default: true }],
+    sample: L("Giriş\n1:20 Kurulum\n5:02 İlk ayarlar\n5:08 Hızlı ipucu\n12:45 Sonuç", "Intro\n1:20 Setup\n5:02 First settings\n5:08 Quick tip\n12:45 Wrap-up"),
+    fn: (t, p, l) => {
+      const tr = l === "tr";
+      const toS = (x: string) => x.split(":").map(Number).reduce((a, c) => a * 60 + c, 0);
+      const fmtT = (s: number, long: boolean) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60; return (long ? `${h}:${String(m).padStart(2, "0")}` : `${String(m).padStart(2, "0")}`) + `:${String(sec).padStart(2, "0")}`; };
+      const items: { s: number; title: string }[] = [];
+      const loose: string[] = [];
+      for (const raw of t.split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!line) continue;
+        const tm = /((?:\d{1,2}:)?\d{1,2}:\d{2})/.exec(line);
+        if (!tm) { loose.push(line); continue; }
+        items.push({ s: toS(tm[1]), title: line.replace(tm[0], "").replace(/^[\s\-–—:|•*()]+|[\s\-–—:|()]+$/g, "") });
+      }
+      const issues: string[] = [];
+      if (b(p, "fix")) {
+        items.sort((a, c) => a.s - c.s);
+        if (!items.length || items[0].s !== 0) items.unshift({ s: 0, title: loose[0] ?? (tr ? "Giriş" : "Intro") });
+      }
+      if (!items.length || items[0].s !== 0) issues.push(tr ? "İlk bölüm 00:00'da başlamalı." : "The first chapter must start at 00:00.");
+      if (items.length < 3) issues.push(tr ? "En az 3 bölüm gerekir." : "You need at least 3 chapters.");
+      items.forEach((it, i) => {
+        const next = items[i + 1];
+        if (next && next.s <= it.s) issues.push(tr ? `"${next.title}" önceki bölümden sonra gelmeli.` : `"${next.title}" must come after the previous chapter.`);
+        else if (next && next.s - it.s < 10) issues.push(tr ? `"${it.title}" 10 saniyeden kısa (${next.s - it.s} sn).` : `"${it.title}" is shorter than 10 seconds (${next.s - it.s}s).`);
+        if (!it.title) issues.push(tr ? `${fmtT(it.s, false)} bölümünün başlığı yok.` : `Chapter at ${fmtT(it.s, false)} has no title.`);
+      });
+      const long = items.some((x) => x.s >= 3600);
+      const list = items.map((x) => `${fmtT(x.s, long)} ${x.title}`).join("\n");
+      return issues.length ? `${list}\n\n${tr ? "⚠ YouTube bu bölümleri göstermeyebilir:" : "⚠ YouTube may not show these chapters:"}\n${issues.map((x) => `- ${x}`).join("\n")}` : `${list}\n\n✓ ${tr ? "YouTube kurallarına uygun" : "Meets YouTube's rules"}`;
+    },
+  },
 } satisfies Record<string, Op>;

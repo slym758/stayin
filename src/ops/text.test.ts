@@ -94,3 +94,12 @@ describe("letters, indent, list markers", () => {
     expect(OPS["strip-list-markers"].fn("1. a\n- [x] b\n  • c", {}, "en")).toBe("a\nb\n  c");
   });
 });
+
+describe("youtube chapters", () => {
+  it("fixes and validates", () => {
+    const out = OPS["youtube-chapters"].fn("Giriş\n1:20 Kurulum\n5:02 Ayar\n5:08 İpucu", { fix: true }, "tr");
+    expect(out.startsWith("00:00 Giriş\n01:20 Kurulum\n05:02 Ayar\n05:08 İpucu")).toBe(true);
+    expect(out).toContain("10 saniyeden kısa");
+    expect(OPS["youtube-chapters"].fn("0:00 A\n1:00 B\n2:00 C", { fix: true }, "en")).toContain("✓");
+  });
+});
