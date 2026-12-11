@@ -109,3 +109,13 @@ describe("home calcs", async () => {
     expect(run("tile-calculator", { area: 1, tw: 50, th: 50, gap: 0, waste: 0, box: 4 }).main[0][1]).toBe("4");
   });
 });
+
+describe("Turkish tax helpers", () => {
+  const v = (id: keyof typeof BIZ, over: Record<string, number | string>) => ({ ...Object.fromEntries(BIZ[id].fields.map((f) => [f.key, f.default])), ...over });
+  it("withholding", () => {
+    const w = BIZ["vat-withholding"].compute(v("vat-withholding", { base: 1000, vat: 20, ratio: "5" }), "en") as { main: [string, string][] };
+    expect(w.main[0][1]).toBe("1,100.00 $");
+    const s = BIZ["withholding-tax"].compute(v("withholding-tax", { dir: "net", x: 800, rate: 20 }), "en") as { main: [string, string][] };
+    expect(s.main[0][1]).toBe("1,000.00 $");
+  });
+});

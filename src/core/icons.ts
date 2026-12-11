@@ -262,6 +262,8 @@ import {
   CornerDownLeft,
   ArrowRightToLine,
   ListVideo,
+  HousePlus,
+  Receipt,
   type LucideIcon,
 } from "lucide-react";
 
@@ -618,6 +620,9 @@ export const icons = {
   scHmac: KeySquare,
   soChapters: ListVideo,
   soSizes: Ruler,
+  bzRent: HousePlus,
+  bzTevkifat: FileMinus2,
+  bzStopaj: Receipt,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

@@ -175,4 +175,39 @@ export const CALCS = {
       return { main: [[t(l, "Müşteri edinme maliyeti (CAC)", "Customer acquisition cost (CAC)"), m(total / c, l)]], rows: [[t(l, "Toplam edinme harcaması", "Total acquisition spend"), m(total, l)], [t(l, "Yalnız pazarlama ile", "Marketing only"), m(n(v, "mkt") / c, l)]], note: t(l, "LTV:CAC oranını görmek için Müşteri yaşam boyu değeri aracını kullan.", "Use the Customer lifetime value tool to see your LTV:CAC ratio.") };
     },
   },
+  "rent-increase": {
+    fields: [amt("rent", "Mevcut kira", "Current rent", 20000), per("rate", "Artış oranı (ör. 12 aylık TÜFE ortalaması)", "Increase rate (e.g. 12-month CPI average)", 45)],
+    compute: (v, l) => {
+      const r = n(v, "rent"), x = n(v, "rate") / 100, nw = r * (1 + x);
+      return {
+        main: [[t(l, "Yeni kira", "New rent"), m(nw, l)], [t(l, "Aylık artış", "Monthly increase"), m(nw - r, l)]],
+        rows: [[t(l, "Yıllık ek ödeme", "Extra per year"), m((nw - r) * 12, l)], [t(l, "Yeni yıllık toplam", "New yearly total"), m(nw * 12, l)]],
+        note: t(l, "Konut kiralarında yasal üst sınır, kira döneminin bittiği aydan önceki 12 aylık TÜFE ortalamasıdır; güncel oranı TÜİK'in açıkladığı değerden al. Taraflar daha düşük bir artışta anlaşabilir.", "For housing in Turkey the legal cap is the 12-month average CPI before the renewal month; take the current figure from TÜİK. Parties may agree on less."),
+      };
+    },
+  },
+  "vat-withholding": {
+    fields: [amt("base", "KDV hariç tutar", "Amount excl. VAT", 10000), per("vat", "KDV oranı", "VAT rate", 20), { key: "ratio", kind: "choice", label: { tr: "Tevkifat oranı", en: "Withholding ratio" }, default: "5", options: ["2", "3", "4", "5", "7", "9", "10"].map((x) => ({ value: x, label: `${x}/10` })) }],
+    compute: (v, l) => {
+      const base = n(v, "base"), vat = (base * n(v, "vat")) / 100, w = (vat * Number(s(v, "ratio"))) / 10;
+      return {
+        main: [[t(l, "Faturada tahsil edilecek", "Collected on invoice"), m(base + vat - w, l)], [t(l, "Tevkif edilen KDV", "Withheld VAT"), m(w, l)]],
+        rows: [[t(l, "Toplam KDV", "Total VAT"), m(vat, l)], [t(l, "Satıcının beyan edeceği KDV", "VAT declared by seller"), m(vat - w, l)], [t(l, "Fatura toplamı (KDV dahil)", "Invoice total incl. VAT"), m(base + vat, l)]],
+        note: t(l, "Tevkif edilen KDV'yi alıcı 2 No.lu KDV beyannamesiyle öder. Hangi işe hangi oranın uygulanacağı KDV Genel Uygulama Tebliği'nde belirlenir.", "The buyer pays the withheld VAT to the tax office. Which ratio applies to which service is set by Turkish VAT regulations."),
+      };
+    },
+  },
+  "withholding-tax": {
+    fields: [{ key: "dir", kind: "choice", label: { tr: "Bilinen tutar", en: "Known amount" }, default: "net", options: [{ value: "net", label: { tr: "Net (eline geçen)", en: "Net (received)" } }, { value: "gross", label: { tr: "Brüt", en: "Gross" } }] }, amt("x", "Tutar", "Amount", 15000), per("rate", "Stopaj oranı", "Withholding rate", 20)],
+    compute: (v, l) => {
+      const r = n(v, "rate") / 100;
+      if (r >= 1) return { error: t(l, "Oran %100'den küçük olmalı.", "Rate must be under 100%.") };
+      const gross = s(v, "dir") === "net" ? n(v, "x") / (1 - r) : n(v, "x"), tax = gross * r;
+      return {
+        main: [[t(l, "Brüt tutar", "Gross amount"), m(gross, l)], [t(l, "Net tutar", "Net amount"), m(gross - tax, l)]],
+        rows: [[t(l, "Stopaj (gelir vergisi kesintisi)", "Withholding tax"), m(tax, l)]],
+        note: t(l, "Yaygın oranlar: işyeri kirası %20, serbest meslek %20, telif %17. Güncel oranları kontrol et.", "Common Turkish rates: commercial rent 20%, freelance services 20%, royalties 17%. Check current rates."),
+      };
+    },
+  },
 } satisfies Record<string, Calc>;
