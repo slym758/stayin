@@ -598,4 +598,41 @@ export const OPS = {
       return issues.length ? `${list}\n\n${tr ? "⚠ YouTube bu bölümleri göstermeyebilir:" : "⚠ YouTube may not show these chapters:"}\n${issues.map((x) => `- ${x}`).join("\n")}` : `${list}\n\n✓ ${tr ? "YouTube kurallarına uygun" : "Meets YouTube's rules"}`;
     },
   },
+  "remove-emoji": {
+    params: [{ key: "symbols", kind: "toggle", label: L("Diğer simgeleri de sil (★ ♥ ✓)", "Also remove other symbols (★ ♥ ✓)"), default: false }],
+    sample: L("Harika bir gün 🌞🎉 Kahve ☕ ve kitap 📚 ★ ✓", "What a day 🌞🎉 Coffee ☕ and books 📚 ★ ✓"),
+    fn: (t, p) => t.replace(b(p, "symbols") ? /(\p{Extended_Pictographic}|\p{So})(\uFE0F|\u200D|\p{Emoji_Modifier}|\p{Extended_Pictographic})*/gu : /\p{Extended_Pictographic}(\uFE0F|\u200D|\p{Emoji_Modifier}|\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])*|[\u{1F1E6}-\u{1F1FF}]{2}/gu, "").replace(/[ \t]{2,}/g, " ").replace(/ +$/gm, ""),
+  },
+  "extract-emoji": {
+    params: [{ key: "count", kind: "toggle", label: L("Sayıları göster", "Show counts"), default: true }],
+    sample: L("Harika 🎉🎉 bir gün 🌞 kahve ☕ 🎉 👍🏽", "Great 🎉🎉 day 🌞 coffee ☕ 🎉 👍🏽"),
+    fn: (t, p) => {
+      const seg = Array.from(new Intl.Segmenter().segment(t), (g) => g.segment).filter((g) => /\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]/u.test(g));
+      const counts = new Map<string, number>();
+      for (const e of seg) counts.set(e, (counts.get(e) ?? 0) + 1);
+      const rows = [...counts].sort((a, c) => c[1] - a[1]);
+      return b(p, "count") ? rows.map(([e, n]) => `${e}\t${n}`).join("\n") : rows.map(([e]) => e).join(" ");
+    },
+  },
+  "lines-to-array": {
+    params: [{ key: "lang", kind: "choice", label: L("Biçim", "Format"), default: "json", options: [{ value: "json", label: "JSON" }, { value: "js", label: "JavaScript" }, { value: "python", label: "Python" }, { value: "php", label: "PHP" }, { value: "sql", label: "SQL IN (...)" }] }, { key: "numbers", kind: "toggle", label: L("Sayıları tırnaksız yaz", "Leave numbers unquoted"), default: true }, { key: "multi", kind: "toggle", label: L("Her öge ayrı satırda", "One item per line"), default: false }],
+    sample: L("elma\narmut\n42\nkiraz", "apple\npear\n42\ncherry"),
+    fn: (t, p) => {
+      const items = t.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+      const lang = String(p.lang);
+      const q = (s: string) => {
+        if (b(p, "numbers") && /^-?\d+(\.\d+)?$/.test(s)) return s;
+        if (lang === "sql") return `'${s.replace(/'/g, "''")}'`;
+        if (lang === "python" || lang === "php") return `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
+        return JSON.stringify(s);
+      };
+      const sep = b(p, "multi") ? ",\n  " : ", ";
+      const body = items.map(q).join(sep), wrap = (o: string, c: string) => (b(p, "multi") ? `${o}\n  ${body}\n${c}` : `${o}${body}${c}`);
+      if (lang === "sql") return wrap("IN (", ")");
+      if (lang === "js") return `const items = ${wrap("[", "]")};`;
+      if (lang === "python") return `items = ${wrap("[", "]")}`;
+      if (lang === "php") return `$items = ${wrap("[", "]")};`;
+      return wrap("[", "]");
+    },
+  },
 } satisfies Record<string, Op>;

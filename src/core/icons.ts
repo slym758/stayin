@@ -274,6 +274,8 @@ import {
   Loader,
   CloudDownload,
   FileVideo,
+  SmilePlus,
+  Brackets,
   type LucideIcon,
 } from "lucide-react";
 
@@ -650,6 +652,9 @@ export const icons = {
   dvNumFmt: Hash,
   utDownload: CloudDownload,
   utVideoSize: FileVideo,
+  txNoEmoji: Smile,
+  txEmoji: SmilePlus,
+  txArray: Brackets,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

@@ -103,3 +103,12 @@ describe("youtube chapters", () => {
     expect(OPS["youtube-chapters"].fn("0:00 A\n1:00 B\n2:00 C", { fix: true }, "en")).toContain("✓");
   });
 });
+
+describe("emoji and arrays", () => {
+  it("works", () => {
+    expect(OPS["remove-emoji"].fn("Hi 👋🏽 there 👨‍👩‍👧 🇹🇷!", { symbols: false }, "en")).toBe("Hi there !");
+    expect(OPS["extract-emoji"].fn("a🎉b🎉👍🏽", { count: true }, "en")).toBe("🎉\t2\n👍🏽\t1");
+    expect(OPS["lines-to-array"].fn("a\n42\nit's", { lang: "json", numbers: true, multi: false }, "en")).toBe('["a", 42, "it\'s"]');
+    expect(OPS["lines-to-array"].fn("a\nit's", { lang: "sql", numbers: true, multi: false }, "en")).toBe("IN ('a', 'it''s')");
+  });
+});
