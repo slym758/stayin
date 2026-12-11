@@ -3,7 +3,7 @@ import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/core/icons";
 
 function Tag({ children }: { children: string }) {
-  return <span className="bg-paper rounded-md border-[1.5px] border-ink px-2 py-1 font-mono text-xs font-semibold whitespace-nowrap">{children}</span>;
+  return <span className="bg-chalk border-ink rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap">{children}</span>;
 }
 
 /** Input → tool → output, drawn as the picture of a featured tool. */
@@ -17,7 +17,7 @@ export function FlowArt({ icon, from, to }: { icon: IconName; from: string[]; to
           {arrow}
         </>
       )}
-      <span className="bg-cat grid size-16 shrink-0 place-items-center rounded-[16px] border-[1.5px] border-ink text-[#1A1915] shadow-[3px_3px_0_var(--ink)] ease-soft transition-transform group-hover:-rotate-3">
+      <span className="cat-tile ease-soft grid size-16 shrink-0 place-items-center rounded-[20px] transition-transform group-hover:-translate-y-1">
         <Icon name={icon} size={28} />
       </span>
       {to.length > 0 && (

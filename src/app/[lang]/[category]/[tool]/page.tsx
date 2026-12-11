@@ -7,9 +7,9 @@ import { allToolParams, findToolBySlug, toolMetas } from "@/core/catalog";
 import { getCategory } from "@/core/categories";
 import { nextToolsFor } from "@/core/chain";
 import { alternates } from "@/core/site";
-import { categoryPath, toolPath } from "@/core/routes";
+import { categoryPath, homePath, toolPath } from "@/core/routes";
 import { ToolHost } from "@/components/tool/ToolHost";
-import { CatTile, catStyle } from "@/components/ui/CatTile";
+import { catStyle } from "@/components/ui/CatTile";
 import { ToolCard } from "@/components/tool/ToolCard";
 
 export const dynamicParams = false;
@@ -46,15 +46,16 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[category]
 
   return (
     <div className="mx-auto max-w-6xl" style={catStyle(cat.color)}>
-      <nav className="mb-4 text-sm">
-        <Link href={categoryPath(lang, cat)} className="wash hover:wash-strong ease-soft inline-flex h-8 items-center gap-2 rounded-full border-[1.5px] border-ink pr-3 pl-1 font-semibold transition-colors">
-          <CatTile icon={cat.icon} size={12} className="size-6 rounded-full" />
-          {cat.name[lang]}
-        </Link>
+      <nav aria-label={t.tool.breadcrumb} className="text-graphite mb-4 flex flex-wrap items-center gap-2 text-sm">
+        <Link href={homePath(lang)} className="hover:text-ink underline-offset-4 hover:underline">{t.nav.home}</Link>
+        <span aria-hidden="true">/</span>
+        <Link href={categoryPath(lang, cat)} className="hover:text-ink underline-offset-4 hover:underline">{cat.name[lang]}</Link>
+        <span aria-hidden="true">/</span>
+        <span className="text-ink font-medium" aria-current="page">{meta.name[lang]}</span>
       </nav>
       <ToolHost toolId={meta.id} icon={meta.icon} name={meta.name[lang]} summary={meta.summary[lang]} />
 
-      <section className="mt-14 grid gap-8 border-t-[1.5px] border-ink pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <section className="glass mt-12 grid gap-8 rounded-[28px] p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div>
           <h2 className="mb-2 text-xl font-bold">{t.tool.howItWorks}</h2>
           <p className="text-graphite max-w-[65ch] leading-relaxed">{meta.howItWorks[lang]}</p>

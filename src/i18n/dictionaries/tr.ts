@@ -76,6 +76,11 @@ export const tr = {
     none: "Dosyasız",
   },
   home: {
+    featured: "Sık kullanılanlar",
+    catSummary: "{c} kategoride {n} araç",
+    chainTitle: "Araçları birbirine bağla",
+    chainLead: "Bir aracın sonucu tek dokunuşla sonrakine geçer. Dosyayı her adımda yeniden seçmen gerekmez.",
+    chainCta: "Zincirlerime git",
     title: "Dosyaların içeride kalır.",
     lead: "Resim, PDF, veri, kod ve medya için araçlar. Hepsi bu tarayıcı sekmesinde çalışır; yükleme yok, hesap yok.",
     noUpload: "Yükleme yok",
@@ -85,6 +90,7 @@ export const tr = {
     toolCount: "{n} araç",
   },
   tool: {
+    breadcrumb: "Konum",
     offlineReady: "Çevrimdışı hazır",
     favorite: "Favorilere ekle",
     unfavorite: "Favorilerden çıkar",

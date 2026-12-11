@@ -78,6 +78,11 @@ export const en: Dictionary = {
     none: "No file",
   },
   home: {
+    featured: "Popular",
+    catSummary: "{n} tools in {c} categories",
+    chainTitle: "Link tools together",
+    chainLead: "One tool\u2019s result moves on to the next with one tap. No need to pick the file again at every step.",
+    chainCta: "Go to my chains",
     title: "Your files stay in.",
     lead: "Tools for images, PDFs, data, code and media. All of them run in this browser tab: no upload, no account.",
     noUpload: "No upload",
@@ -87,6 +92,7 @@ export const en: Dictionary = {
     toolCount: "{n} tools",
   },
   tool: {
+    breadcrumb: "Breadcrumb",
     offlineReady: "Works offline",
     favorite: "Add to favorites",
     unfavorite: "Remove from favorites",

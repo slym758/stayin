@@ -26,13 +26,13 @@ export function ToolHost({ toolId, icon, name, summary }: { toolId: string; icon
 
   return (
     <>
-      <header className="mb-6 flex items-start gap-4">
-        <CatTile icon={icon} size={26} className="mt-1 hidden size-14 -rotate-3 rounded-[14px] shadow-[3px_3px_0_var(--ink)] sm:grid" />
+      <header className="wash border-ink relative mb-6 flex items-start gap-4 overflow-hidden rounded-[28px] border p-5 shadow-[inset_0_1px_0_var(--glass-hi),var(--glass-shadow)] sm:p-7">
+        <CatTile icon={icon} size={26} className="size-12 rounded-[16px] sm:size-14" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-[clamp(30px,4vw,44px)] leading-tight font-extrabold">{name}</h1>
+          <h1 className="text-[clamp(28px,4vw,46px)] leading-[1.02] font-extrabold tracking-[-0.04em]">{name}</h1>
           <p className="text-graphite mt-1 text-lg">{summary}</p>
           <p className="text-ok mt-2 flex items-center gap-2 text-sm font-medium">
-            <span className="bg-ok size-2 rounded-full" aria-hidden="true" />
+            <span className="bg-ok size-2 rounded-full shadow-[0_0_0_3px_color-mix(in_oklab,var(--ok)_25%,transparent)]" aria-hidden="true" />
             {t.tool.runsLocally}
           </p>
         </div>
@@ -42,9 +42,9 @@ export function ToolHost({ toolId, icon, name, summary }: { toolId: string; icon
           aria-pressed={isFav}
           aria-label={isFav ? t.tool.unfavorite : t.tool.favorite}
           title={isFav ? t.tool.unfavorite : t.tool.favorite}
-          className="hover:bg-hover grid size-11 shrink-0 place-items-center rounded-[10px] border-[1.5px] border-ink"
+          className="bg-chalk hover:bg-hover border-ink grid size-11 shrink-0 place-items-center rounded-full border"
         >
-          <Star size={20} className={isFav ? "fill-orange text-orange" : ""} />
+          <Star size={20} className={isFav ? "fill-[#f0a000] text-[#f0a000]" : ""} />
         </button>
       </header>
       <Suspense fallback={<p className="text-graphite py-16 text-center">{t.tool.loading}</p>}>

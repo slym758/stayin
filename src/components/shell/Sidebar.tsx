@@ -72,16 +72,16 @@ export function Sidebar({ collapsed, drawerOpen, onToggleCollapsed, onCloseDrawe
           const href = n.page === "home" ? homePath(locale) : pagePath(locale, n.page);
           const active = pathname === href;
           return (
-            <Link key={n.page} href={href} title={mini ? n.label : undefined} aria-current={active ? "page" : undefined} className={`${row} ${mini ? "justify-center" : ""} ${active ? "bg-ink text-paper hover:bg-ink" : ""}`}>
+            <Link key={n.page} href={href} title={mini ? n.label : undefined} aria-current={active ? "page" : undefined} className={`${row} ${mini ? "justify-center" : ""} ${active ? "bg-chalk font-semibold shadow-[inset_0_1px_0_var(--glass-hi),0_4px_14px_-6px_rgba(40,50,90,.3)]" : ""}`}>
               <Icon name={n.icon} />
               <span className={label}>{n.label}</span>
-              {n.badge && !mini && <span className="bg-orange rounded px-1.5 text-[11px] font-semibold text-[#1A1915]">{n.badge}</span>}
+              {n.badge && !mini && <span className="bg-ink rounded-full px-2 py-0.5 text-[11px] font-semibold text-[var(--paper-solid)]">{n.badge}</span>}
             </Link>
           );
         })}
       </nav>
 
-      <p className={mini ? "sr-only" : "text-graphite px-2.5 pt-4 pb-1 text-xs font-semibold"}>{t.nav.tools}</p>
+      <p className={mini ? "sr-only" : "text-graphite px-2.5 pt-4 pb-1 text-xs font-semibold"}>{t.nav.tabCategories}</p>
       <ul className="flex flex-col gap-0.5">
         {categories.map((cat) => {
           const isOpen = open.has(cat.id) && !mini;
@@ -95,11 +95,11 @@ export function Sidebar({ collapsed, drawerOpen, onToggleCollapsed, onCloseDrawe
                   title={mini ? cat.name : undefined}
                   aria-current={pathname === catHref ? "page" : undefined}
                   onClick={() => !mini && setOpen((s) => new Set(s).add(cat.id))}
-                  className={`${row} ${mini ? "justify-center" : ""} ${pathname === catHref ? "wash-strong font-semibold" : activeCat?.id === cat.id ? "wash font-semibold" : ""}`}
+                  className={`${row} ${mini ? "justify-center" : ""} ${pathname === catHref ? "bg-chalk font-semibold shadow-[inset_0_1px_0_var(--glass-hi),0_4px_14px_-6px_rgba(40,50,90,.3)]" : activeCat?.id === cat.id ? "font-semibold" : ""}`}
                 >
-                  <CatTile icon={cat.icon} size={15} className="size-7 rounded-[9px]" />
+                  <CatTile icon={cat.icon} size={14} className="size-7 rounded-[9px]" />
                   <span className={label}>{cat.name}</span>
-                  {!mini && <span className="text-graphite font-mono text-xs">{cat.count}</span>}
+                  {!mini && <span className="text-graphite text-xs">{cat.count}</span>}
                 </Link>
                 {!mini && (
                   <button
@@ -134,7 +134,7 @@ export function Sidebar({ collapsed, drawerOpen, onToggleCollapsed, onCloseDrawe
                   })}
                   <li>
                     <Link href={catHref} className="text-graphite hover:bg-hover block rounded-[7px] px-2 py-1.5 text-sm">
-                      {t.nav.allTools} {cat.count} →
+                      {t.nav.allTools} ({cat.count})
                     </Link>
                   </li>
                 </ul>

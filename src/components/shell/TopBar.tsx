@@ -39,7 +39,7 @@ export function TopBar() {
   const { dark, toggle } = useTheme();
 
   return (
-    <header className="border-line sticky top-0 z-20 flex items-center gap-3 border-b bg-[color-mix(in_oklab,var(--base)_45%,transparent)] px-4 py-2.5 backdrop-blur-xl backdrop-saturate-150 sm:px-6 md:border-transparent md:bg-transparent md:backdrop-blur-none">
+    <header className="border-line sticky top-0 z-20 flex items-center gap-3 border-b bg-[color-mix(in_oklab,var(--base)_45%,transparent)] px-4 py-2.5 backdrop-blur-xl backdrop-saturate-150 sm:px-6">
       <button type="button" onClick={openDrawer} className="hover:bg-hover grid size-11 place-items-center rounded-full md:hidden" aria-label={t.nav.openMenu}>
         <Menu size={20} />
       </button>
@@ -47,7 +47,7 @@ export function TopBar() {
         <LogoMark size={26} />
         stayin
       </Link>
-      <button type="button" onClick={openSearch} className="border-ink bg-chalk text-graphite hidden min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full border px-4 text-left text-sm sm:max-w-md md:flex" aria-label={t.search.label}>
+      <button type="button" onClick={openSearch} className="border-ink bg-chalk text-graphite hidden min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[14px] border px-3.5 text-left text-sm sm:max-w-md md:flex" aria-label={t.search.label}>
         <Search size={17} aria-hidden="true" />
         <span className="truncate">{t.search.hint}</span>
         <kbd className="border-line ml-auto hidden rounded border px-1.5 text-xs sm:inline">Ctrl K</kbd>

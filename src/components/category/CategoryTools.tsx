@@ -40,17 +40,17 @@ export function CategoryTools({ tools }: { tools: TileData[] }) {
     .map(({ x }) => x);
 
   const sorts: [Sort, string][] = [["recommended", t.category.sortRecommended], ["az", t.category.sortAz], ["recent", t.category.sortRecent]];
-  const chip = "inline-flex h-8 items-center gap-1.5 rounded-full border-[1.5px] px-3 text-sm font-medium whitespace-nowrap";
+  const chip = "bg-chalk inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap";
 
   return (
     <section aria-labelledby="all-tools">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b-[1.5px] border-ink pb-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 id="all-tools" className="text-2xl font-bold">
-          {t.category.all} <span className="text-graphite font-mono text-base font-medium">{tools.length}</span>
+          {t.category.all} <span className="text-graphite text-base font-medium">{tools.length}</span>
         </h2>
-        <div role="group" aria-label={t.category.sort} className="bg-chalk flex rounded-full border-[1.5px] border-ink p-0.5">
+        <div role="group" aria-label={t.category.sort} className="bg-chalk border-ink flex rounded-full border p-1">
           {sorts.map(([v, label]) => (
-            <button key={v} type="button" aria-pressed={sort === v} onClick={() => setSort(v)} className="aria-pressed:bg-cat hover:bg-hover aria-pressed:hover:bg-cat rounded-full px-3 py-1 text-sm font-medium aria-pressed:text-[#1A1915]">
+            <button key={v} type="button" aria-pressed={sort === v} onClick={() => setSort(v)} className="hover:bg-hover aria-pressed:bg-ink aria-pressed:hover:bg-ink min-h-9 rounded-full px-3.5 text-sm font-medium aria-pressed:text-[var(--paper-solid)]">
               {label}
             </button>
           ))}
@@ -58,19 +58,19 @@ export function CategoryTools({ tools }: { tools: TileData[] }) {
       </div>
 
       <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center">
-        <label className="bg-chalk focus-within:wash flex h-10 items-center gap-2 rounded-[10px] border-[1.5px] border-ink px-3 md:w-72">
+        <label className="bg-chalk focus-within:wash border-ink flex min-h-11 items-center gap-2 rounded-[14px] border px-3.5 md:w-80">
           <Search size={16} className="text-graphite" aria-hidden="true" />
           <span className="sr-only">{t.category.filter}</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.category.filter} className="placeholder:text-graphite min-w-0 flex-1 bg-transparent text-sm outline-none" />
         </label>
         {kinds.length > 1 && (
           <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
-            <button type="button" aria-pressed={kind === "all"} onClick={() => setKind("all")} className={`${chip} aria-pressed:bg-cat hover:bg-hover border-ink aria-pressed:text-[#1A1915]`}>
+            <button type="button" aria-pressed={kind === "all"} onClick={() => setKind("all")} className={`${chip} hover:bg-hover border-ink aria-pressed:bg-ink aria-pressed:text-[var(--paper-solid)]`}>
               {t.category.allFormats}
             </button>
             {kinds.map(([k, n]) => (
-              <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`${chip} aria-pressed:bg-cat hover:bg-hover border-ink aria-pressed:text-[#1A1915]`}>
-                {t.formats[k]} <span className="font-mono text-xs opacity-60">{n}</span>
+              <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`${chip} hover:bg-hover border-ink aria-pressed:bg-ink aria-pressed:text-[var(--paper-solid)]`}>
+                {t.formats[k]} <span className="text-xs opacity-60">{n}</span>
               </button>
             ))}
           </div>
@@ -84,9 +84,9 @@ export function CategoryTools({ tools }: { tools: TileData[] }) {
         <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((x) => (
             <li key={x.id}>
-              <Link href={x.href} className="group bg-chalk flex h-full flex-col rounded-[14px] border-[1.5px] border-ink p-4 lift">
+              <Link href={x.href} className="group bg-chalk lift border-ink flex h-full flex-col rounded-[20px] border p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="bg-cat grid size-10 place-items-center rounded-[10px] border-[1.5px] border-ink text-[#1A1915] ease-soft transition-transform group-hover:-rotate-3">
+                  <span className="cat-tile ease-soft grid size-10 place-items-center rounded-[12px] transition-transform group-hover:-translate-y-0.5">
                     <Icon name={x.icon} size={19} />
                   </span>
                   <span className="text-graphite flex items-center gap-1.5">
@@ -98,7 +98,7 @@ export function CategoryTools({ tools }: { tools: TileData[] }) {
                 <h3 className="mt-3 font-semibold">{x.name}</h3>
                 <p className="text-graphite mt-1 flex-1 text-sm">{x.summary}</p>
                 {(x.from.length > 0 || x.to.length > 0) && (
-                  <p className="text-graphite mt-3 truncate border-t border-dashed border-line pt-2.5 font-mono text-[11px] tracking-wide uppercase">{flowText(x.from, x.to)}</p>
+                  <p className="text-graphite border-line mt-3 truncate border-t pt-2.5 text-xs font-medium">{flowText(x.from, x.to)}</p>
                 )}
               </Link>
             </li>
