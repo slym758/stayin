@@ -643,6 +643,9 @@ export const icons = {
   dsGradText: Baseline,
   dsTriangle: Triangle,
   dsLoader: Loader,
+  dtJsonl: ListTree,
+  dtToJsonl: FileJson,
+  dvNumFmt: Hash,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

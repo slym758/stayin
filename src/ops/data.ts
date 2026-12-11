@@ -618,4 +618,25 @@ export const OPS = {
     },
     out: { name: "data.csv", type: "text/csv" },
   },
+  "jsonl-to-json": {
+    sample: L('{"id":1,"ad":"Ayşe"}\n{"id":2,"ad":"Can"}\n\n{"id":3,"ad":"Deniz"}', '{"id":1,"name":"Ada"}\n{"id":2,"name":"Alan"}\n\n{"id":3,"name":"Grace"}'),
+    fn: (t, _p, l) => {
+      const out: unknown[] = [];
+      t.split(/\r?\n/).forEach((line, i) => {
+        if (!line.trim()) return;
+        try { out.push(JSON.parse(line)); } catch { throw new Error(l === "tr" ? `${i + 1}. satır geçerli JSON değil.` : `Line ${i + 1} is not valid JSON.`); }
+      });
+      return JSON.stringify(out, null, 2);
+    },
+    out: { name: "data.json", type: "application/json" },
+  },
+  "json-to-jsonl": {
+    sample: ARR_SAMPLE,
+    fn: (t, _p, l) => {
+      if (!t.trim()) return "";
+      const v = parseJson(t, l);
+      return (Array.isArray(v) ? v : [v]).map((x) => JSON.stringify(x)).join("\n");
+    },
+    out: { name: "data.jsonl", type: "application/x-ndjson" },
+  },
 } satisfies Record<string, Op>;

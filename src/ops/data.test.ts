@@ -76,3 +76,11 @@ describe("csv reshaping", () => {
     expect(run("csv-select-columns", "a,b,c\n1,2,3", { cols: "2", drop: true })).toBe("a,c\n1,3");
   });
 });
+
+describe("jsonl", () => {
+  it("converts both ways", () => {
+    expect(JSON.parse(run("jsonl-to-json", '{"a":1}\n\n{"a":2}'))).toEqual([{ a: 1 }, { a: 2 }]);
+    expect(() => run("jsonl-to-json", '{"a":1}\n{bad}')).toThrow("Line 2");
+    expect(run("json-to-jsonl", '[{"a":1},{"b":[2]}]')).toBe('{"a":1}\n{"b":[2]}');
+  });
+});

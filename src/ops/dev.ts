@@ -6,6 +6,24 @@ import type { Op, Values } from "./types";
 const L = (tr: string, en: string) => ({ tr, en });
 const b = (p: Values, k: string) => p[k] === true;
 
+/** Read "1.234.567,89", "1,234,567.89", "1 234,5" or "-0.5": the last of . or , followed by 1–2 or 4+ digits is the decimal mark. */
+export function parseLooseNumber(s: string): number | null {
+  let x = s.replace(/[\s'’_]/g, "");
+  if (!/^[-+]?[\d.,]+$/.test(x)) return null;
+  const lastDot = x.lastIndexOf("."), lastComma = x.lastIndexOf(",");
+  const dec = Math.max(lastDot, lastComma);
+  if (dec >= 0) {
+    const mark = x[dec], after = x.length - dec - 1;
+    const other = mark === "." ? "," : ".";
+    const multiple = x.split(mark).length > 2;
+    const lead = x.replace(/^[-+]/, "").split(mark)[0].length;
+    const isThousands = !x.includes(other) && (multiple || (after === 3 && lead <= 3));
+    x = isThousands ? x.split(mark).join("") : x.split(other).join("").replace(mark, ".");
+  }
+  const n = Number(x);
+  return Number.isFinite(n) ? n : null;
+}
+
 const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Small CommonMark-ish converter: headings, emphasis, code, links, images, lists, quotes, rules, tables. Raw HTML is escaped. */
@@ -578,5 +596,23 @@ export const OPS = {
         return out;
       }).join("\n");
     },
+  },
+  "number-formatter": {
+    params: [
+      { key: "style", kind: "choice", label: L("Biçim", "Format"), default: "tr", options: [{ value: "tr", label: "1.234.567,89 (TR)" }, { value: "en", label: "1,234,567.89 (EN)" }, { value: "de-CH", label: "1’234’567.89 (CH)" }, { value: "fr", label: "1 234 567,89 (FR)" }, { value: "plain", label: L("1234567.89 (ayırıcısız)", "1234567.89 (plain)") }, { value: "compact", label: L("1,2 Mn (kısa)", "1.2M (compact)") }] },
+      { key: "dec", kind: "number", label: L("Ondalık basamak (-1 = olduğu gibi)", "Decimals (-1 = as is)"), default: 2, min: -1, max: 10 },
+    ],
+    sample: L("1234567,891\n-0,5\n1.000.000\n42", "1234567.891\n-0.5\n1,000,000\n42"),
+    fn: (t, p, l) => t.split(/\r?\n/).map((line) => {
+      const raw = line.trim();
+      if (!raw) return line;
+      const n = parseLooseNumber(raw);
+      if (n === null) return `${raw}  ← ${l === "tr" ? "sayı değil" : "not a number"}`;
+      const d = Number(p.dec);
+      const opt: Intl.NumberFormatOptions = d >= 0 ? { minimumFractionDigits: d, maximumFractionDigits: d } : { maximumFractionDigits: 10 };
+      if (p.style === "plain") return d >= 0 ? n.toFixed(d) : String(n);
+      if (p.style === "compact") return new Intl.NumberFormat(l, { notation: "compact", maximumFractionDigits: Math.max(0, Math.min(d, 2)) }).format(n);
+      return new Intl.NumberFormat(String(p.style), opt).format(n);
+    }).join("\n"),
   },
 } satisfies Record<string, Op>;

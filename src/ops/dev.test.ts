@@ -78,3 +78,19 @@ describe("markdown and escaping", () => {
     expect(run("tabs-spaces", "      x", { to: "tabs", size: 4 })).toBe("\t  x");
   });
 });
+
+describe("number formatting", async () => {
+  const { parseLooseNumber } = await import("./dev");
+  it("parses loose numbers", () => {
+    expect(parseLooseNumber("1.234.567,89")).toBe(1234567.89);
+    expect(parseLooseNumber("1,234,567.89")).toBe(1234567.89);
+    expect(parseLooseNumber("1.000")).toBe(1000);
+    expect(parseLooseNumber("0,5")).toBe(0.5);
+    expect(parseLooseNumber("abc")).toBeNull();
+  });
+  it("formats", () => {
+    expect(run("number-formatter", "1234567.891", { style: "tr", dec: 2 })).toBe("1.234.567,89");
+    expect(run("number-formatter", "1234567.891", { style: "en", dec: 0 })).toBe("1,234,568");
+    expect(run("number-formatter", "1.5", { style: "plain", dec: 3 })).toBe("1.500");
+  });
+});
