@@ -66,3 +66,13 @@ describe("markdown, xml and env conversions", () => {
     expect(run("json-to-env", '{"db":{"host":"h"},"appName":"a b"}')).toBe('DB_HOST=h\nAPP_NAME="a b"');
   });
 });
+
+describe("csv reshaping", () => {
+  it("transposes, sorts and selects", () => {
+    expect(run("csv-transpose", "a,b\n1,2\n3,4")).toBe("a,1,3\nb,2,4");
+    expect(run("csv-sort", "n,v\nx,10\ny,9\nz,", { column: "v" })).toBe("n,v\ny,9\nx,10\nz,");
+    expect((OPS["csv-sort"] as Op).fn("n\nÇ\nc\nb", { column: "1", order: "asc", type: "auto" }, "tr")).toBe("n\nb\nc\nÇ");
+    expect(run("csv-select-columns", "a,b,c\n1,2,3", { cols: "c, A" })).toBe("c,a\n3,1");
+    expect(run("csv-select-columns", "a,b,c\n1,2,3", { cols: "2", drop: true })).toBe("a,c\n1,3");
+  });
+});

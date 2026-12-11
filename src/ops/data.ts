@@ -228,6 +228,14 @@ const SQLP = [
   { key: "create", kind: "toggle" as const, label: L("CREATE TABLE ekle", "Add CREATE TABLE"), default: true },
   { key: "batch", kind: "number" as const, label: L("Komut başına satır", "Rows per INSERT"), default: 100, min: 1, max: 5000 },
 ];
+/** Find a column by header name (case-insensitive) or 1-based number. */
+const colIndex = (head: string[], want: string, l: string) => {
+  const w = want.trim();
+  const i = /^\d+$/.test(w) ? Number(w) - 1 : head.findIndex((h) => h.trim().toLocaleLowerCase(l) === w.toLocaleLowerCase(l));
+  if (i < 0 || i >= head.length) throw new Error(l === "tr" ? `Sütun bulunamadı: ${w}` : `Column not found: ${w}`);
+  return i;
+};
+
 const CSV_SAMPLE = L("ad,şehir,yaş,aktif\nAyşe Yılmaz,İstanbul,34,true\nMehmet Kaya,\"Ankara, Çankaya\",41,false\nZeynep Demir,İzmir,,true", "name,city,age,active\nAda Lovelace,London,36,true\nAlan Turing,\"Wilmslow, Cheshire\",41,false\nGrace Hopper,New York,,true");
 const JSON_SAMPLE = L('{"kullanici":{"ad":"Ayşe","adres":{"sehir":"İzmir","posta":"35000"},"etiketler":["yeni","vip"]},"aktif":true}', '{"user":{"name":"Ada","address":{"city":"London","zip":"N1"},"tags":["new","vip"]},"active":true}');
 const ARR_SAMPLE = L('[{"id":1,"ad":"Ayşe","e_posta":"ayse@ornek.com","puan":4.5,"etiketler":["vip"]},{"id":2,"ad":"Can","puan":3,"etiketler":[]}]', '[{"id":1,"name":"Ada","email":"ada@example.com","score":4.5,"tags":["vip"]},{"id":2,"name":"Alan","score":3,"tags":[]}]');
@@ -560,5 +568,54 @@ export const OPS = {
       }).join("\n");
     },
     out: { name: ".env", type: "text/plain" },
+  },
+  "csv-transpose": {
+    sample: L("ay,Ocak,Şubat,Mart\ngelir,120,135,150\ngider,80,90,95", "month,Jan,Feb,Mar\nrevenue,120,135,150\ncost,80,90,95"),
+    fn: (t) => {
+      if (!t.trim()) return "";
+      const d = sniffDelimiter(t), rows = parseCsv(t, d), w = Math.max(...rows.map((r) => r.length));
+      return writeCsv(Array.from({ length: w }, (_, c) => rows.map((r) => r[c] ?? "")), d);
+    },
+    out: { name: "data.csv", type: "text/csv" },
+  },
+  "csv-sort": {
+    params: [
+      { key: "column", kind: "text", label: L("Sütun (ad ya da numara)", "Column (name or number)"), default: "3", mono: true },
+      { key: "order", kind: "choice", label: L("Sıra", "Order"), default: "asc", options: [{ value: "asc", label: L("Artan", "Ascending") }, { value: "desc", label: L("Azalan", "Descending") }] },
+      { key: "type", kind: "choice", label: L("Karşılaştırma", "Compare as"), default: "auto", options: [{ value: "auto", label: L("Otomatik", "Auto") }, { value: "text", label: L("Metin", "Text") }, { value: "number", label: L("Sayı", "Number") }, { value: "date", label: L("Tarih", "Date") }] },
+    ],
+    sample: CSV_SAMPLE,
+    fn: (t, p, l) => {
+      if (!t.trim()) return "";
+      const d = sniffDelimiter(t);
+      const [head = [], ...rows] = parseCsv(t, d);
+      const idx = colIndex(head, String(p.column), l);
+      const num = (s: string) => Number(s.replace(/\s/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."));
+      const vals = rows.map((r) => (r[idx] ?? "").trim()).filter(Boolean);
+      const type = p.type !== "auto" ? p.type : vals.length && vals.every((v) => !Number.isNaN(num(v))) ? "number" : vals.length && vals.every((v) => !Number.isNaN(Date.parse(v))) ? "date" : "text";
+      const coll = new Intl.Collator(l, { numeric: true, sensitivity: "base" });
+      const key = (s: string) => (type === "number" ? num(s) : type === "date" ? Date.parse(s) : s);
+      const sorted = [...rows].sort((a, b) => {
+        const x = (a[idx] ?? "").trim(), y = (b[idx] ?? "").trim();
+        if (!x || !y) return !x && !y ? 0 : !x ? 1 : -1; // blanks last
+        const c = type === "text" ? coll.compare(x, y) : (key(x) as number) - (key(y) as number);
+        return p.order === "desc" ? -c : c;
+      });
+      return writeCsv([head, ...sorted], d);
+    },
+    out: { name: "data.csv", type: "text/csv" },
+  },
+  "csv-select-columns": {
+    params: [{ key: "cols", kind: "text", label: L("Sütunlar, istenen sırayla (ad ya da numara)", "Columns in the order you want (name or number)"), default: "şehir, ad", mono: true }, { key: "drop", kind: "toggle", label: L("Bunun yerine bu sütunları çıkar", "Remove these columns instead"), default: false }],
+    sample: CSV_SAMPLE,
+    fn: (t, p, l) => {
+      if (!t.trim()) return "";
+      const d = sniffDelimiter(t);
+      const [head = [], ...rows] = parseCsv(t, d);
+      const want = String(p.cols).split(",").map((x) => x.trim()).filter(Boolean).map((c) => colIndex(head, c, l));
+      const pick = b(p, "drop") ? head.map((_, i) => i).filter((i) => !want.includes(i)) : want;
+      return writeCsv([head, ...rows].map((r) => pick.map((i) => r[i] ?? "")), d);
+    },
+    out: { name: "data.csv", type: "text/csv" },
   },
 } satisfies Record<string, Op>;

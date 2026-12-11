@@ -265,6 +265,8 @@ import {
   HousePlus,
   Receipt,
   ScanSearch,
+  Rotate3d,
+  ArrowUpDown,
   type LucideIcon,
 } from "lucide-react";
 
@@ -625,6 +627,9 @@ export const icons = {
   bzTevkifat: FileMinus2,
   bzStopaj: Receipt,
   pdfBlank: ScanSearch,
+  dtTranspose: Rotate3d,
+  dtCsvSort: ArrowUpDown,
+  dtCsvCols: Columns3,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
