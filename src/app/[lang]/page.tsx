@@ -9,6 +9,7 @@ import { categoryPath, homePath, pagePath, toolPath } from "@/core/routes";
 import { HomeDrop } from "@/components/tool/HomeDrop";
 import { HomePersonal } from "@/components/tool/HomePersonal";
 import { ToolPreview } from "@/components/home/ToolPreview";
+import { CategoryExplorer, type ExplorerCategory } from "@/components/home/CategoryExplorer";
 import { Icon } from "@/components/ui/Icon";
 import type { ReactNode } from "react";
 import { ArrowRight, ChevronDown, CloudOff, Gift, ServerOff, UserX } from "lucide-react";
@@ -25,6 +26,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   if (!isLocale(lang)) return null;
   const t = getDictionary(lang);
   const byId = (ids: string[]) => ids.map((id) => toolMetas.find((x) => x.id === id)).filter((x): x is ToolMeta => x !== undefined);
+  const toolLink = (tool: ToolMeta) => toolPath(lang, getCategory(tool.category)!, tool);
   const quick = byId(QUICK);
   const bento = byId(BENTO);
   const tasks = byId(TASKS);
@@ -33,9 +35,25 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     return [...list.filter((x) => x.featured), ...list.filter((x) => !x.featured)].slice(0, n);
   };
   const security = byId(PRIVACY);
+  const explorer: ExplorerCategory[] = categories.flatMap((c) => {
+    const tools = showcase(c.id, 8);
+    if (!tools.length) return [];
+    const n = toolMetas.filter((x) => x.category === c.id).length;
+    return [{
+      id: c.id,
+      name: c.name[lang],
+      description: c.description[lang],
+      color: c.color,
+      icon: c.icon,
+      count: n,
+      countLabel: t.home.statTools,
+      href: categoryPath(lang, c),
+      allLabel: format(t.home.allIn, { c: c.name[lang], n }),
+      tools: tools.map((x) => ({ id: x.id, name: x.name[lang], summary: x.summary[lang], icon: x.icon, href: toolLink(x) })),
+    }];
+  });
   const faq = t.home.faq.map(([q, a]) => [q, format(a, { n: toolMetas.length })] as const);
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
-  const toolLink = (tool: ToolMeta) => toolPath(lang, getCategory(tool.category)!, tool);
   const pill = "bg-chalk border-ink flex min-h-11 items-center gap-2 rounded-full border py-1 pr-4 pl-1.5 text-sm font-semibold";
 
   return (
@@ -183,44 +201,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </ol>
       </section>
 
-      <section aria-labelledby="by-category" className="space-y-4">
+      <section aria-labelledby="by-category">
         <SectionHead id="by-category" title={t.home.byCategory} lead={t.home.byCategoryLead} />
-        {categories.map((c) => {
-          const list = showcase(c.id, 6);
-          if (!list.length) return null;
-          const n = toolMetas.filter((x) => x.category === c.id).length;
-          return (
-            <article key={c.id} style={catStyle(c.color)} aria-labelledby={`cat-${c.id}`} className="bg-chalk border-ink relative grid grid-cols-[minmax(0,1fr)] gap-5 overflow-hidden rounded-[28px] border p-5 sm:p-7 lg:grid-cols-[260px_minmax(0,1fr)]">
-              <span aria-hidden="true" className="pointer-events-none absolute -top-16 -left-16 size-72 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--cat)_70%,transparent),transparent_70%)] blur-2xl" />
-              <Icon name={c.icon} size={220} className="pointer-events-none absolute -bottom-12 left-28 text-[var(--cat-v)] opacity-[0.08] lg:left-40" />
-              <header className="relative flex flex-col gap-3">
-                <div className="flex items-center gap-3">
-                  <CatTile icon={c.icon} size={22} className="size-12 rounded-[18px]" />
-                  <h3 id={`cat-${c.id}`} className="text-2xl font-extrabold tracking-tight">{c.name[lang]}</h3>
-                  <span className="ml-auto text-4xl font-extrabold tracking-[-0.05em] text-[var(--cat-v)] tabular-nums" aria-label={n === 1 ? t.category.countOne : format(t.home.toolCount, { n })}>{n}</span>
-                </div>
-                <p className="text-graphite">{c.description[lang]}</p>
-                <Link href={categoryPath(lang, c)} className="group mt-auto inline-flex items-center gap-1.5 text-sm font-semibold">
-                  {format(t.home.allIn, { c: c.name[lang], n })}
-                  <ArrowRight size={15} className="ease-soft transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                </Link>
-              </header>
-              <ul className="relative grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
-                {list.map((tool, i) => (
-                  <li key={tool.id} className={i >= 4 ? "hidden sm:block" : undefined}>
-                    <Link href={toolLink(tool)} className="bg-paper lift border-ink flex h-full gap-3 rounded-[18px] border p-3">
-                      <CatTile icon={tool.icon} color={c.color} size={15} className="size-9 rounded-[14px]" />
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold">{tool.name[lang]}</span>
-                        <span className="text-graphite line-clamp-2 text-xs">{tool.summary[lang]}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          );
-        })}
+        <CategoryExplorer items={explorer} label={t.home.byCategory} openLabel={t.home.open} />
       </section>
 
       <section aria-labelledby="privacy" className="glass grid grid-cols-[minmax(0,1fr)] gap-8 rounded-[28px] p-6 sm:p-9 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">

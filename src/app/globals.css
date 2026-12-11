@@ -335,3 +335,10 @@ body::before {
     background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--cat-v, var(--cat, #fff)) 38%, transparent), transparent 62%);
   }
 }
+
+@keyframes explore-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
