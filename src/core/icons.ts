@@ -269,6 +269,9 @@ import {
   ArrowUpDown,
   GitCompareArrows,
   Repeat2,
+  Baseline,
+  Triangle,
+  Loader,
   type LucideIcon,
 } from "lucide-react";
 
@@ -637,6 +640,9 @@ export const icons = {
   mdSwap: ArrowLeftRight,
   mdLoop: Repeat2,
   mdFilter: SlidersHorizontal,
+  dsGradText: Baseline,
+  dsTriangle: Triangle,
+  dsLoader: Loader,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
