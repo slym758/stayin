@@ -1,21 +1,34 @@
 @import "tailwindcss";
 
 /*
- * Stayin design tokens ("Atölye"): paper ground, ink lines, one sharp orange.
- * Components use only these tokens, so light/dark comes for free.
+ * Stayin design tokens ("Cam"): frosted glass panels over a slow colour field.
+ * Component class names are unchanged from the earlier design, so the names
+ * keep their roles: paper = base/well, chalk = glass panel, drawer = sidebar,
+ * ink = text and strong fills, line = hairlines. --edge is the panel outline.
  * data-theme="light" | "dark" on <html> overrides the system setting.
  */
 :root {
-  --paper: #f3eee4;
-  --chalk: #fbf8f2;
-  --drawer: #ede6d8;
-  --ink: #1a1915;
-  --graphite: #6b675e;
-  --line: #1a191522;
-  --hover: #1a19150f;
+  --base: #e8ebf4;
+  --paper: rgba(255, 255, 255, 0.42);
+  --paper-solid: #f6f7fb;
+  --chalk: rgba(255, 255, 255, 0.66);
+  --drawer: rgba(255, 255, 255, 0.58);
+  --ink: #15161c;
+  --graphite: #4a4f60;
+  --line: rgba(21, 22, 28, 0.12);
+  --edge: rgba(21, 22, 28, 0.1);
+  --glass-hi: rgba(255, 255, 255, 0.95);
+  --glass-shadow: 0 10px 40px -18px rgba(40, 50, 90, 0.35);
+  --glass-shadow-up: 0 22px 50px -22px rgba(40, 50, 90, 0.5);
+  --hover: rgba(21, 22, 28, 0.06);
   --orange: #ff5b1f;
-  --ok: #2e7d4f;
+  --ok: #138a55;
   --danger: #b3261e;
+  --blob1: #ffb39e;
+  --blob2: #9cc3ff;
+  --blob3: #c9b0ff;
+  --blob4: #8ff0e4;
+  --spot: rgba(255, 255, 255, 0.75);
   /* Accent of the category in view; pages set it from the category's pastel. */
   --cat: #f8c79e;
   color-scheme: light;
@@ -23,29 +36,51 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #15140f;
-    --chalk: #1e1c17;
-    --drawer: #191813;
-    --ink: #f1ece1;
-    --graphite: #a49e92;
-    --line: #f1ece122;
-    --hover: #f1ece112;
-    --ok: #6fcf97;
+    --base: #0b0d18;
+    --paper: rgba(255, 255, 255, 0.04);
+    --paper-solid: #0b0d18;
+    --chalk: rgba(255, 255, 255, 0.08);
+    --drawer: rgba(255, 255, 255, 0.06);
+    --ink: #f2f4fb;
+    --graphite: #b4bad0;
+    --line: rgba(255, 255, 255, 0.12);
+    --edge: rgba(255, 255, 255, 0.14);
+    --glass-hi: rgba(255, 255, 255, 0.2);
+    --glass-shadow: 0 14px 40px -18px rgba(0, 0, 0, 0.7);
+    --glass-shadow-up: 0 24px 50px -20px rgba(0, 0, 0, 0.85);
+    --hover: rgba(255, 255, 255, 0.08);
+    --ok: #4fe0a0;
     --danger: #ff8a80;
+    --blob1: #5b1fa8;
+    --blob2: #0a4fa0;
+    --blob3: #a3164f;
+    --blob4: #0b7a61;
+    --spot: color-mix(in oklab, var(--cat) 40%, transparent);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --paper: #15140f;
-  --chalk: #1e1c17;
-  --drawer: #191813;
-  --ink: #f1ece1;
-  --graphite: #a49e92;
-  --line: #f1ece122;
-  --hover: #f1ece112;
-  --ok: #6fcf97;
+  --base: #0b0d18;
+  --paper: rgba(255, 255, 255, 0.04);
+  --paper-solid: #0b0d18;
+  --chalk: rgba(255, 255, 255, 0.08);
+  --drawer: rgba(255, 255, 255, 0.06);
+  --ink: #f2f4fb;
+  --graphite: #b4bad0;
+  --line: rgba(255, 255, 255, 0.12);
+  --edge: rgba(255, 255, 255, 0.14);
+  --glass-hi: rgba(255, 255, 255, 0.2);
+  --glass-shadow: 0 14px 40px -18px rgba(0, 0, 0, 0.7);
+  --glass-shadow-up: 0 24px 50px -20px rgba(0, 0, 0, 0.85);
+  --hover: rgba(255, 255, 255, 0.08);
+  --ok: #4fe0a0;
   --danger: #ff8a80;
+  --blob1: #5b1fa8;
+  --blob2: #0a4fa0;
+  --blob3: #a3164f;
+  --blob4: #0b7a61;
+  --spot: color-mix(in oklab, var(--cat) 40%, transparent);
   color-scheme: dark;
 }
 
@@ -61,8 +96,8 @@
   --color-ok: var(--ok);
   --color-danger: var(--danger);
   --color-cat: var(--cat);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-schibsted), var(--font-inter), sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-figtree), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
@@ -71,7 +106,13 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: var(--paper);
+    background:
+      radial-gradient(40vw 40vw at 8% 6%, var(--blob1), transparent 62%),
+      radial-gradient(42vw 42vw at 92% 12%, var(--blob2), transparent 62%),
+      radial-gradient(46vw 46vw at 78% 96%, var(--blob3), transparent 60%),
+      radial-gradient(40vw 40vw at 4% 92%, var(--blob4), transparent 60%),
+      var(--base);
+    background-attachment: fixed;
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -79,10 +120,10 @@
   h1, h2, h3 {
     font-family: var(--font-display);
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.035em;
   }
   :focus-visible {
-    outline: 2px solid var(--orange);
+    outline: 2.5px solid color-mix(in oklab, var(--ink) 80%, #2f6bff);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -122,14 +163,29 @@
  * grows smoothly instead of popping in. Only on devices that can really hover.
  */
 @utility lift {
-  box-shadow: 0 0 0 0 var(--ink);
+  position: relative;
+  isolation: isolate;
   transition:
     transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 250ms;
+    background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), var(--spot), transparent 62%);
+  }
   @media (hover: hover) {
     &:hover {
-      transform: translateY(-2px);
-      box-shadow: 3px 3px 0 0 var(--ink);
+      transform: translateY(-3px);
+      box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow-up);
+    }
+    &:hover::after {
+      opacity: 1;
     }
   }
 }
@@ -142,8 +198,95 @@
 
 /* Category tints: the category pastel washed into the surface, so dark mode stays calm. */
 @utility wash {
-  background-color: color-mix(in oklab, var(--cat) 20%, var(--chalk));
+  background-color: color-mix(in oklab, var(--cat) 24%, var(--chalk));
 }
 @utility wash-strong {
-  background-color: color-mix(in oklab, var(--cat) 42%, var(--chalk));
+  background-color: color-mix(in oklab, var(--cat) 46%, var(--chalk));
+}
+
+/*
+ * Glass layer. Unlayered on purpose: these rules sit above Tailwind's utilities
+ * so the earlier "ink outline + hard offset shadow" look turns into glass
+ * everywhere without touching hundreds of class lists.
+ */
+.bg-chalk, .bg-drawer, .wash, .wash-strong, .glass {
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+}
+.glass {
+  background: linear-gradient(140deg, color-mix(in oklab, var(--chalk) 100%, transparent), color-mix(in oklab, var(--chalk) 60%, transparent));
+  border: 1px solid var(--edge);
+}
+.bg-chalk:not(.lift), .bg-drawer, .glass {
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+}
+.lift {
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+}
+.border-ink {
+  border-color: var(--edge);
+}
+.border-dashed.border-ink {
+  border-color: color-mix(in oklab, var(--ink) 30%, transparent);
+}
+.text-paper {
+  color: var(--paper-solid);
+}
+[class*="shadow-[3px_3px_0_var(--ink)]"],
+[class*="shadow-[5px_5px_0_var(--ink)]"],
+[class*="shadow-[6px_6px_0_var(--ink)]"] {
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+}
+
+/* A fine grain over the colour field: stops gradient banding and makes the glass read as a material. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Solid surfaces for people who ask the system for less transparency or more contrast. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --paper: #f1f3f9;
+    --chalk: #ffffff;
+    --drawer: #ffffff;
+    --edge: rgba(21, 22, 28, 0.22);
+    --graphite: #3c4050;
+  }
+  :root[data-theme="dark"] {
+    --paper: #12152a;
+    --chalk: #1b1e2e;
+    --drawer: #1b1e2e;
+    --edge: rgba(255, 255, 255, 0.24);
+    --graphite: #c6cbe0;
+  }
+  * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body::before {
+    display: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark), (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12152a;
+    --chalk: #1b1e2e;
+    --drawer: #1b1e2e;
+    --edge: rgba(255, 255, 255, 0.24);
+    --graphite: #c6cbe0;
+  }
+}
+
+/* Animated light behind the home drop zone. */
+@keyframes stayin-spin {
+  to {
+    transform: rotate(1turn);
+  }
 }

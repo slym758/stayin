@@ -8,7 +8,7 @@ export function ToolCard({ tool, category, locale }: { tool: ToolMeta; category:
   return (
     <Link
       href={toolPath(locale, category, tool)}
-      className="group bg-chalk flex gap-3 rounded-[12px] border-[1.5px] border-ink p-4 lift"
+      className="group bg-chalk lift flex gap-3 rounded-[20px] border border-ink p-4"
     >
       <CatTile icon={tool.icon} color={category.color} />
       <span className="min-w-0">

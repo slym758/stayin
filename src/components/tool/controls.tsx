@@ -50,7 +50,7 @@ export function Choice<T extends string | number>(props: {
             type="button"
             aria-pressed={o.value === props.value}
             onClick={() => props.onChange(o.value)}
-            className="aria-pressed:bg-ink aria-pressed:text-paper hover:bg-hover min-h-9 rounded-full border-[1.5px] border-ink px-3 text-sm font-medium"
+            className="aria-pressed:bg-ink aria-pressed:text-[var(--paper-solid)] hover:bg-hover min-h-9 rounded-full border-[1.5px] border-ink px-3 text-sm font-medium"
           >
             {o.label}
           </button>

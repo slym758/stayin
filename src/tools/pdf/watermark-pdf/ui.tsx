@@ -25,7 +25,7 @@ export default function WatermarkPdf({ toolId }: ToolUiProps) {
           <TextField label={c.text} value={o.text} onChange={set("text")} />
           <div className="flex flex-wrap gap-1.5">
             {c.presets.map((p) => (
-              <button key={p} type="button" aria-pressed={o.text === p} onClick={() => set("text")(p)} className="aria-pressed:bg-ink aria-pressed:text-paper hover:bg-hover min-h-8 rounded-full border-[1.5px] border-ink px-3 text-xs font-semibold">{p}</button>
+              <button key={p} type="button" aria-pressed={o.text === p} onClick={() => set("text")(p)} className="aria-pressed:bg-ink aria-pressed:text-[var(--paper-solid)] hover:bg-hover min-h-8 rounded-full border-[1.5px] border-ink px-3 text-xs font-semibold">{p}</button>
             ))}
           </div>
           <Choice label={c.color} value={o.color} onChange={set("color")} options={[{ value: "#b3261e", label: c.red }, { value: "#6b6760", label: c.grey }, { value: "#1f4fb3", label: c.blue }]} />

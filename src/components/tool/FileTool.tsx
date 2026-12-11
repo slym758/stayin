@@ -50,10 +50,10 @@ export function FileTool<O extends Record<string, unknown>>({ toolId, options, c
       <div className="order-2 space-y-6 lg:order-1">
         {stage?.(files)}
         {state.status === "working" && (
-          <div className="rounded-[12px] border-[1.5px] border-ink bg-chalk p-4" aria-live="polite">
+          <div className="rounded-[20px] border border-ink bg-chalk p-4" aria-live="polite">
             <p className="text-sm font-medium">{t.result.working}</p>
-            <div className="bg-line mt-3 h-2 overflow-hidden rounded-full">
-              <div className="bg-orange h-full transition-[width]" style={{ width: `${Math.round(state.progress * 100)}%` }} />
+            <div className="bg-line mt-3 h-2.5 overflow-hidden rounded-full">
+              <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--blob2),var(--blob3),var(--blob1))] transition-[width]" style={{ width: `${Math.round(state.progress * 100)}%` }} />
             </div>
           </div>
         )}
@@ -64,7 +64,7 @@ export function FileTool<O extends Record<string, unknown>>({ toolId, options, c
         )}
         {state.status === "done" && <ResultFiles toolId={toolId} inputs={files} outputs={state.outputs} compareSizes={compareSizes} />}
       </div>
-      <aside className="order-1 space-y-5 rounded-[12px] border-[1.5px] border-ink bg-chalk p-4 lg:order-2">
+      <aside className="order-1 space-y-5 rounded-[22px] border border-ink bg-chalk p-4 lg:sticky lg:top-20 lg:order-2 lg:self-start">
         {reorder && <FileList files={files} accepts={meta.accepts} onChange={setFiles} />}
         {controls}
         <Button

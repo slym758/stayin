@@ -8,6 +8,10 @@ export const en: Dictionary = {
       "Free tools for images, PDFs, data, code and media. Everything runs in your browser; your files are never uploaded to a server.",
   },
   nav: {
+    tabSearch: "Search",
+    tabCategories: "Categories",
+    tabChains: "Chains",
+    quickNav: "Quick navigation",
     home: "Home",
     recent: "Recent",
     favorites: "Favorites",
@@ -25,6 +29,14 @@ export const en: Dictionary = {
     hideTools: "Hide {name} tools",
   },
   search: {
+    recentGroup: "Recently used",
+    featuredGroup: "Popular",
+    found: "{n} tools found",
+    noneHint: "Try a shorter word or browse a category.",
+    keysMove: "move",
+    keysOpen: "open",
+    keysClose: "close",
+    close: "Close search",
     placeholder: "Search tools",
     hint: "Merge PDF, compress image…",
     empty: "No tool matches that search.",
@@ -75,6 +87,7 @@ export const en: Dictionary = {
     toolCount: "{n} tools",
   },
   tool: {
+    offlineReady: "Works offline",
     favorite: "Add to favorites",
     unfavorite: "Remove from favorites",
     runsLocally: "Runs in this browser · nothing is uploaded",

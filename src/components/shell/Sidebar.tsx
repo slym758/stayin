@@ -40,13 +40,13 @@ export function Sidebar({ collapsed, drawerOpen, onToggleCollapsed, onCloseDrawe
     { page: "chains", icon: "link", label: t.nav.chains, badge: t.nav.new },
   ];
 
-  const row = "flex min-h-10 w-full items-center gap-3 rounded-[9px] px-2.5 text-[15px] font-medium hover:bg-hover";
+  const row = "flex min-h-10 w-full items-center gap-3 rounded-[12px] px-2.5 text-[15px] font-medium hover:bg-hover";
   const label = mini ? "sr-only" : "min-w-0 flex-1 truncate text-left";
 
   return (
     <aside
       aria-label={t.nav.tools}
-      className={`bg-drawer fixed inset-y-0 left-0 z-40 flex w-[280px] flex-col gap-1 overflow-y-auto overflow-x-hidden border-r-[1.5px] border-ink p-3 transition-transform md:sticky md:top-0 md:h-dvh md:w-auto md:translate-x-0 ${drawerOpen ? "translate-x-0" : "-translate-x-full"}`}
+      className={`bg-drawer border-ink fixed inset-y-2.5 left-2.5 z-40 flex w-[min(300px,86vw)] flex-col gap-1 overflow-y-auto overflow-x-hidden rounded-[26px] border p-3 transition-[transform,visibility] duration-300 md:sticky md:top-3 md:my-3 md:ml-3 md:h-[calc(100dvh-24px)] md:w-auto md:translate-x-0 md:visible ${drawerOpen ? "visible translate-x-0" : "invisible -translate-x-[calc(100%+20px)]"}`}
     >
       <div className={`mb-2 flex items-center ${mini ? "flex-col gap-2" : "justify-between"} px-1`}>
         <Link href={homePath(locale)} className="font-display flex items-center gap-2 text-[22px] font-extrabold tracking-tight">
@@ -61,7 +61,7 @@ export function Sidebar({ collapsed, drawerOpen, onToggleCollapsed, onCloseDrawe
         </button>
       </div>
 
-      <button type="button" onClick={openSearch} className={`border-line bg-chalk text-graphite mb-2 flex min-h-10 items-center gap-2 rounded-[9px] border-[1.5px] px-2.5 text-sm ${mini ? "justify-center" : ""}`} title={t.search.placeholder}>
+      <button type="button" onClick={openSearch} className={`border-line bg-chalk text-graphite mb-2 flex min-h-10 items-center gap-2 rounded-[12px] border px-2.5 text-sm ${mini ? "justify-center" : ""}`} title={t.search.placeholder}>
         <Search size={17} aria-hidden="true" />
         <span className={mini ? "sr-only" : "flex-1 text-left"}>{t.search.placeholder}</span>
         {!mini && <kbd className="border-line rounded border px-1.5 text-xs">Ctrl K</kbd>}
@@ -97,7 +97,7 @@ export function Sidebar({ collapsed, drawerOpen, onToggleCollapsed, onCloseDrawe
                   onClick={() => !mini && setOpen((s) => new Set(s).add(cat.id))}
                   className={`${row} ${mini ? "justify-center" : ""} ${pathname === catHref ? "wash-strong font-semibold" : activeCat?.id === cat.id ? "wash font-semibold" : ""}`}
                 >
-                  <CatTile icon={cat.icon} size={15} className="size-7 rounded-[8px]" />
+                  <CatTile icon={cat.icon} size={15} className="size-7 rounded-[9px]" />
                   <span className={label}>{cat.name}</span>
                   {!mini && <span className="text-graphite font-mono text-xs">{cat.count}</span>}
                 </Link>

@@ -43,7 +43,7 @@ export default function BoxShadow() {
           </div>
           <div className="flex flex-wrap gap-1.5">
             {layers.map((_, i) => (
-              <button key={i} type="button" aria-pressed={i === active} onClick={() => setActive(i)} className="aria-pressed:bg-ink aria-pressed:text-paper min-h-9 rounded-full border-[1.5px] border-ink px-3 text-sm">{c.layer} {i + 1}</button>
+              <button key={i} type="button" aria-pressed={i === active} onClick={() => setActive(i)} className="aria-pressed:bg-ink aria-pressed:text-[var(--paper-solid)] min-h-9 rounded-full border-[1.5px] border-ink px-3 text-sm">{c.layer} {i + 1}</button>
             ))}
           </div>
           <Slider label={c.x} value={cur.x} min={-60} max={60} display={(v) => `${v}px`} onChange={upd("x")} />

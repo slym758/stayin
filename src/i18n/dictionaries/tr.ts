@@ -6,6 +6,10 @@ export const tr = {
       "Resim, PDF, veri, kod ve medya için ücretsiz araçlar. Hepsi tarayıcında çalışır; dosyaların hiçbir sunucuya yüklenmez.",
   },
   nav: {
+    tabSearch: "Ara",
+    tabCategories: "Kategoriler",
+    tabChains: "Zincirler",
+    quickNav: "Hızlı geçiş",
     home: "Ana sayfa",
     recent: "Son kullanılanlar",
     favorites: "Favoriler",
@@ -23,6 +27,14 @@ export const tr = {
     hideTools: "{name} araçlarını gizle",
   },
   search: {
+    recentGroup: "Son kullandıkların",
+    featuredGroup: "Çok kullanılanlar",
+    found: "{n} araç bulundu",
+    noneHint: "Daha kısa bir kelime dene ya da bir kategoriye göz at.",
+    keysMove: "gez",
+    keysOpen: "aç",
+    keysClose: "kapat",
+    close: "Aramayı kapat",
     placeholder: "Araç ara",
     hint: "PDF birleştir, resim sıkıştır…",
     empty: "Bu aramayla eşleşen araç yok.",
@@ -73,6 +85,7 @@ export const tr = {
     toolCount: "{n} araç",
   },
   tool: {
+    offlineReady: "Çevrimdışı hazır",
     favorite: "Favorilere ekle",
     unfavorite: "Favorilerden çıkar",
     runsLocally: "Bu tarayıcıda çalışır · hiçbir şey yüklenmez",

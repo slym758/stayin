@@ -3,17 +3,21 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { acceptsFile, toAcceptAttribute } from "@/core/mime";
-import { LogoMark } from "@/components/ui/Logo";
+import { Upload } from "lucide-react";
 
 interface Props {
   accepts: string[];
   multiple?: boolean;
   onFiles: (files: File[]) => void;
   compact?: boolean;
+  /** Stretch to the height of the parent (home hero). */
+  fill?: boolean;
+  /** Extra line under the privacy note, e.g. which file types are welcome. */
+  hint?: string;
 }
 
 /** Drop, choose or paste files. Rejects types the tool can't open. */
-export function Dropzone({ accepts, multiple, onFiles, compact }: Props) {
+export function Dropzone({ accepts, multiple, onFiles, compact, fill, hint }: Props) {
   const { t } = useI18n();
   const inputId = useId();
   const [over, setOver] = useState(false);
@@ -45,7 +49,7 @@ export function Dropzone({ accepts, multiple, onFiles, compact }: Props) {
   }, []);
 
   return (
-    <div>
+    <div className={fill ? "h-full" : undefined}>
       <label
         htmlFor={inputId}
         onDragOver={(e) => {
@@ -58,15 +62,20 @@ export function Dropzone({ accepts, multiple, onFiles, compact }: Props) {
           setOver(false);
           take(e.dataTransfer.files);
         }}
-        className={`grid cursor-pointer place-items-center rounded-[14px] border-2 border-dashed border-ink text-center transition-colors ${over ? "wash-strong" : "bg-paper hover:wash"} ${compact ? "min-h-28 p-4" : "min-h-56 p-6"}`}
+        className={`group grid cursor-pointer place-items-center rounded-[24px] border-2 border-dashed border-ink text-center transition-[background-color,transform] duration-200 ${over ? "wash-strong scale-[1.01]" : "bg-paper hover:bg-chalk"} ${compact ? "min-h-24 p-4" : "min-h-60 p-6"} ${fill ? "h-full" : ""}`}
       >
         <div>
-          {!compact && <span className="inline-block text-ink"><LogoMark size={44} /></span>}
-          <p className="font-display mt-2 text-xl font-bold">{t.drop.title}</p>
+          {!compact && (
+            <span className="bg-ink text-paper inline-grid size-14 place-items-center rounded-full shadow-[0_10px_30px_-10px_rgba(0,0,0,.5)] transition-transform duration-200 group-hover:-translate-y-0.5">
+              <Upload size={24} aria-hidden="true" />
+            </span>
+          )}
+          <p className={`font-display font-bold ${compact ? "text-base" : "mt-3 text-xl"}`}>{t.drop.title}</p>
           <p className="text-graphite mt-1 text-sm">
-            {t.drop.or} <span className="text-ink font-semibold underline decoration-orange decoration-2 underline-offset-4">{t.drop.choose}</span> · Ctrl V {t.drop.paste}
+            {t.drop.or} <span className="text-ink font-semibold underline decoration-2 underline-offset-4">{t.drop.choose}</span>, Ctrl V {t.drop.paste}
           </p>
           <p className="text-graphite mt-3 text-xs">{t.drop.stays}</p>
+          {hint && <p className="text-graphite mt-1 text-xs">{hint}</p>}
         </div>
         <input
           id={inputId}
