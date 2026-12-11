@@ -30,7 +30,7 @@ export function FullPage({
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="border-ink lift absolute inset-0 flex flex-col overflow-hidden bg-[color-mix(in_oklab,var(--base)_55%,transparent)] md:inset-3 md:rounded-[26px] md:border"
+        className="border-ink absolute inset-0 flex flex-col overflow-hidden bg-[color-mix(in_oklab,var(--base)_55%,transparent)] md:inset-3 md:rounded-[26px] md:border md:shadow-[inset_0_1px_0_var(--glass-hi),var(--glass-shadow)]"
       >
         <span
           aria-hidden="true"

@@ -1,5 +1,6 @@
 import { defineRun } from "@/core/define";
 import { encodeImage } from "../_lib/canvas";
+import { decodeImage } from "@/core/imaging";
 
 export type Target = "image/png" | "image/jpeg" | "image/webp";
 
@@ -8,9 +9,18 @@ export default defineRun<{ to: Target; quality: number }>({
   async run(files, { to, quality }, ctx) {
     const out: File[] = [];
     for (const [i, file] of files.entries()) {
-      const bitmap = await createImageBitmap(file);
+      const bitmap = await decodeImage(file);
       try {
-        out.push(await encodeImage(bitmap, bitmap.width, bitmap.height, to, quality, file.name));
+        out.push(
+          await encodeImage(
+            bitmap,
+            bitmap.width,
+            bitmap.height,
+            to,
+            quality,
+            file.name,
+          ),
+        );
       } finally {
         bitmap.close();
       }

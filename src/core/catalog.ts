@@ -19,9 +19,13 @@ export interface CatalogTool {
   slug: Localized;
   name: string;
   summary: string;
-  keywords: string[];
+  /**
+   * Search-only text. Left out of the catalog every page carries (it was a
+   * third of it); the search box loads it from /search-index/<locale>.json.
+   */
+  keywords?: string[];
   /** Name and keywords in the other languages, so "merge pdf" also works on /tr/. */
-  altKeywords: string[];
+  altKeywords?: string[];
   accepts: string[];
   produces: string[];
   chainable: boolean;
@@ -45,6 +49,23 @@ export interface Catalog {
   categories: CatalogCategory[];
 }
 
+/** Search keywords per tool id: [keywords, altKeywords]. Served as a static file. */
+export type SearchIndex = Record<string, [string[], string[]]>;
+
+export function buildSearchIndex(locale: Locale): SearchIndex {
+  return Object.fromEntries(
+    toolMetas.map((t) => [
+      t.id,
+      [
+        t.keywords[locale],
+        locales
+          .filter((l) => l !== locale)
+          .flatMap((l) => [t.name[l], ...t.keywords[l]]),
+      ],
+    ]),
+  );
+}
+
 export function buildCatalog(locale: Locale): Catalog {
   return {
     tools: toolMetas.map((t) => ({
@@ -54,8 +75,6 @@ export function buildCatalog(locale: Locale): Catalog {
       slug: t.slug,
       name: t.name[locale],
       summary: t.summary[locale],
-      keywords: t.keywords[locale],
-      altKeywords: locales.filter((l) => l !== locale).flatMap((l) => [t.name[l], ...t.keywords[l]]),
       accepts: t.io.accepts,
       produces: t.io.produces,
       chainable: t.chainable,
@@ -79,14 +98,23 @@ export function getTool(id: string): ToolMeta | undefined {
   return toolMetas.find((t) => t.id === id);
 }
 
-export function findCategoryBySlug(locale: Locale, slug: string): CategoryMeta | undefined {
+export function findCategoryBySlug(
+  locale: Locale,
+  slug: string,
+): CategoryMeta | undefined {
   return categories.find((c) => c.slug[locale] === slug);
 }
 
-export function findToolBySlug(locale: Locale, categorySlug: string, toolSlug: string): ToolMeta | undefined {
+export function findToolBySlug(
+  locale: Locale,
+  categorySlug: string,
+  toolSlug: string,
+): ToolMeta | undefined {
   const cat = findCategoryBySlug(locale, categorySlug);
   if (!cat) return undefined;
-  return toolMetas.find((t) => t.category === cat.id && t.slug[locale] === toolSlug);
+  return toolMetas.find(
+    (t) => t.category === cat.id && t.slug[locale] === toolSlug,
+  );
 }
 
 export function toolsInCategory(id: CategoryId): ToolMeta[] {
@@ -96,6 +124,10 @@ export function toolsInCategory(id: CategoryId): ToolMeta[] {
 /** Every [lang]/[category]/[tool] combination, for generateStaticParams. */
 export function allToolParams() {
   return locales.flatMap((lang) =>
-    toolMetas.map((t) => ({ lang, category: getCategory(t.category)!.slug[lang], tool: t.slug[lang] })),
+    toolMetas.map((t) => ({
+      lang,
+      category: getCategory(t.category)!.slug[lang],
+      tool: t.slug[lang],
+    })),
   );
 }

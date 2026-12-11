@@ -40,20 +40,32 @@ export function FileTool<O extends Record<string, unknown>>({
   const { t } = useI18n();
   const meta = useTool(toolId);
   const [files, setFiles] = useState<File[]>(() => takeHandoff(toolId) ?? []);
-  const { state, run, reset } = useToolRunner(toolId);
+  const { state, frame, run, reset } = useToolRunner(toolId);
   const optionsKey = JSON.stringify(options);
   // The last finished result stays on the canvas while the next one is made.
   const [last, setLast] = useState<File[]>([]);
   if (state.status === "done" && state.outputs !== last) setLast(state.outputs);
 
+  // One image in, one image out: the large editor workspace, with a live
+  // preview that updates as soon as the new pixels are drawn.
+  const imageOut = meta.produces.every((p) => p.startsWith("image/"));
+  const live =
+    files.length === 1 &&
+    files[0].type.startsWith("image/") &&
+    imageOut &&
+    !reorder;
+  const editor = live && last.length <= 1;
+
   useEffect(() => {
     if (!files.length) return;
+    // Clicks start at once; a burst (slider drag, typing) is coalesced, and
+    // the live run gives way to the next one by itself.
     const timer = setTimeout(
-      () => void run(files, JSON.parse(optionsKey)),
-      250,
+      () => void run(files, JSON.parse(optionsKey), live),
+      live ? 16 : 150,
     );
     return () => clearTimeout(timer);
-  }, [files, optionsKey, run]);
+  }, [files, optionsKey, run, live]);
 
   if (!files.length) {
     return (
@@ -71,20 +83,13 @@ export function FileTool<O extends Record<string, unknown>>({
     setFiles([]);
   };
 
-  // One image in, one image out: the large editor workspace.
-  const imageOut = meta.produces.every((p) => p.startsWith("image/"));
-  if (
-    files.length === 1 &&
-    files[0].type.startsWith("image/") &&
-    imageOut &&
-    !reorder &&
-    last.length <= 1
-  ) {
+  if (editor) {
     return (
       <ImageEditor
         toolId={toolId}
         input={files[0]}
         output={last[0]}
+        frame={frame}
         working={state.status === "working"}
         progress={state.status === "working" ? state.progress : 0}
         error={

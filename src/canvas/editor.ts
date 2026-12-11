@@ -172,6 +172,7 @@ export class Editor {
   private autoWidth = new Set<string>();
   private cleanup: (() => void)[] = [];
   readonly options: EditorOptions;
+  private showToken = 0;
 
   /** Gives keyboard focus back to the canvas. */
   focus = () => this.canvas?.focus({ preventScroll: true });
@@ -541,8 +542,17 @@ export class Editor {
    * Shows one image as the whole document (viewers, previews). When the size
    * matches the current document the camera stays where the person left it.
    */
-  async showImage(file: Blob) {
-    const asset = await this.assets.add(file);
+  async showImage(source: Blob | ImageBitmap) {
+    // Several calls can overlap (preview frames, then the file): the last one wins.
+    const token = ++this.showToken;
+    const asset =
+      this.assets.byFile(source) ??
+      (source instanceof Blob
+        ? await this.assets.add(source)
+        : this.assets.addBitmap(source));
+    if (token !== this.showToken) return;
+    // Keep the shown picture plus a couple of recent ones (switching views stays instant).
+    this.assets.prune([asset.id], 3);
     const doc = this.doc;
     const only =
       doc.nodes.length === 1 && doc.nodes[0].type === "image"

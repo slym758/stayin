@@ -1,4 +1,5 @@
 import { renameFor } from "@/core/files";
+import { encodeCanvas } from "@/core/imaging";
 
 export type OutputFormat = "keep" | "image/webp" | "image/jpeg" | "image/png";
 
@@ -11,9 +12,17 @@ export function resolveFormat(format: OutputFormat, inputType: string): string {
 }
 
 /** Largest size that fits inside maxW × maxH without changing the aspect ratio or upscaling. */
-export function fitSize(w: number, h: number, maxW: number, maxH: number): { width: number; height: number } {
+export function fitSize(
+  w: number,
+  h: number,
+  maxW: number,
+  maxH: number,
+): { width: number; height: number } {
   const scale = Math.min(1, maxW / w, maxH / h);
-  return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)) };
+  return {
+    width: Math.max(1, Math.round(w * scale)),
+    height: Math.max(1, Math.round(h * scale)),
+  };
 }
 
 /** Draw a bitmap at the given size and encode it. Works on the main thread and in workers. */
@@ -36,6 +45,8 @@ export async function encodeImage(
   }
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(source, 0, 0, width, height);
-  const blob = await canvas.convertToBlob({ type, quality });
-  return new File([blob], renameFor(name, blob.type, suffix), { type: blob.type });
+  const blob = await encodeCanvas(canvas, type, quality);
+  return new File([blob], renameFor(name, blob.type, suffix), {
+    type: blob.type,
+  });
 }

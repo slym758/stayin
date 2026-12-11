@@ -13,6 +13,24 @@ export interface Asset {
   height: number;
 }
 
+type Size = { w: number; h: number };
+/** Pixel sizes of files decoded anywhere on the page, so nobody decodes twice just to read a size. */
+const sizes = new WeakMap<Blob, Promise<Size>>();
+
+/** Pixel size of an image file, shared with any decode already under way. */
+export function sizeOf(file: Blob): Promise<Size> {
+  let p = sizes.get(file);
+  if (!p) {
+    p = createImageBitmap(file).then((b) => {
+      const s = { w: b.width, h: b.height };
+      b.close();
+      return s;
+    });
+    sizes.set(file, p);
+  }
+  return p;
+}
+
 export class AssetStore {
   private map = new Map<string, Asset>();
   private listeners = new Set<() => void>();
@@ -23,15 +41,63 @@ export class AssetStore {
 
   /** Decodes a file (EXIF orientation applied) and stores it. */
   async add(file: Blob, id = newId("a")): Promise<Asset> {
-    const bitmap = await decode(file);
-    const asset = {
+    const pending = decode(file);
+    if (!sizes.has(file))
+      sizes.set(
+        file,
+        pending.then((b) => ({ w: b.width, h: b.height })),
+      );
+    const bitmap = await pending;
+    return this.put({
       id,
       file,
       bitmap,
       width: bitmap.width,
       height: bitmap.height,
-    };
-    this.map.set(id, asset);
+    });
+  }
+
+  /** Stores already decoded pixels (e.g. a live preview frame); the store owns them now. */
+  addBitmap(
+    bitmap: ImageBitmap,
+    file: Blob = new Blob(),
+    id = newId("a"),
+  ): Asset {
+    return this.put({
+      id,
+      file,
+      bitmap,
+      width: bitmap.width,
+      height: bitmap.height,
+    });
+  }
+
+  /** The stored asset for a file or bitmap, if it was added before (and marks it recently used). */
+  byFile(file: Blob | ImageBitmap): Asset | undefined {
+    for (const a of this.map.values())
+      if (a.file === file || a.bitmap === file) {
+        this.map.delete(a.id);
+        this.map.set(a.id, a);
+        return a;
+      }
+  }
+
+  /** Frees assets beyond the `keep` most recent, never touching `inUse`. */
+  prune(inUse: string[], keep: number) {
+    const ids = [...this.map.keys()];
+    for (const id of ids.slice(0, Math.max(0, ids.length - keep)))
+      if (!inUse.includes(id)) this.remove(id);
+  }
+
+  remove(id: string) {
+    const a = this.map.get(id);
+    if (!a) return;
+    if ("close" in a.bitmap) a.bitmap.close();
+    this.map.delete(id);
+  }
+
+  private put(asset: Asset) {
+    this.map.set(asset.id, asset);
     this.listeners.forEach((l) => l());
     return asset;
   }

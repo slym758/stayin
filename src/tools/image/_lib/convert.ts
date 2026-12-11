@@ -1,5 +1,11 @@
 import { defineRun } from "@/core/define";
-import { encodeImage, fitSize, resolveFormat, type OutputFormat } from "./canvas";
+import {
+  encodeImage,
+  fitSize,
+  resolveFormat,
+  type OutputFormat,
+} from "./canvas";
+import { decodeImage } from "@/core/imaging";
 
 export type Target = "image/png" | "image/jpeg" | "image/webp";
 
@@ -10,9 +16,18 @@ export function convertRun(to: Target) {
     async run(files, { quality }, ctx) {
       const out: File[] = [];
       for (const [i, file] of files.entries()) {
-        const bitmap = await createImageBitmap(file);
+        const bitmap = await decodeImage(file);
         try {
-          out.push(await encodeImage(bitmap, bitmap.width, bitmap.height, to, quality, file.name));
+          out.push(
+            await encodeImage(
+              bitmap,
+              bitmap.width,
+              bitmap.height,
+              to,
+              quality,
+              file.name,
+            ),
+          );
         } finally {
           bitmap.close();
         }
@@ -38,10 +53,23 @@ export const batchRun = defineRun<BatchOptions>({
     const out: File[] = [];
     for (const [i, file] of files.entries()) {
       ctx?.signal?.throwIfAborted();
-      const bitmap = await createImageBitmap(file);
+      const bitmap = await decodeImage(file);
       try {
-        const size = maxSide > 0 ? fitSize(bitmap.width, bitmap.height, maxSide, maxSide) : { width: bitmap.width, height: bitmap.height };
-        out.push(await encodeImage(bitmap, size.width, size.height, resolveFormat(format, file.type), quality, file.name, suffix));
+        const size =
+          maxSide > 0
+            ? fitSize(bitmap.width, bitmap.height, maxSide, maxSide)
+            : { width: bitmap.width, height: bitmap.height };
+        out.push(
+          await encodeImage(
+            bitmap,
+            size.width,
+            size.height,
+            resolveFormat(format, file.type),
+            quality,
+            file.name,
+            suffix,
+          ),
+        );
       } finally {
         bitmap.close();
       }

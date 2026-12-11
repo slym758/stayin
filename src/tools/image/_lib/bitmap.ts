@@ -1,14 +1,17 @@
 import { renameFor } from "@/core/files";
 import type { Img } from "./pixels";
+import { decodeImage, encodeCanvas } from "@/core/imaging";
 
 /** Encodable output for an input type: keep JPG/WebP, everything else becomes PNG (keeps transparency). */
 export function outputType(inputType: string): string {
-  return inputType === "image/jpeg" || inputType === "image/webp" ? inputType : "image/png";
+  return inputType === "image/jpeg" || inputType === "image/webp"
+    ? inputType
+    : "image/png";
 }
 
 /** Decode a file into raw pixels. Works in workers (OffscreenCanvas). */
 export async function readPixels(file: Blob): Promise<Img> {
-  const bitmap = await createImageBitmap(file);
+  const bitmap = await decodeImage(file);
   try {
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -21,7 +24,13 @@ export async function readPixels(file: Blob): Promise<Img> {
   }
 }
 
-export async function writePixels(img: Img, type: string, name: string, suffix: string, quality = 0.92): Promise<File> {
+export async function writePixels(
+  img: Img,
+  type: string,
+  name: string,
+  suffix: string,
+  quality = 0.92,
+): Promise<File> {
   const canvas = new OffscreenCanvas(img.width, img.height);
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available in this browser");
@@ -35,6 +44,8 @@ export async function writePixels(img: Img, type: string, name: string, suffix: 
     ctx.fillRect(0, 0, img.width, img.height);
     ctx.drawImage(tmp, 0, 0);
   } else ctx.putImageData(data, 0, 0);
-  const blob = await canvas.convertToBlob({ type, quality });
-  return new File([blob], renameFor(name, blob.type, suffix), { type: blob.type });
+  const blob = await encodeCanvas(canvas, type, quality);
+  return new File([blob], renameFor(name, blob.type, suffix), {
+    type: blob.type,
+  });
 }

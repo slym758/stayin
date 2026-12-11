@@ -12,26 +12,28 @@ import { Button } from "@/components/ui/Button";
 import { CanvasView } from "@/canvas/react/CanvasView";
 import { ZoomControl } from "@/canvas/react/Toolbar";
 import { useCanvasEditor, useEditorState } from "@/canvas/react/hooks";
+import { sizeOf } from "@/canvas/assets";
 import { FullPage } from "./FullPage";
 import { NextTools } from "./ResultFiles";
 
 type View = "edit" | "result" | "original" | "compare";
 type Size = { w: number; h: number };
 
-/** Pixel size of an image blob. */
+/** Pixel size of an image blob, reusing the viewer's decode when there is one. */
 function useImageSize(file: Blob | undefined) {
   const [size, setSize] = useState<{ file: Blob; size: Size } | null>(null);
   useEffect(() => {
     if (!file) return;
     let live = true;
-    void createImageBitmap(file)
-      .then((b) => {
-        if (live) setSize({ file, size: { w: b.width, h: b.height } });
-        b.close();
-      })
-      .catch(() => {});
+    // Let the viewer start its decode first, then share it.
+    const timer = setTimeout(() => {
+      sizeOf(file)
+        .then((s) => live && setSize({ file, size: s }))
+        .catch(() => {});
+    });
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, [file]);
   return file && size?.file === file ? size.size : null;
@@ -42,6 +44,8 @@ interface Props {
   input: File;
   /** Latest result; kept on screen while a new one is being made. */
   output?: File;
+  /** Newest drawn pixels, ahead of `output` while it is being encoded. */
+  frame?: ImageBitmap | null;
   working: boolean;
   progress: number;
   error?: string;
@@ -62,6 +66,7 @@ export function ImageEditor({
   toolId,
   input,
   output,
+  frame,
   working,
   progress,
   error,
@@ -79,7 +84,10 @@ export function ImageEditor({
   const cam = useEditorState(viewer);
   const [view, setView] = useState<View>(stage ? "edit" : "result");
   const before = useImageSize(input);
-  const after = useImageSize(output);
+  // While a new result is being encoded the drawn frame is already on screen.
+  const showFrame = !!frame && (working || !output);
+  const outputSize = useImageSize(output);
+  const after = showFrame ? { w: frame.width, h: frame.height } : outputSize;
 
   const sameShape =
     !!before &&
@@ -92,12 +100,13 @@ export function ImageEditor({
     ...(sameShape ? (["compare"] as const) : []),
   ];
   const current = views.includes(view) ? view : views[0];
-  const shownFile = current === "original" || !output ? input : output;
+  const shown =
+    current === "original" ? input : showFrame ? frame : (output ?? input);
 
   useEffect(() => {
     if (current === "edit") return;
-    void viewer.showImage(shownFile);
-  }, [viewer, shownFile, current]);
+    void viewer.showImage(shown);
+  }, [viewer, shown, current]);
 
   useEffect(() => {
     void viewer.setCompare(
@@ -195,7 +204,7 @@ export function ImageEditor({
           <Button
             variant="primary"
             className="min-h-9 px-4 text-sm"
-            disabled={!output}
+            disabled={!output || working}
             onClick={() => output && downloadFile(output, output.name)}
           >
             <Download size={15} aria-hidden="true" /> {t.result.download}
