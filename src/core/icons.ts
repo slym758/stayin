@@ -613,6 +613,8 @@ export const icons = {
   dvEsc: Quote,
   dvEol: CornerDownLeft,
   dvTabs: ArrowRightToLine,
+  scStrength: ShieldCheck,
+  scHmac: KeySquare,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
