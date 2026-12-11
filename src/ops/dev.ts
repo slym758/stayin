@@ -6,6 +6,93 @@ import type { Op, Values } from "./types";
 const L = (tr: string, en: string) => ({ tr, en });
 const b = (p: Values, k: string) => p[k] === true;
 
+const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** Small CommonMark-ish converter: headings, emphasis, code, links, images, lists, quotes, rules, tables. Raw HTML is escaped. */
+export function markdownToHtml(md: string): string {
+  const inline = (s: string) => {
+    const codes: string[] = [];
+    let x = s.replace(/`([^`]+)`/g, (_, c: string) => `\u0000${codes.push(`<code>${escHtml(c)}</code>`) - 1}\u0000`);
+    x = escHtml(x)
+      .replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_, a, u, ti) => `<img src="${safeUrl(u)}" alt="${a}"${ti ? ` title="${ti}"` : ""}>`)
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, a, u) => `<a href="${safeUrl(u)}">${a}</a>`)
+      .replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, "<strong>$2</strong>")
+      .replace(/(\*|_)(?=\S)(.+?)(?<=\S)\1/g, "<em>$2</em>")
+      .replace(/~~(.+?)~~/g, "<del>$1</del>")
+      .replace(/ {2,}$/gm, "<br>");
+    return x.replace(/\u0000(\d+)\u0000/g, (_, i) => codes[+i]);
+  };
+  const lines = md.replace(/\r\n?/g, "\n").split("\n");
+  const out: string[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { i++; continue; }
+    const fence = /^(```|~~~)\s*([\w+-]*)/.exec(l);
+    if (fence) {
+      const body: string[] = [];
+      for (i++; i < lines.length && !lines[i].startsWith(fence[1]); i++) body.push(lines[i]);
+      i++;
+      out.push(`<pre><code${fence[2] ? ` class="language-${fence[2]}"` : ""}>${escHtml(body.join("\n"))}</code></pre>`);
+      continue;
+    }
+    const h = /^(#{1,6})\s+(.*?)\s*#*$/.exec(l);
+    if (h) { out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); i++; continue; }
+    if (/^ {0,3}([-*_])( *\1){2,} *$/.test(l)) { out.push("<hr>"); i++; continue; }
+    if (/^>\s?/.test(l)) {
+      const body: string[] = [];
+      for (; i < lines.length && /^>\s?/.test(lines[i]); i++) body.push(lines[i].replace(/^>\s?/, ""));
+      out.push(`<blockquote>\n${markdownToHtml(body.join("\n"))}\n</blockquote>`);
+      continue;
+    }
+    if (/^\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[i + 1])) {
+      const cells = (r: string) => r.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => inline(c.trim()));
+      const head = cells(l);
+      const rows: string[][] = [];
+      for (i += 2; i < lines.length && /^\|.*\|\s*$/.test(lines[i]); i++) rows.push(cells(lines[i]));
+      out.push(`<table>\n<thead><tr>${head.map((c) => `<th>${c}</th>`).join("")}</tr></thead>\n<tbody>\n${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("\n")}\n</tbody>\n</table>`);
+      continue;
+    }
+    const li = /^(\s*)([-*+]|\d+[.)])\s+/.exec(l);
+    if (li) {
+      const ordered = /\d/.test(li[2]);
+      const items: string[] = [];
+      for (; i < lines.length; i++) {
+        const m = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(lines[i]);
+        if (m && /\d/.test(m[2]) === ordered && m[1].length <= li[1].length) items.push(m[3]);
+        else if (lines[i].trim() && /^\s+/.test(lines[i]) && items.length) items[items.length - 1] += " " + lines[i].trim();
+        else break;
+      }
+      const tag = ordered ? "ol" : "ul";
+      out.push(`<${tag}>\n${items.map((x) => { const t = /^\[([ xX])\]\s+(.*)$/.exec(x); return t ? `<li><input type="checkbox" disabled${t[1] !== " " ? " checked" : ""}> ${inline(t[2])}</li>` : `<li>${inline(x)}</li>`; }).join("\n")}\n</${tag}>`);
+      continue;
+    }
+    const para: string[] = [];
+    for (; i < lines.length && lines[i].trim() && !/^(#{1,6}\s|```|~~~|>|\s*([-*+]|\d+[.)])\s)/.test(lines[i]); i++) para.push(lines[i]);
+    if (!para.length) { para.push(lines[i]); i++; }
+    out.push(`<p>${inline(para.join("\n"))}</p>`);
+  }
+  return out.join("\n");
+}
+
+function safeUrl(u: string): string {
+  return /^\s*(javascript|vbscript|data):/i.test(u) && !/^data:image\//i.test(u) ? "#" : u;
+}
+
+/** Escape text for a string literal or command in another language. */
+export function escapeFor(s: string, lang: string): string {
+  switch (lang) {
+    case "js": return s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/\t/g, "\\t").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+    case "sql": return s.replace(/'/g, "''");
+    case "shell": return `'${s.replace(/'/g, `'\\''`)}'`;
+    case "csv": return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    case "python": return s.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/\t/g, "\\t");
+    case "html": return escHtml(s).replace(/'/g, "&#39;");
+    case "url": return encodeURIComponent(s);
+    default: return s;
+  }
+}
+
 const IBAN_LEN: Record<string, number> = { AD: 24, AE: 23, AL: 28, AT: 20, AZ: 28, BA: 20, BE: 16, BG: 22, BH: 22, BR: 29, BY: 28, CH: 21, CR: 22, CY: 28, CZ: 24, DE: 22, DK: 18, DO: 28, EE: 20, EG: 29, ES: 24, FI: 18, FO: 18, FR: 27, GB: 22, GE: 22, GI: 23, GL: 18, GR: 27, GT: 28, HR: 21, HU: 28, IE: 22, IL: 23, IQ: 23, IS: 26, IT: 27, JO: 30, KW: 30, KZ: 20, LB: 28, LI: 21, LT: 20, LU: 20, LV: 21, MC: 27, MD: 24, ME: 22, MK: 19, MR: 27, MT: 31, MU: 30, NL: 18, NO: 15, PK: 24, PL: 28, PS: 29, PT: 25, QA: 29, RO: 24, RS: 22, SA: 24, SE: 24, SI: 19, SK: 24, SM: 27, TN: 24, TR: 26, UA: 29, VG: 24, XK: 20 };
 
 /** ISO 13616 check: country length plus mod-97 = 1. */
@@ -452,5 +539,44 @@ export const OPS = {
       const brand = cardBrand(d);
       return luhn(d) ? `✓ ${line.trim()}${brand ? ` — ${brand}` : ""}` : `✗ ${line.trim()} — ${l === "tr" ? "kontrol basamağı tutmuyor" : "check digit does not match"}`;
     }).join("\n"),
+  },
+  "markdown-to-html": {
+    params: [{ key: "page", kind: "toggle", label: L("Tam HTML sayfası olarak", "As a full HTML page"), default: false }],
+    sample: L("# Başlık\n\nBu **kalın**, bu *eğik* ve bu `kod`.\n\n- [x] Biten iş\n- Bağlantı: [Stayin](https://example.com)\n\n> Alıntı\n\n| Ad | Puan |\n| --- | ---: |\n| Ayşe | 92 |", "# Title\n\nThis is **bold**, *italic* and `code`.\n\n- [x] Done task\n- Link: [Stayin](https://example.com)\n\n> Quote\n\n| Name | Score |\n| --- | ---: |\n| Ada | 92 |"),
+    fn: (t, p) => {
+      const body = markdownToHtml(t);
+      return b(p, "page") ? `<!DOCTYPE html>\n<html>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${escHtml(/^#\s+(.*)$/m.exec(t)?.[1] ?? "Document")}</title>\n</head>\n<body>\n${body}\n</body>\n</html>` : body;
+    },
+    out: { name: "document.html", type: "text/html" },
+  },
+  "string-escape": {
+    params: [{ key: "lang", kind: "choice", label: L("Hedef", "Target"), default: "js", options: [{ value: "js", label: "JavaScript / JSON / Java / C#" }, { value: "python", label: "Python" }, { value: "sql", label: "SQL" }, { value: "shell", label: L("Kabuk (bash)", "Shell (bash)") }, { value: "csv", label: "CSV" }, { value: "html", label: "HTML" }, { value: "url", label: "URL" }] }, { key: "lines", kind: "toggle", label: L("Her satırı ayrı kaçır", "Escape each line separately"), default: false }],
+    sample: L("Ali'nin \"ilk\" satırı\nikinci\tsatır \\ yol", "Ada's \"first\" line\nsecond\tline \\ path"),
+    fn: (t, p) => (b(p, "lines") ? t.split(/\r?\n/).map((l) => escapeFor(l, String(p.lang))).join("\n") : escapeFor(t, String(p.lang))),
+  },
+  "line-endings": {
+    params: [{ key: "to", kind: "choice", label: L("Dönüştür", "Convert to"), default: "lf", options: [{ value: "lf", label: "LF (Linux, macOS)" }, { value: "crlf", label: "CRLF (Windows)" }, { value: "cr", label: L("CR (eski Mac)", "CR (classic Mac)") }] }, { key: "bom", kind: "toggle", label: L("Baştaki BOM'u kaldır", "Remove leading BOM"), default: true }, { key: "final", kind: "toggle", label: L("Sonda tek satır sonu bırak", "End with one newline"), default: true }],
+    sample: L("birinci satır\r\nikinci satır\rüçüncü satır\n", "first line\r\nsecond line\rthird line\n"),
+    fn: (t, p) => {
+      const eol = ({ lf: "\n", crlf: "\r\n", cr: "\r" } as Record<string, string>)[String(p.to)] ?? "\n";
+      let x = b(p, "bom") ? t.replace(/^\uFEFF/, "") : t;
+      x = x.replace(/\r\n?|\n/g, "\n");
+      if (b(p, "final")) x = x.replace(/\n*$/, "\n");
+      return x.replace(/\n/g, eol);
+    },
+    out: { name: "text.txt", type: "text/plain" },
+  },
+  "tabs-spaces": {
+    params: [{ key: "to", kind: "choice", label: L("Dönüştür", "Convert"), default: "spaces", options: [{ value: "spaces", label: L("Sekme → boşluk", "Tabs → spaces") }, { value: "tabs", label: L("Boşluk → sekme (satır başı)", "Spaces → tabs (leading)") }] }, { key: "size", kind: "number", label: L("Sekme genişliği", "Tab width"), default: 4, min: 1, max: 16 }],
+    sample: L("function selam() {\n\tif (x) {\n\t\treturn 1;\n\t}\n}", "function hello() {\n\tif (x) {\n\t\treturn 1;\n\t}\n}"),
+    fn: (t, p) => {
+      const w = Number(p.size);
+      return t.split("\n").map((line) => {
+        if (p.to === "tabs") return line.replace(/^ +/, (sp) => "\t".repeat(Math.floor(sp.length / w)) + " ".repeat(sp.length % w));
+        let col = 0, out = "";
+        for (const ch of line) { if (ch === "\t") { const n = w - (col % w); out += " ".repeat(n); col += n; } else { out += ch; col++; } }
+        return out;
+      }).join("\n");
+    },
   },
 } satisfies Record<string, Op>;

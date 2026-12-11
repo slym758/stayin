@@ -60,3 +60,21 @@ describe("validators", () => {
     expect(run("luhn-validator", "4111111111111112")).toContain("✗");
   });
 });
+
+describe("markdown and escaping", () => {
+  it("converts markdown", () => {
+    expect(run("markdown-to-html", "# T\n\nA **b** `<c>` [l](https://x.y)")).toBe('<h1>T</h1>\n<p>A <strong>b</strong> <code>&lt;c&gt;</code> <a href="https://x.y">l</a></p>');
+    expect(run("markdown-to-html", "- a\n- [x] b\n\n1. c")).toBe('<ul>\n<li>a</li>\n<li><input type="checkbox" disabled checked> b</li>\n</ul>\n<ol>\n<li>c</li>\n</ol>');
+    expect(run("markdown-to-html", "[x](javascript:alert(1))")).not.toContain("javascript:");
+    expect(run("markdown-to-html", "<script>x</script>")).toBe("<p>&lt;script&gt;x&lt;/script&gt;</p>");
+    expect(run("markdown-to-html", "| a | b |\n|---|---|\n| 1 | 2 |")).toContain("<td>1</td><td>2</td>");
+  });
+  it("escapes and normalises", () => {
+    expect(run("string-escape", `a"b\n`, { lang: "js" })).toBe('a\\"b\\n');
+    expect(run("string-escape", "it's", { lang: "shell" })).toBe(`'it'\\''s'`);
+    expect(run("string-escape", "it's", { lang: "sql" })).toBe("it''s");
+    expect(run("line-endings", "\uFEFFa\r\nb\rc", { to: "crlf" })).toBe("a\r\nb\r\nc\r\n");
+    expect(run("tabs-spaces", "a\tb\n\tc", { to: "spaces", size: 4 })).toBe("a   b\n    c");
+    expect(run("tabs-spaces", "      x", { to: "tabs", size: 4 })).toBe("\t  x");
+  });
+});

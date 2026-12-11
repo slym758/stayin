@@ -258,6 +258,9 @@ import {
   FileKey,
   IdCard,
   CreditCard,
+  FileType2,
+  CornerDownLeft,
+  ArrowRightToLine,
   type LucideIcon,
 } from "lucide-react";
 
@@ -606,6 +609,10 @@ export const icons = {
   vIban: Landmark,
   vTc: IdCard,
   vCard: CreditCard,
+  dvMd: FileType2,
+  dvEsc: Quote,
+  dvEol: CornerDownLeft,
+  dvTabs: ArrowRightToLine,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
