@@ -264,6 +264,7 @@ import {
   ListVideo,
   HousePlus,
   Receipt,
+  ScanSearch,
   type LucideIcon,
 } from "lucide-react";
 
@@ -623,6 +624,7 @@ export const icons = {
   bzRent: HousePlus,
   bzTevkifat: FileMinus2,
   bzStopaj: Receipt,
+  pdfBlank: ScanSearch,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
