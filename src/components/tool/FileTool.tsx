@@ -10,6 +10,7 @@ import { ResultFiles } from "./ResultFiles";
 import { useToolRunner } from "./useToolRunner";
 import { Button } from "@/components/ui/Button";
 import { FileList } from "./FileList";
+import { ImageEditor } from "./ImageEditor";
 
 interface Props<O> {
   toolId: string;
@@ -41,6 +42,9 @@ export function FileTool<O extends Record<string, unknown>>({
   const [files, setFiles] = useState<File[]>(() => takeHandoff(toolId) ?? []);
   const { state, run, reset } = useToolRunner(toolId);
   const optionsKey = JSON.stringify(options);
+  // The last finished result stays on the canvas while the next one is made.
+  const [last, setLast] = useState<File[]>([]);
+  if (state.status === "done" && state.outputs !== last) setLast(state.outputs);
 
   useEffect(() => {
     if (!files.length) return;
@@ -57,6 +61,42 @@ export function FileTool<O extends Record<string, unknown>>({
         accepts={meta.accepts}
         multiple={meta.multiple}
         onFiles={setFiles}
+      />
+    );
+  }
+
+  const reset_ = () => {
+    reset();
+    setLast([]);
+    setFiles([]);
+  };
+
+  // One image in, one image out: the large editor workspace.
+  const imageOut = meta.produces.every((p) => p.startsWith("image/"));
+  if (
+    files.length === 1 &&
+    files[0].type.startsWith("image/") &&
+    imageOut &&
+    !reorder &&
+    last.length <= 1
+  ) {
+    return (
+      <ImageEditor
+        toolId={toolId}
+        input={files[0]}
+        output={last[0]}
+        working={state.status === "working"}
+        progress={state.status === "working" ? state.progress : 0}
+        error={
+          state.status === "error"
+            ? (t.errors[state.message] ??
+              format(t.result.failed, { reason: state.message }))
+            : undefined
+        }
+        compareSizes={compareSizes}
+        stage={stage?.(files)}
+        controls={controls}
+        onReset={reset_}
       />
     );
   }
@@ -102,13 +142,7 @@ export function FileTool<O extends Record<string, unknown>>({
           <FileList files={files} accepts={meta.accepts} onChange={setFiles} />
         )}
         {controls}
-        <Button
-          className="w-full"
-          onClick={() => {
-            reset();
-            setFiles([]);
-          }}
-        >
+        <Button className="w-full" onClick={reset_}>
           {t.result.reset}
         </Button>
       </aside>

@@ -187,6 +187,21 @@ export const en: Dictionary = {
     working: "Working…",
     failed: "Couldn't process this file: {reason}",
   },
+  editor: {
+    view: "View",
+    edit: "Edit",
+    result: "Result",
+    original: "Original",
+    compare: "Compare",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fit: "Fit to screen",
+    actual: "Actual size (100%)",
+    zoom: "Zoom",
+    settings: "Settings",
+    canvas: "Image preview",
+    hint: "Ctrl + wheel to zoom, drag to move around",
+  },
   favorites: {
     title: "Favorites",
     empty:

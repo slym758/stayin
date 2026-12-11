@@ -182,6 +182,21 @@ export const tr = {
     working: "İşleniyor…",
     failed: "Bu dosya işlenemedi: {reason}",
   },
+  editor: {
+    view: "Görünüm",
+    edit: "Düzenle",
+    result: "Sonuç",
+    original: "Orijinal",
+    compare: "Karşılaştır",
+    zoomIn: "Yakınlaştır",
+    zoomOut: "Uzaklaştır",
+    fit: "Ekrana sığdır",
+    actual: "Gerçek boyut (%100)",
+    zoom: "Yakınlık",
+    settings: "Ayarlar",
+    canvas: "Resim önizlemesi",
+    hint: "Ctrl + tekerlek ile yakınlaştır, sürükleyerek gez",
+  },
   favorites: {
     title: "Favoriler",
     empty:

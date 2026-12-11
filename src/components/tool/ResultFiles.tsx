@@ -26,8 +26,6 @@ interface Props {
 /** Lists produced files with size change, download buttons and "send to" chaining. */
 export function ResultFiles({ toolId, inputs, outputs, compareSizes }: Props) {
   const { t, locale } = useI18n();
-  const catalog = useCatalog();
-  const meta = useTool(toolId);
   const [zipping, setZipping] = useState(false);
   // Browsers block a burst of separate downloads, so several results go out as one ZIP.
   const downloadZip = async () => {
@@ -55,22 +53,6 @@ export function ResultFiles({ toolId, inputs, outputs, compareSizes }: Props) {
       setZipping(false);
     }
   };
-  // Featured tools and tools from other categories first: those are the likely next steps.
-  const next = catalog.tools
-    .filter(
-      (x) =>
-        x.id !== toolId && x.chainable && canConnect(meta.produces, x.accepts),
-    )
-    .map((x, i) => ({
-      x,
-      rank: (x.featured ? 0 : 2) + (x.category === meta.category ? 1 : 0),
-      i,
-    }))
-    .sort((a, b) => a.rank - b.rank || a.i - b.i)
-    .map(({ x }) => x);
-  const [showAll, setShowAll] = useState(false);
-  const shown = showAll ? next : next.slice(0, NEXT_LIMIT);
-
   const single =
     inputs.length === 1 &&
     outputs.length === 1 &&
@@ -129,33 +111,66 @@ export function ResultFiles({ toolId, inputs, outputs, compareSizes }: Props) {
             <FileArchive size={16} aria-hidden="true" /> {t.result.downloadAll}
           </Button>
         )}
-        {next.length > 0 && (
-          <span className="text-graphite ml-1 text-sm">{t.result.sendTo}:</span>
-        )}
-        {shown.map((tool) => {
-          const cat = catalog.categories.find((c) => c.id === tool.category)!;
-          return (
-            <Link
-              key={tool.id}
-              href={toolPath(locale, cat, tool)}
-              onClick={() => handOff(tool.id, outputs)}
-              className="hover:bg-hover inline-flex min-h-9 items-center gap-1 rounded-full border border-ink px-3 text-sm font-medium"
-            >
-              {tool.name} <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          );
-        })}
-        {next.length > shown.length && (
-          <button
-            type="button"
-            onClick={() => setShowAll(true)}
-            className="text-graphite hover:text-ink min-h-9 px-2 text-sm font-medium underline underline-offset-4"
-          >
-            {format(t.result.more, { n: next.length - shown.length })}
-          </button>
-        )}
+        <NextTools toolId={toolId} outputs={outputs} />
       </div>
     </div>
+  );
+}
+
+/** "Send to" chips: tools that can take these results next, with the files handed over. */
+export function NextTools({
+  toolId,
+  outputs,
+}: {
+  toolId: string;
+  outputs: File[];
+}) {
+  const { t, locale } = useI18n();
+  const catalog = useCatalog();
+  const meta = useTool(toolId);
+  // Featured tools and tools from other categories first: those are the likely next steps.
+  const next = catalog.tools
+    .filter(
+      (x) =>
+        x.id !== toolId && x.chainable && canConnect(meta.produces, x.accepts),
+    )
+    .map((x, i) => ({
+      x,
+      rank: (x.featured ? 0 : 2) + (x.category === meta.category ? 1 : 0),
+      i,
+    }))
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .map(({ x }) => x);
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? next : next.slice(0, NEXT_LIMIT);
+
+  if (!next.length) return null;
+  return (
+    <>
+      <span className="text-graphite ml-1 text-sm">{t.result.sendTo}:</span>
+      {shown.map((tool) => {
+        const cat = catalog.categories.find((c) => c.id === tool.category)!;
+        return (
+          <Link
+            key={tool.id}
+            href={toolPath(locale, cat, tool)}
+            onClick={() => handOff(tool.id, outputs)}
+            className="hover:bg-hover inline-flex min-h-9 items-center gap-1 rounded-full border border-ink px-3 text-sm font-medium"
+          >
+            {tool.name} <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        );
+      })}
+      {next.length > shown.length && (
+        <button
+          type="button"
+          onClick={() => setShowAll(true)}
+          className="text-graphite hover:text-ink min-h-9 px-2 text-sm font-medium underline underline-offset-4"
+        >
+          {format(t.result.more, { n: next.length - shown.length })}
+        </button>
+      )}
+    </>
   );
 }
 
