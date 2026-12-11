@@ -6,6 +6,33 @@ import type { Op, Values } from "./types";
 const L = (tr: string, en: string) => ({ tr, en });
 const b = (p: Values, k: string) => p[k] === true;
 
+const ALPHA = { en: "abcdefghijklmnopqrstuvwxyz", tr: "abcçdefgğhıijklmnoöprsştuüvyz" } as const;
+
+/** Shift each letter by `shifts[i % n]` within the chosen alphabet, keeping case; other characters pass through. */
+export function shiftLetters(text: string, shifts: number[], alpha: keyof typeof ALPHA, dir: 1 | -1): string {
+  const a = [...ALPHA[alpha]], L = alpha === "tr" ? "tr" : "en", n = a.length;
+  let k = 0;
+  return [...text].map((ch) => {
+    const lo = ch.toLocaleLowerCase(L), i = a.indexOf(lo);
+    if (i < 0) return ch;
+    const s = shifts.length ? shifts[k++ % shifts.length] : 0;
+    const out = a[(((i + dir * s) % n) + n) % n];
+    return ch === lo ? out : out.toLocaleUpperCase(L);
+  }).join("");
+}
+
+export function atbash(text: string, alpha: keyof typeof ALPHA): string {
+  const a = [...ALPHA[alpha]], L = alpha === "tr" ? "tr" : "en";
+  return [...text].map((ch) => {
+    const lo = ch.toLocaleLowerCase(L), i = a.indexOf(lo);
+    if (i < 0) return ch;
+    const out = a[a.length - 1 - i];
+    return ch === lo ? out : out.toLocaleUpperCase(L);
+  }).join("");
+}
+
+const ALPHA_PARAM = { key: "alpha", kind: "choice" as const, label: L("Alfabe", "Alphabet"), default: "en", options: [{ value: "en", label: L("İngilizce (26 harf)", "English (26 letters)") }, { value: "tr", label: L("Türkçe (29 harf)", "Turkish (29 letters)") }] };
+
 /** Read "1.234.567,89", "1,234,567.89", "1 234,5" or "-0.5": the last of . or , followed by 1–2 or 4+ digits is the decimal mark. */
 export function parseLooseNumber(s: string): number | null {
   let x = s.replace(/[\s'’_]/g, "");
@@ -614,5 +641,25 @@ export const OPS = {
       if (p.style === "compact") return new Intl.NumberFormat(l, { notation: "compact", maximumFractionDigits: Math.max(0, Math.min(d, 2)) }).format(n);
       return new Intl.NumberFormat(String(p.style), opt).format(n);
     }).join("\n"),
+  },
+  "caesar-cipher": {
+    params: [MODE("Şifrele", "Encrypt", "Çöz", "Decrypt"), { key: "shift", kind: "number", label: L("Kaydırma", "Shift"), default: 3, min: 0, max: 28 }, ALPHA_PARAM],
+    sample: L("Veni, vidi, vici.", "Veni, vidi, vici."),
+    fn: (t, p) => shiftLetters(t, [Number(p.shift)], p.alpha as "en" | "tr", p.mode === "decode" ? -1 : 1),
+  },
+  "vigenere-cipher": {
+    params: [MODE("Şifrele", "Encrypt", "Çöz", "Decrypt"), { key: "key", kind: "text", label: L("Anahtar kelime", "Keyword"), default: "LIMON", mono: true }, ALPHA_PARAM],
+    sample: L("Saldırı şafakta başlıyor", "Attack at dawn"),
+    fn: (t, p, l) => {
+      const alpha = p.alpha as "en" | "tr", a = [...ALPHA[alpha]], loc = alpha === "tr" ? "tr" : "en";
+      const shifts = [...String(p.key).toLocaleLowerCase(loc)].map((c) => a.indexOf(c)).filter((i) => i >= 0);
+      if (!shifts.length) throw new Error(l === "tr" ? "Anahtar en az bir harf içermeli." : "The key needs at least one letter.");
+      return shiftLetters(t, shifts, alpha, p.mode === "decode" ? -1 : 1);
+    },
+  },
+  "atbash-cipher": {
+    params: [ALPHA_PARAM],
+    sample: L("Gizli mesaj", "Secret message"),
+    fn: (t, p) => atbash(t, p.alpha as "en" | "tr"),
   },
 } satisfies Record<string, Op>;

@@ -94,3 +94,14 @@ describe("number formatting", async () => {
     expect(run("number-formatter", "1.5", { style: "plain", dec: 3 })).toBe("1.500");
   });
 });
+
+describe("classic ciphers", () => {
+  it("round-trips", () => {
+    expect(run("caesar-cipher", "Abc xyz!", { mode: "encode", shift: 3, alpha: "en" })).toBe("Def abc!");
+    expect(run("caesar-cipher", "Def abc!", { mode: "decode", shift: 3, alpha: "en" })).toBe("Abc xyz!");
+    expect(run("caesar-cipher", "Çay", { mode: "encode", shift: 1, alpha: "tr" })).toBe("Dbz");
+    expect(run("vigenere-cipher", "ATTACKATDAWN", { mode: "encode", key: "LEMON", alpha: "en" })).toBe("LXFOPVEFRNHR");
+    expect(run("vigenere-cipher", "LXFOPVEFRNHR", { mode: "decode", key: "LEMON", alpha: "en" })).toBe("ATTACKATDAWN");
+    expect(run("atbash-cipher", "Abc", { alpha: "en" })).toBe("Zyx");
+  });
+});

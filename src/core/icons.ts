@@ -655,6 +655,9 @@ export const icons = {
   txNoEmoji: Smile,
   txEmoji: SmilePlus,
   txArray: Brackets,
+  scCaesar: KeySquare,
+  scVigenere: LockKeyhole,
+  scAtbash: FlipHorizontal2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
